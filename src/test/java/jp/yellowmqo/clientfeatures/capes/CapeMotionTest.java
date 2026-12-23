@@ -76,7 +76,7 @@ public class CapeMotionTest {
     private static int settling(CapeWalker walker) {
         int last = 0; double rest = 0;
         for (int i = 1; i <= 1000; i++) if (Math.abs(walker.still(1).end()[2] - rest) > 0.5) last = i;
-        assertTrue("落ち着きません: " + last, last < 90);
+        assertTrue("落ち着きません: " + last, last < 120);
         return last;
     }
     @Test public void gravityControlsHeightAndSettling() {
@@ -231,7 +231,7 @@ public class CapeMotionTest {
             String label = "重力" + gravity + "% 速さ" + speed;
             CapeWalker walker = new CapeWalker(CapeWalker.with(16, gravity, 0)).move(80, speed, 0, 0); walker.pose();
             double[] start = walker.shape.pitch.clone(), before = start.clone(); int[] half = new int[start.length]; double widest = 0;
-            for (int tick = 1; tick <= 90; tick++) {
+            for (int tick = 1; tick <= 120; tick++) {
                 walker.still(1).pose(); widest = Math.max(widest, walker.shape.pitch[8] - walker.shape.pitch[0]);
                 for (int i = 0; i < start.length; i++) {
                     double angle = walker.shape.pitch[i];
@@ -242,7 +242,7 @@ public class CapeMotionTest {
             }
             for (int i = 1; i < half.length; i++) assertTrue(label + " " + java.util.Arrays.toString(half), half[i] >= half[i - 1]);
             assertTrue(label + " " + java.util.Arrays.toString(half), half[8] >= half[0] + 8);
-            assertTrue(label + " 上と下の差: " + Math.toDegrees(widest), widest > start[8] * 0.65);
+            assertTrue(label + " 上と下の差: " + Math.toDegrees(widest), widest > start[8] * 0.4 && (gravity < 100 || widest < start[8] * 0.65));
             for (int row = 0; row <= 16; row++) assertEquals(label + " 体に沿っていません", 0, walker.shape.z[row], 0.05);
         }
     }

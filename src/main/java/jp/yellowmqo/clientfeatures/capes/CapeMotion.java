@@ -51,11 +51,11 @@ final class CapeMotion {
     /** 止まったとみなす速さの上限 (ブロック/tick) と、体の回転の上限 (ラジアン/tick) です。 */
     private static final double STILL_SPEED = 0.06, STILL_TURN = 0.12;
     /** 止まった後に体へ引き寄せる力と、滑らかに下ろすために加える減衰です。 */
-    private static final double PULL = 3, HOLD = 1.5;
-    /** 引き寄せがまだ届かない節を空中に残す減衰 (下りる向きだけに掛けます) と、止まっている間に曲げの硬さを弱める割合です。上と下の差を大きくします。 */
-    private static final double FLOAT = 6, SOFTEN = 0.8;
+    private static final double PULL = 2, HOLD = 1.5;
+    /** 引き寄せがまだ届かない節を空中に残す減衰 (下りる向きだけに掛けます) です。上と下の時間の差を大きくします。 */
+    private static final double FLOAT = 6;
     /** 引き寄せる範囲が1 tickに下へ進む割合と、その境目のぼかしの幅です。長さはマントの全長を1とします。 */
-    private static final double DESCENT = 0.05, FADE = 0.8;
+    private static final double DESCENT = 0.035, FADE = 0.8;
     /** 合力1あたりの角加速度です。振り子の周期が約14 tickになります。 */
     private static final double RESPONSE = 0.2;
     private static final double BENDING = 1.1, DAMPING = 0.5;
@@ -184,7 +184,7 @@ final class CapeMotion {
 
     private void swing() {
         double response = RESPONSE * mix(1, WATER_RESPONSE, water), damping = DAMPING * Math.sqrt(mix(1, WATER_RESPONSE, water)) * mix(1, WATER_DAMPING, water);
-        double bending = BENDING * response / RESPONSE * (1 - SOFTEN * still);
+        double bending = BENDING * response / RESPONSE;
         for (int i = 0; i <= LINKS; i++) {
             double s = (double) i / LINKS, flow = back[i] - calm;
             // 歩行の揺れは、下へ進む波として加えます。
