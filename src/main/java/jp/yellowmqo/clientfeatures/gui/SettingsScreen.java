@@ -336,6 +336,42 @@ public abstract class SettingsScreen extends GuiScreen {
         int textTop = top + (panelLines - visibleLines) * lineHeight / 2;
         for (int i = 0; i < visibleLines; i++) drawCenteredString(fontRendererObj, lines.get(i), left + panelWidth / 2, textTop + i * lineHeight, 0xFFFFFF);
     }
+    /** 編集中の値を保持したまま、前の画面へ戻ります。 */
+    protected final void leaveKeepingDraft() {
+        try { SettingsSession.retain(this); mc.displayGuiScreen(settingsParent()); }
+        catch (Exception exception) { globalError(exception.getMessage()); }
+    }
+    /** 編集中の値を捨てて、前の画面へ戻ります。 */
+    protected final void discardAndLeave() {
+        restoreSettings(); SettingsSession.discardRetained(this); mc.displayGuiScreen(settingsParent());
+    }
+    /** カーソルを合わせた設定の説明を出します。復元ボタンと数値調整ボタンでは出しません。説明のない設定ではnullを返してください。 */
+    protected final void drawSettingHelp(int x, int y, java.util.function.IntFunction<List<String>> help) {
+        for (Object value : buttonList) {
+            GuiButton button = (GuiButton) value;
+            if (!button.visible || button instanceof SettingResetButton || button instanceof SliderStepButton
+                || x < button.xPosition || x >= button.xPosition + button.width
+                || y < button.yPosition || y >= button.yPosition + button.height) continue;
+            List<String> lines = help.apply(button.id);
+            if (lines != null) drawHoveringText(lines, Math.min(x, Math.max(0, width - 280)), y, fontRendererObj);
+        }
+    }
+    /** [top, bottom)に全体が収まる行だけを描き、次の行の位置を返します。 */
+    protected final int drawSettingText(String text, int y, int color, int top, int bottom) {
+        for (Object line : fontRendererObj.listFormattedStringToWidth(text, settingsTabsWidth())) {
+            if (y >= top && y + fontRendererObj.FONT_HEIGHT <= bottom) fontRendererObj.drawString((String) line, settingsTabsLeft(), y, color);
+            y += fontRendererObj.FONT_HEIGHT;
+        }
+        return y;
+    }
+    /** スクロールできるときだけ、設定欄の右にスクロールバーを描きます。 */
+    protected final void drawSettingScrollBar(int top, int bottom, int scroll, int max) {
+        if (max <= 0 || bottom <= top) return;
+        int left = settingsLeft() + settingsWidth() + 2, track = bottom - top;
+        int thumb = Math.max(8, track * track / (track + max)), thumbTop = top + scroll * (track - thumb) / max;
+        drawRect(left, top, left + 2, bottom, 0x665F5F5F);
+        drawRect(left, thumbTop, left + 2, thumbTop + thumb, 0xFFB2B2B2);
+    }
     protected void drawSettingTooltip(int x, int y) {
         for (Object value : buttonList) {
             GuiButton button = (GuiButton) value;

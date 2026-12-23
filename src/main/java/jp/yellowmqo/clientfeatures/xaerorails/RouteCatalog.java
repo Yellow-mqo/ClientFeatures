@@ -60,10 +60,6 @@ final class RouteCatalog {
      * まとめる終わりの駅と、路線名の順です。表示している路線のうち、先に書いた路線の線と色で描きます。上から順にまとめます。
      */
     static final String[][] SHARED = {{"大宮", "JR宇都宮線", "JR高崎線"}, {"大宮", "東北新幹線", "上越新幹線", "北陸新幹線"}, {"高崎", "上越新幹線", "北陸新幹線"}};
-    static boolean shares(String route) {
-        for (String[] each : SHARED) if (Arrays.asList(each).indexOf(route) > 0) return true;
-        return false;
-    }
     /** まとめた区間の表記です。「JR」と「新幹線」は、1度だけ書きます。 */
     static String join(List<String> names) {
         String start = "JR", end = "新幹線";

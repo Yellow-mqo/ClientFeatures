@@ -94,7 +94,6 @@ final class RouteEditScreen extends MapScreen {
         catch (NumberFormatException exception) { return before; }
     }
     GuiTextField firstField() { return first; }
-    GuiTextField symbolField() { return symbol; }
     GuiTextField nameField() { return name; }
     private GuiTextField field(int x, int y, int width, int height, String text, int limit) {
         GuiTextField result = new GuiTextField(fontRendererObj, x + 1, y + 1, width - 2, height - 2);

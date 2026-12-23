@@ -142,17 +142,16 @@ public final class ChatSettingsScreen extends jp.yellowmqo.clientfeatures.gui.Se
 
     @Override protected void drawSettingTooltip(int mouseX, int mouseY) {
         super.drawSettingTooltip(mouseX, mouseY);
-        if (section == 2) { drawGuiFixesTooltip(mouseX, mouseY); return; }
-        if (section != 1) return;
-        for (Object value : buttonList) {
-            GuiButton button = (GuiButton) value;
-            if (!button.visible || mouseX < button.xPosition || mouseX >= button.xPosition + button.width
-                || mouseY < button.yPosition || mouseY >= button.yPosition + button.height) continue;
-            if (button.id == WHEEL_AUTO_ON_MOUNT) drawHoveringText(java.util.Arrays.asList(
-                "「切り替え」方式でのみ使用できます", "運転席への乗車時に一度だけマスコン操作をONにします"), Math.min(mouseX, width - 280), mouseY, fontRendererObj);
-            if (button.id == WHEEL_MODE) drawHoveringText(java.util.Arrays.asList(masterControllerWheelMode.help,
-                "上: W相当 / 下: S相当", "操作キー: 操作設定 > Client Features > Notch Wheel"), Math.min(mouseX, width - 280), mouseY, fontRendererObj);
-        }
+        if (section == 1) drawSettingHelp(mouseX, mouseY, this::wheelHelp);
+        else if (section == 2) drawSettingHelp(mouseX, mouseY, ChatSettingsScreen::guiFixesHelp);
+    }
+
+    private java.util.List<String> wheelHelp(int id) {
+        if (id == WHEEL_AUTO_ON_MOUNT) return java.util.Arrays.asList(
+            "「切り替え」方式でのみ使用できます", "運転席への乗車時に一度だけマスコン操作をONにします");
+        if (id == WHEEL_MODE) return java.util.Arrays.asList(masterControllerWheelMode.help,
+            "上: W相当 / 下: S相当", "操作キー: 操作設定 > Client Features > Notch Wheel");
+        return null;
     }
 
     /** GUI Fixesの各項目の説明です。設定行が4段あるため、説明はカーソルを合わせたときに出します。 */
@@ -164,16 +163,6 @@ public final class ChatSettingsScreen extends jp.yellowmqo.clientfeatures.gui.Se
         if (id == OFFSET_HANDLES) return java.util.Arrays.asList("設置型モデルのオフセット画面で、モデルを回り込む専用カメラ(右ドラッグ・ホイール)に切り替え、",
             "左のボタンで位置・回転・大きさを選び、矢印(1/64単位)・", "リング(1度単位)・中心の四角(上下に1/64単位)をドラッグします", "入力欄での数値入力もそのまま使えます");
         return null;
-    }
-
-    private void drawGuiFixesTooltip(int mouseX, int mouseY) {
-        for (Object value : buttonList) {
-            GuiButton button = (GuiButton) value;
-            if (!button.visible || mouseX < button.xPosition || mouseX >= button.xPosition + button.width
-                || mouseY < button.yPosition || mouseY >= button.yPosition + button.height) continue;
-            java.util.List<String> help = guiFixesHelp(button.id);
-            if (help != null) drawHoveringText(help, Math.min(mouseX, width - 280), mouseY, fontRendererObj);
-        }
     }
 
     public int section() { return section; }

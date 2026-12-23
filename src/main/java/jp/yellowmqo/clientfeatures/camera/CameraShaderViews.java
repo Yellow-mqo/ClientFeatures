@@ -173,9 +173,6 @@ public final class CameraShaderViews {
         kept.clear();
     }
 
-    /** 削除を待っている控えの画像の数です。 */
-    static int retiredImages() { return retired.size(); }
-
     private static void applyCarry(Object owner) {
         if (!carryPending) return;
         carryPending = false;

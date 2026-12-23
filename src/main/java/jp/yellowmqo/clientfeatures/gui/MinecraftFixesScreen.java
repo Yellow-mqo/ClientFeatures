@@ -203,16 +203,8 @@ public final class MinecraftFixesScreen extends SettingsScreen {
         drawDefaultBackground();
         // 注意書きは行と一緒にスクロールし、領域に全体が収まる行だけを描きます。Generalでは説明の領域に表示します。
         int bottom = areaBottom(), described = hoveredToggle(x, y);
-        if (!MinecraftFixes.enabled() && section == CAPES_SECTION) drawAreaText(GLOBAL_WARNING, warningY(), 0xFFD07A, bottom);
-        int max = maxScroll();
-        int areaTop = areaTop();
-        if (max > 0 && bottom > areaTop) {
-            // スクロールできるときは、設定欄の右にスクロールバーを表示します。
-            int right = settingsLeft() + settingsWidth() + 2, track = bottom - areaTop;
-            int thumb = Math.max(8, track * track / (track + max)), top = areaTop + scroll * (track - thumb) / max;
-            drawRect(right, areaTop, right + 2, bottom, 0x665F5F5F);
-            drawRect(right, top, right + 2, top + thumb, 0xFFB2B2B2);
-        }
+        if (!MinecraftFixes.enabled() && section == CAPES_SECTION) drawSettingText(GLOBAL_WARNING, warningY() - scroll, 0xFFD07A, areaTop(), bottom);
+        drawSettingScrollBar(areaTop(), bottom, scroll, maxScroll());
         if (section == GENERAL_SECTION) for (Object value : buttonList) {
             GuiButton button = (GuiButton) value;
             if (!button.visible || title(button.id) == null) continue;
@@ -229,13 +221,6 @@ public final class MinecraftFixesScreen extends SettingsScreen {
             : id == CAPES ? MinecraftFixes.CAPES_TITLE : id == SOUND ? MinecraftFixes.SOUND_TITLE : id == CROSSHAIR ? MinecraftFixes.CROSSHAIR_TITLE : null;
     }
     private boolean draft(int id) { return id == SKIN ? skin : id == SESSION ? session : id == RETRY ? retry : id == SOUND ? sound : crosshair; }
-    private void drawAreaText(String text, int top, int color, int bottom) {
-        int y = top - scroll;
-        for (Object line : fontRendererObj.listFormattedStringToWidth(text, settingsTabsWidth())) {
-            if (y >= areaTop() && y + fontRendererObj.FONT_HEIGHT <= bottom) fontRendererObj.drawString((String) line, settingsTabsLeft(), y, color);
-            y += fontRendererObj.FONT_HEIGHT;
-        }
-    }
     /** カーソルを合わせた機能の説明です。意味の切れ目で3行に分け、最小の幅でも各行が折り返されない長さにします。 */
     static String description(int id) {
         return id == SKIN ? "スキンを取得できないとき、保存済みの画像を表示し、\n時間を空けて取得し直します。\nSkinPortにも対応します。"
@@ -249,14 +234,7 @@ public final class MinecraftFixesScreen extends SettingsScreen {
     @Override protected void drawSettingTooltip(int mouseX, int mouseY) {
         super.drawSettingTooltip(mouseX, mouseY);
         if (section != CAPES_SECTION) return;
-        for (Object value : buttonList) {
-            GuiButton button = (GuiButton) value;
-            if (!button.visible || button instanceof SettingResetButton || button instanceof SliderStepButton
-                || mouseX < button.xPosition || mouseX >= button.xPosition + button.width
-                || mouseY < button.yPosition || mouseY >= button.yPosition + button.height) continue;
-            List<String> help = help(button.id);
-            if (help != null) drawHoveringText(help, Math.min(mouseX, width - 280), mouseY, fontRendererObj);
-        }
+        drawSettingHelp(mouseX, mouseY, MinecraftFixesScreen::help);
     }
     static List<String> help(int id) {
         if (id == CAPES) return Arrays.asList("マントの上端を両肩に固定し、首の一点を軸にねじれて回らないようにします",
@@ -278,15 +256,11 @@ public final class MinecraftFixesScreen extends SettingsScreen {
         else if (button.id == CROSSHAIR) { crosshair = !crosshair; initGui(); }
         else if (button.id == CAPE_SWAY && capeControlEnabled(CAPE_SWAY)) { sway = !sway; initGui(); }
         else if (button.id == DONE && completeSettings()) mc.displayGuiScreen(parent);
-        else if (button.id == DISCARD) {
-            restoreSettings(); SettingsSession.discardRetained(this); mc.displayGuiScreen(parent);
-        }
+        else if (button.id == DISCARD) discardAndLeave();
     }
     @Override protected void keyTyped(char character, int key) {
-        if (key == Keyboard.KEY_ESCAPE) {
-            try { SettingsSession.retain(this); mc.displayGuiScreen(parent); }
-            catch (Exception exception) { globalError(exception.getMessage()); }
-        } else if (key == Keyboard.KEY_UP || key == Keyboard.KEY_DOWN) scrollBy(key == Keyboard.KEY_UP ? -ROW : ROW);
+        if (key == Keyboard.KEY_ESCAPE) leaveKeepingDraft();
+        else if (key == Keyboard.KEY_UP || key == Keyboard.KEY_DOWN) scrollBy(key == Keyboard.KEY_UP ? -ROW : ROW);
         else if (key == Keyboard.KEY_PRIOR || key == Keyboard.KEY_NEXT) {
             int page = Math.max(ROW, (areaBottom() - areaTop()) / ROW * ROW);
             scrollBy(key == Keyboard.KEY_PRIOR ? -page : page);

@@ -49,7 +49,6 @@ final class CameraSeries {
 
     boolean ended() { return ended; }
     int taken() { return taken; }
-    int skippedCount() { return skipped; }
     int pending() { return taken - saved - failed - canceled; }
     /** 停止して、予約も保存待ちもなくなったかです。 */
     boolean finished() { return ended && reserved == 0 && pending() == 0; }

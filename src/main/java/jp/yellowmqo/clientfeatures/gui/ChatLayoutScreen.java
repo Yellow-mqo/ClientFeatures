@@ -121,13 +121,7 @@ public final class ChatLayoutScreen extends SettingsScreen {
 
     @Override protected void drawSettingTooltip(int mouseX, int mouseY) {
         super.drawSettingTooltip(mouseX, mouseY);
-        for (Object value : buttonList) {
-            GuiButton button = (GuiButton) value;
-            if (!button.visible || button instanceof SettingResetButton || mouseX < button.xPosition || mouseX >= button.xPosition + button.width
-                || mouseY < button.yPosition || mouseY >= button.yPosition + button.height) continue;
-            java.util.List<String> help = help(button.id);
-            if (help != null) drawHoveringText(help, Math.min(mouseX, width - 280), mouseY, fontRendererObj);
-        }
+        drawSettingHelp(mouseX, mouseY, ChatLayoutScreen::help);
     }
 
     static java.util.List<String> help(int id) {
@@ -145,19 +139,11 @@ public final class ChatLayoutScreen extends SettingsScreen {
         else if (button.id == DRIVER_ONLY && shift) { driverOnly = !driverOnly; initGui(); }
         else if (button.id == LOG_OFFSET && adjustBlocked() == null) mc.displayGuiScreen(shiftSettings());
         else if (button.id == DONE && completeSettings()) mc.displayGuiScreen(parent);
-        else if (button.id == DISCARD) {
-            restoreSettings();
-            SettingsSession.discardRetained(this);
-            mc.displayGuiScreen(parent);
-        }
+        else if (button.id == DISCARD) discardAndLeave();
     }
 
     @Override protected void keyTyped(char character, int key) {
-        if (key == Keyboard.KEY_ESCAPE) {
-            try {
-                SettingsSession.retain(this);
-                mc.displayGuiScreen(parent);
-            } catch (Exception exception) { globalError(exception.getMessage()); }
-        } else super.keyTyped(character, key);
+        if (key == Keyboard.KEY_ESCAPE) leaveKeepingDraft();
+        else super.keyTyped(character, key);
     }
 }

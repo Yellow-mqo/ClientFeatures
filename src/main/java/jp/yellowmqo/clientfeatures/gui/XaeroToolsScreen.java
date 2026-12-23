@@ -153,49 +153,23 @@ final class XaeroToolsScreen extends SettingsScreen {
     @Override protected void drawSettingsScreen(int x, int y, float ticks) {
         drawDefaultBackground();
         if (section == RAIL_MAP_SECTION) { drawRailArea(); super.drawSettingsScreen(x, y, ticks); return; }
-        int bottom = height - 66, top = drawText(description(section), TEXT_Y, 0xE2E2E2, bottom);
-        if (!XaeroTools.enabled()) drawText(GLOBAL_WARNING, top + 6, 0xFFD07A, bottom);
+        int bottom = height - 66, top = drawSettingText(description(section), TEXT_Y, 0xE2E2E2, 0, bottom);
+        if (!XaeroTools.enabled()) drawSettingText(GLOBAL_WARNING, top + 6, 0xFFD07A, 0, bottom);
         super.drawSettingsScreen(x, y, ticks);
     }
     private void drawRailArea() {
-        int bottom = areaBottom(), left = settingsTabsLeft(), y = AREA_TOP - scroll;
-        for (Object line : railNote().isEmpty() ? Collections.emptyList() : fontRendererObj.listFormattedStringToWidth(railNote(), settingsTabsWidth())) {
-            if (y >= AREA_TOP && y + fontRendererObj.FONT_HEIGHT <= bottom) fontRendererObj.drawString((String) line, left, y, 0xE2E2E2);
-            y += fontRendererObj.FONT_HEIGHT;
-        }
-        int max = maxScroll();
-        if (max > 0 && bottom > AREA_TOP) {
-            int right = settingsLeft() + settingsWidth() + 2, track = bottom - AREA_TOP;
-            int thumb = Math.max(8, track * track / (track + max)), top = AREA_TOP + scroll * (track - thumb) / max;
-            drawRect(right, AREA_TOP, right + 2, bottom, 0x665F5F5F);
-            drawRect(right, top, right + 2, top + thumb, 0xFFB2B2B2);
-        }
+        if (!railNote().isEmpty()) drawSettingText(railNote(), AREA_TOP - scroll, 0xE2E2E2, AREA_TOP, areaBottom());
+        drawSettingScrollBar(AREA_TOP, areaBottom(), scroll, maxScroll());
     }
     @Override protected void drawSettingTooltip(int mouseX, int mouseY) {
         super.drawSettingTooltip(mouseX, mouseY);
-        for (Object value : buttonList) {
-            GuiButton button = (GuiButton) value;
-            if (!button.visible || button instanceof SettingResetButton
-                || mouseX < button.xPosition || mouseX >= button.xPosition + button.width
-                || mouseY < button.yPosition || mouseY >= button.yPosition + button.height) continue;
-            List<String> help = help(button.id);
-            if (help != null) drawHoveringText(help, Math.min(mouseX, Math.max(0, width - 280)), mouseY, fontRendererObj);
-        }
+        drawSettingHelp(mouseX, mouseY, XaeroToolsScreen::help);
     }
     static List<String> help(int id) {
         if (id == THEME) return Arrays.asList("地形を隠したときの地図の背景と、駅名・路線名の縁取り、", "駅を右クリックしたメニューの色です (初期値はライト)");
         if (id == RAIL_WIDTH) return Arrays.asList("全画面地図の線路と路線の太さです (1-8、初期値2)");
         if (id == RAIL_MODELS) return Arrays.asList("地図に表示する線路のモデルを選ぶ画面を開きます");
         return null;
-    }
-    /** 「未保存」の表示より上に収まる行だけを描き、次の行の位置を返します。 */
-    private int drawText(String text, int top, int color, int bottom) {
-        int y = top;
-        for (Object line : fontRendererObj.listFormattedStringToWidth(text, settingsTabsWidth())) {
-            if (y + fontRendererObj.FONT_HEIGHT <= bottom) fontRendererObj.drawString((String) line, settingsTabsLeft(), y, color);
-            y += fontRendererObj.FONT_HEIGHT;
-        }
-        return y;
     }
     static String description(int section) {
         if (section == WAYPOINTS_SECTION)
@@ -216,9 +190,7 @@ final class XaeroToolsScreen extends SettingsScreen {
         else if (button.id == RAIL_MAP) { railMap = !railMap; initGui(); }
         else if (button.id == RAIL_MODELS) mc.displayGuiScreen(new RailModelsScreen(this));
         else if (button.id == DONE && completeSettings()) mc.displayGuiScreen(parent);
-        else if (button.id == DISCARD) {
-            restoreSettings(); SettingsSession.discardRetained(this); mc.displayGuiScreen(parent);
-        }
+        else if (button.id == DISCARD) discardAndLeave();
     }
     @Override public void handleMouseInput() {
         super.handleMouseInput();
@@ -227,10 +199,8 @@ final class XaeroToolsScreen extends SettingsScreen {
         if (wheel != 0) scrollBy(wheel > 0 ? -ROW : ROW);
     }
     @Override protected void keyTyped(char character, int key) {
-        if (key == Keyboard.KEY_ESCAPE) {
-            try { SettingsSession.retain(this); mc.displayGuiScreen(parent); }
-            catch (Exception exception) { globalError(exception.getMessage()); }
-        } else if (key == Keyboard.KEY_UP || key == Keyboard.KEY_DOWN) scrollBy(key == Keyboard.KEY_UP ? -ROW : ROW);
+        if (key == Keyboard.KEY_ESCAPE) leaveKeepingDraft();
+        else if (key == Keyboard.KEY_UP || key == Keyboard.KEY_DOWN) scrollBy(key == Keyboard.KEY_UP ? -ROW : ROW);
         else if (key == Keyboard.KEY_PRIOR || key == Keyboard.KEY_NEXT) {
             int page = Math.max(ROW, (areaBottom() - AREA_TOP) / ROW * ROW);
             scrollBy(key == Keyboard.KEY_PRIOR ? -page : page);

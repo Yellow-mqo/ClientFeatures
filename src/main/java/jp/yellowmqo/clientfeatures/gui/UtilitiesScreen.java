@@ -222,7 +222,7 @@ public final class UtilitiesScreen extends SettingsScreen {
         } else {
             // 計算機のタブは設定の行が続くため、説明はツールチップで表示し、警告だけを行の下に置きます。
             int top = section == CALCULATOR_SECTION ? ROW_Y + 3 * ROW + 20 : drawBrightnessText(bottom);
-            if (!Utilities.enabled()) drawText(GLOBAL_WARNING, top + 6, 0xFFD07A, bottom);
+            if (!Utilities.enabled()) drawSettingText(GLOBAL_WARNING, top + 6, 0xFFD07A, 0, bottom);
         }
         super.drawSettingsScreen(x, y, ticks);
         // Generalの説明と注意書きは、Minecraft Fixesと同じ「未保存」の表示のすぐ上の枠に出します。
@@ -235,18 +235,9 @@ public final class UtilitiesScreen extends SettingsScreen {
     private int drawBrightnessText(int bottom) {
         int key = BrightnessBoost.keyCode();
         String binding = key == Keyboard.KEY_NONE ? I18n.format("gui.clientfeatures.brightnessboost.unbound") : GameSettings.getKeyDisplayString(key);
-        int top = drawText(I18n.format("gui.clientfeatures.brightnessboost.binding", binding), TEXT_Y, 0xFFFFFF, bottom);
-        top = drawText(I18n.format("gui.clientfeatures.brightnessboost.hint"), top + 4, 0xE2E2E2, bottom);
-        return drawText(I18n.format("gui.clientfeatures.brightnessboost.hint_icon"), top + 2, 0xE2E2E2, bottom);
-    }
-    /** 「未保存」の表示より上に収まる行だけを描き、次の行の位置を返します。 */
-    private int drawText(String text, int top, int color, int bottom) {
-        int y = top;
-        for (Object line : fontRendererObj.listFormattedStringToWidth(text, settingsTabsWidth())) {
-            if (y + fontRendererObj.FONT_HEIGHT <= bottom) fontRendererObj.drawString((String) line, settingsTabsLeft(), y, color);
-            y += fontRendererObj.FONT_HEIGHT;
-        }
-        return y;
+        int top = drawSettingText(I18n.format("gui.clientfeatures.brightnessboost.binding", binding), TEXT_Y, 0xFFFFFF, 0, bottom);
+        top = drawSettingText(I18n.format("gui.clientfeatures.brightnessboost.hint"), top + 4, 0xE2E2E2, 0, bottom);
+        return drawSettingText(I18n.format("gui.clientfeatures.brightnessboost.hint_icon"), top + 2, 0xE2E2E2, 0, bottom);
     }
     /** カーソルを合わせた道具の説明です。意味の切れ目で3行に分け、最小の幅でも各行が折り返されない長さにします。 */
     static String description(int id) {
@@ -255,14 +246,7 @@ public final class UtilitiesScreen extends SettingsScreen {
     }
     @Override protected void drawSettingTooltip(int mouseX, int mouseY) {
         super.drawSettingTooltip(mouseX, mouseY);
-        for (Object value : buttonList) {
-            GuiButton button = (GuiButton) value;
-            if (!button.visible || button instanceof SettingResetButton
-                || mouseX < button.xPosition || mouseX >= button.xPosition + button.width
-                || mouseY < button.yPosition || mouseY >= button.yPosition + button.height) continue;
-            List<String> help = help(button.id);
-            if (help != null) drawHoveringText(help, Math.min(mouseX, width - 280), mouseY, fontRendererObj);
-        }
+        drawSettingHelp(mouseX, mouseY, UtilitiesScreen::help);
     }
     static List<String> help(int id) {
         if (id == BRIGHTNESS) return Arrays.asList("割り当てたキーを押すたびに、画面の明るさを切り替えます (初期値は無効)");
@@ -290,14 +274,10 @@ public final class UtilitiesScreen extends SettingsScreen {
         else if (button.id == POSITION) mc.displayGuiScreen(positionSettings());
         else if (themeOfColor(button.id) >= 0) mc.displayGuiScreen(colorSettings(colorIndexOf(button.id)));
         else if (button.id == DONE && completeSettings()) mc.displayGuiScreen(parent);
-        else if (button.id == DISCARD) {
-            restoreSettings(); SettingsSession.discardRetained(this); mc.displayGuiScreen(parent);
-        }
+        else if (button.id == DISCARD) discardAndLeave();
     }
     @Override protected void keyTyped(char character, int key) {
-        if (key == Keyboard.KEY_ESCAPE) {
-            try { SettingsSession.retain(this); mc.displayGuiScreen(parent); }
-            catch (Exception exception) { globalError(exception.getMessage()); }
-        } else super.keyTyped(character, key);
+        if (key == Keyboard.KEY_ESCAPE) leaveKeepingDraft();
+        else super.keyTyped(character, key);
     }
 }

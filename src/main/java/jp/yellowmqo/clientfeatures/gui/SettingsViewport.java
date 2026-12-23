@@ -23,7 +23,6 @@ public final class SettingsViewport {
     }
     public int contentX(int x) { return x; }
     public int contentY(int y) { return y; }
-    public boolean inSidebar(int x) { return x >= 0 && x < sidebarWidth; }
     public boolean compactNavigation() { return sidebarWidth == 0; }
     public int[] screenBounds(int x, int y, int width, int height) {
         return new int[] {x, y, width, height};
