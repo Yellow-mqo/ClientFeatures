@@ -11,7 +11,8 @@ package jp.yellowmqo.clientfeatures.capes;
  * <ul>
  * <li>重力と空気抵抗の合力: 振り子は合力の向きへ回ろうとします (トルクは合力の、布に垂直な成分)。
  *     空気抵抗は、体の速度と逆向きの風を受けるものとして速度に比例させます。</li>
- * <li>曲げの硬さ: 隣の節との角度の差を戻す力です (曲がった梁の復元力の差分近似)。上端の節は体に固定します。</li>
+ * <li>曲げの硬さ: 隣の節との角度の差を戻す力です (曲がった梁の復元力の差分近似)。上端は辺だけを体に留めるため、
+ *     後ろへの角度は上端の節でも自由に変わります。横への角度は、両肩の高さが揃うよう上端では0に固定します。</li>
  * <li>減衰: 合力の強さの平方根に比例させ、重力や速度が変わっても揺れの収まり方 (減衰比) を揃えます。</li>
  * </ul>
  * 体の動きは上の節から下の節へ1つずつ遅れて伝えます。このため、向きを変えると下の方ほど遅れて振れます。</p>
@@ -36,6 +37,8 @@ final class CapeMotion {
     /** 速度を均す割合です。標準のマントが体を追う割合と同じです。 */
     static final double SMOOTHING = 0.25;
 
+    /** 重力の設定が100%のときの強さです。ほかの力は、この値が1のときを基準に決めています。 */
+    private static final double GRAVITY = 0.75;
     /** 重力を1としたときの、速度1あたりの空気抵抗です。 */
     private static final double DRAG = 3.2;
     /** 落下中に、下から入った空気が布を体から離す力です。 */
@@ -56,6 +59,10 @@ final class CapeMotion {
 
     /** 後ろへの角度の下限と上限、隣の節との差の上限、横への角度の上限です。 */
     static final double MIN_PITCH = -25 * RADIANS, MAX_PITCH = 125 * RADIANS, MAX_BEND = 30 * RADIANS, MAX_ROLL = 50 * RADIANS;
+    /** 上端での角度の上限です。水平を超えると、布の厚みが体へ入ります。下端のMAX_PITCHまで少しずつ広げます。 */
+    private static final double MAX_TOP_PITCH = 80 * RADIANS;
+    /** 計算した横への角度を、見た目のねじれに使う割合です。 */
+    static final double TWIST = 0.25;
 
     private final double phase;
     private final double[] pitch = new double[LINKS + 1], roll = new double[LINKS + 1], oldPitch = new double[LINKS + 1], oldRoll = new double[LINKS + 1];
@@ -82,10 +89,10 @@ final class CapeMotion {
     private void settle() {
         for (int i = 0; i <= LINKS; i++) {
             pitch[i] = oldPitch[i] = REST; roll[i] = oldRoll[i] = pitchSpeed[i] = rollSpeed[i] = 0;
-            back[i] = Math.tan(REST); down[i] = 1; side[i] = 0;
+            back[i] = GRAVITY * Math.tan(REST); down[i] = GRAVITY; side[i] = 0;
         }
         located = false;
-        speedX = speedY = speedZ = turn = lean = water = oldWater = 0; calm = Math.tan(REST);
+        speedX = speedY = speedZ = turn = lean = water = oldWater = 0; calm = GRAVITY * Math.tan(REST);
         forward = oldForward = oldSpeedY = walked = oldWalked = stride = oldStride = 0;
     }
 
@@ -110,7 +117,7 @@ final class CapeMotion {
         lean += ((sneaking ? SNEAK : 0) - lean) * 0.5;
         water += ((inWater ? 1 : 0) - water) * 0.2;
 
-        push(left, settings.gravity / 100.0 * mix(1, WATER_GRAVITY, water));
+        push(left, GRAVITY * settings.gravity / 100.0 * mix(1, WATER_GRAVITY, water));
         for (int i = 0; i < SUBSTEPS; i++) swing();
         if (!healthy()) settle();
     }
@@ -143,11 +150,10 @@ final class CapeMotion {
         double backward = gravity * Math.tan(REST) + DRAG * forward + BILLOW * Math.max(0, -speedY), downward = gravity + DRAG * speedY;
         // 体の傾きに合わせて、力の向きを体から見た向きへ直します。
         double sin = Math.sin(lean), cos = Math.cos(lean);
-        back[1] = backward * cos - downward * sin;
-        down[1] = downward * cos + backward * sin;
+        back[0] = back[1] = backward * cos - downward * sin;
+        down[0] = down[1] = downward * cos + backward * sin;
         calm = gravity * (Math.tan(REST) * cos - sin);
         side[1] = -SIDE * left - TURN * turn;
-        pitch[0] = Math.max(0, REST - lean);
         for (int i = 1; i <= LINKS; i++) {
             // 後ろへ伸びた布は、体が回っても元の向きに残ろうとします。
             roll[i] -= turn * Math.sin(Math.max(0, pitch[i])) * 0.5 * i / LINKS;
@@ -156,32 +162,39 @@ final class CapeMotion {
 
     private void swing() {
         double response = RESPONSE * mix(1, WATER_RESPONSE, water), damping = DAMPING * Math.sqrt(mix(1, WATER_RESPONSE, water)) * mix(1, WATER_DAMPING, water);
-        for (int i = 1; i <= LINKS; i++) {
+        for (int i = 0; i <= LINKS; i++) {
             double s = (double) i / LINKS, flow = back[i] - calm;
             // 歩行の揺れは、下へ進む波として加えます。
             double b = calm + (flow > 0 ? flow * (WAKE + (1 - WAKE) * s) : flow) + STRIDE * stride * Math.sin(walked * 6 - s * 2.5) * s, d = down[i];
             double strength = Math.sqrt(b * b + d * d);
-            double below = i == LINKS ? pitch[i] : pitch[i + 1], belowRoll = i == LINKS ? roll[i] : roll[i + 1];
+            // 両端の先には布がないため、曲げの力は片側の節からだけ受けます。
+            double above = i == 0 ? pitch[0] : pitch[i - 1], below = i == LINKS ? pitch[i] : pitch[i + 1], belowRoll = i == LINKS ? roll[i] : roll[i + 1];
             double resist = damping * Math.sqrt(Math.max(strength, 0.2));
             pitchSpeed[i] += STEP * (response * (b * Math.cos(pitch[i]) - d * Math.sin(pitch[i]))
-                + BENDING * response / RESPONSE * (pitch[i - 1] - 2 * pitch[i] + below) - resist * pitchSpeed[i]);
+                + BENDING * response / RESPONSE * (above - 2 * pitch[i] + below) - resist * pitchSpeed[i]);
+            if (i == 0) continue;
             rollSpeed[i] += STEP * (response * (side[i] * Math.cos(roll[i]) - strength * Math.sin(roll[i]))
                 + BENDING * response / RESPONSE * (roll[i - 1] - 2 * roll[i] + belowRoll) - resist * rollSpeed[i]);
         }
         double depth = 0;
-        for (int i = 1; i <= LINKS; i++) {
+        for (int i = 0; i <= LINKS; i++) {
             double next = pitch[i] + pitchSpeed[i] * STEP;
-            pitch[i] = clamp(clamp(next, MIN_PITCH, MAX_PITCH), pitch[i - 1] - MAX_BEND, pitch[i - 1] + MAX_BEND);
+            pitch[i] = clamp(next, MIN_PITCH, highest(i));
+            if (i > 0) pitch[i] = clamp(pitch[i], pitch[i - 1] - MAX_BEND, pitch[i - 1] + MAX_BEND);
             // 体の背面より前へ出る節は、背面に沿う角度で止めます。
             double lowest = -Math.asin(Math.min(1, depth));
             if (pitch[i] < lowest) pitch[i] = lowest;
             if (pitch[i] != next) pitchSpeed[i] = 0;
+            if (i == 0) continue;
             next = roll[i] + rollSpeed[i] * STEP;
             roll[i] = clamp(next, -MAX_ROLL, MAX_ROLL);
             if (roll[i] != next) rollSpeed[i] = 0;
             depth = Math.max(0, depth + Math.sin(pitch[i]) * Math.cos(roll[i]));
         }
     }
+
+    /** 節ごとの、後ろへの角度の上限です。 */
+    private static double highest(int i) { return mix(MAX_TOP_PITCH, MAX_PITCH, (double) i / LINKS); }
 
     private boolean healthy() {
         double sum = speedX + speedY + speedZ + turn + forward + walked;
@@ -193,7 +206,7 @@ final class CapeMotion {
     void pose(float partial, CapeSettings settings, CapeShape shape) {
         double p = finite(partial) ? clamp(partial, 0, 1) : 1;
         if (!settings.sway) { shape.board(board(p)); return; }
-        double wind = settings.wind / 100.0 * mix(1, WATER_WIND, mix(oldWater, water, p)) * clamp(1 / Math.sqrt(settings.gravity / 100.0), 0.75, 1.4);
+        double wind = settings.wind / 100.0 * mix(1, WATER_WIND, mix(oldWater, water, p)) * clamp(1 / Math.sqrt(GRAVITY * settings.gravity / 100.0), 0.75, 1.4);
         double time = ticks + p;
         for (int i = 0; i <= LINKS; i++) {
             double s = (double) i / LINKS, a = mix(oldPitch[i], pitch[i], p), b = mix(oldRoll[i], roll[i], p);
@@ -202,10 +215,10 @@ final class CapeMotion {
                 double grow = wind * s * (2 - s);
                 a += grow * (0.16 + 0.24 * Math.sin(4.2 * s - 0.21 * time + phase) + 0.10 * Math.sin(6.5 * s - 0.37 * time + 1.7 * phase));
                 b += grow * 0.10 * Math.sin(2.6 * s - 0.13 * time + 2.3 * phase);
-                a = clamp(clamp(a, MIN_PITCH, MAX_PITCH), shape.pitch[i - 1] - MAX_BEND, shape.pitch[i - 1] + MAX_BEND);
+                a = clamp(clamp(a, MIN_PITCH, highest(i)), shape.pitch[i - 1] - MAX_BEND, shape.pitch[i - 1] + MAX_BEND);
                 b = clamp(b, -MAX_ROLL, MAX_ROLL);
             }
-            shape.pitch[i] = a; shape.roll[i] = b;
+            shape.pitch[i] = a; shape.roll[i] = b * TWIST;
         }
         shape.bend(settings.segments);
     }

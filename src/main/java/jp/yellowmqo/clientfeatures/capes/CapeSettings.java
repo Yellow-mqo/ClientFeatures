@@ -7,7 +7,7 @@ import jp.yellowmqo.clientfeatures.core.UnifiedConfig;
 public final class CapeSettings {
     public static final String SWAY_KEY = "minecraftfixes.capeSway", SEGMENTS_KEY = "minecraftfixes.capeSegments",
         GRAVITY_KEY = "minecraftfixes.capeGravityPercent", WIND_KEY = "minecraftfixes.capeWindPercent";
-    public static final int MIN_SEGMENTS = 2, MAX_SEGMENTS = 16, MIN_GRAVITY = 20, MAX_GRAVITY = 200, MIN_WIND = 0, MAX_WIND = 100;
+    public static final int MIN_SEGMENTS = 2, MAX_SEGMENTS = 16, MIN_GRAVITY = 2, MAX_GRAVITY = 100, MIN_WIND = 0, MAX_WIND = 100;
     public static final boolean DEFAULT_SWAY = true;
     public static final int DEFAULT_SEGMENTS = 16, DEFAULT_GRAVITY = 100, DEFAULT_WIND = 0;
     private static final CapeSettings DEFAULTS = new CapeSettings(DEFAULT_SWAY, DEFAULT_SEGMENTS, DEFAULT_GRAVITY, DEFAULT_WIND);

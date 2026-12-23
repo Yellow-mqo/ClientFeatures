@@ -242,7 +242,7 @@ public final class MinecraftFixesScreen extends SettingsScreen {
         if (id == CAPE_SWAY) return Arrays.asList("有効: 動きに合わせてマントを布のように揺らします",
             "無効: 曲がらない1枚の板として、標準どおり前後に傾けます");
         if (id == CAPE_SEGMENTS) return Arrays.asList("マントを縦に分ける数です (2-16、初期値16)", "多いほど滑らかに、少ないほど角ばって曲がります");
-        if (id == CAPE_GRAVITY) return Arrays.asList("マントに掛かる重力です (20-200%、初期値100%)", "上げると低く早く垂れ、下げると高くゆっくりなびきます");
+        if (id == CAPE_GRAVITY) return Arrays.asList("マントに掛かる重力です (2-100%、初期値100%)", "上げると低く早く垂れ、下げると高くゆっくりなびきます");
         if (id == CAPE_WIND) return Arrays.asList("立ち止まっていても波打つ、風の強さです (0-100%、初期値0%)");
         return null;
     }
