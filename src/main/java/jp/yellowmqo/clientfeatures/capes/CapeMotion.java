@@ -15,6 +15,7 @@ package jp.yellowmqo.clientfeatures.capes;
  *     後ろへの角度は上端の節でも自由に変わります。横への角度は、両肩の高さが揃うよう上端では0に固定します。</li>
  * <li>減衰: 合力の強さの平方根に比例させ、重力や速度が変わっても揺れの収まり方 (減衰比) を揃えます。</li>
  * </ul>
+ * 止まったときは、上端から下へ進む区切りを動かし、区切りを過ぎた節から順に体へ引き寄せます。
  * 体の動きは上の節から下の節へ1つずつ遅れて伝えます。このため、向きを変えると下の方ほど遅れて振れます。</p>
  *
  * <p>節の数は描画の分割数と別に固定しているので、分割数を変えても動きは変わりません。
@@ -26,8 +27,6 @@ final class CapeMotion {
     private static final int SUBSTEPS = 4;
     private static final double RADIANS = Math.PI / 180, STEP = 1.0 / SUBSTEPS;
 
-    /** 静止時の傾きです。標準のマントと同じ6度です。 */
-    static final double REST = 6 * RADIANS;
     /** スニーク中の体の傾きです (ModelBipedのbipedBody)。 */
     static final double SNEAK = 0.5;
     /** これより遠くへ1 tickで移ったら、移動ではなくテレポートとして扱います (ブロック)。 */
@@ -49,6 +48,12 @@ final class CapeMotion {
     private static final double TURN = 1.2, SIDE = 2.6;
     /** 歩行の揺れを、前後の力へ換える割合です。 */
     private static final double STRIDE = 3;
+    /** 止まったとみなす速さの上限 (ブロック/tick) と、体の回転の上限 (ラジアン/tick) です。 */
+    private static final double STILL_SPEED = 0.06, STILL_TURN = 0.12;
+    /** 止まった後に体へ引き寄せる力と、滑らかに下ろすために加える減衰です。 */
+    private static final double PULL = 1.2, HOLD = 1.5;
+    /** 引き寄せる範囲が1 tickに下へ進む割合と、その境目のぼかしの幅です。長さはマントの全長を1とします。 */
+    private static final double DESCENT = 0.1, FADE = 0.8;
     /** 合力1あたりの角加速度です。振り子の周期が約14 tickになります。 */
     private static final double RESPONSE = 0.2;
     private static final double BENDING = 1.1, DAMPING = 0.5;
@@ -74,6 +79,8 @@ final class CapeMotion {
     private double speedX, speedY, speedZ, turn, lean, water, oldWater;
     /** calmは、止まっているときの後ろ向きの力です。体の陰の影響を受けない分として、風と分けて扱います。 */
     private double calm;
+    /** 今の速さと、止まっている度合い (0-1)、引き寄せが上端から進んだ割合 (0-1) です。 */
+    private double pace, still, descent;
     private double forward, oldForward, oldSpeedY, walked, oldWalked, stride, oldStride;
     private long ticks;
 
@@ -88,11 +95,11 @@ final class CapeMotion {
     /** 静止した状態に戻します。 */
     private void settle() {
         for (int i = 0; i <= LINKS; i++) {
-            pitch[i] = oldPitch[i] = REST; roll[i] = oldRoll[i] = pitchSpeed[i] = rollSpeed[i] = 0;
-            back[i] = GRAVITY * Math.tan(REST); down[i] = GRAVITY; side[i] = 0;
+            pitch[i] = oldPitch[i] = roll[i] = oldRoll[i] = pitchSpeed[i] = rollSpeed[i] = 0;
+            back[i] = 0; down[i] = GRAVITY; side[i] = 0;
         }
         located = false;
-        speedX = speedY = speedZ = turn = lean = water = oldWater = 0; calm = GRAVITY * Math.tan(REST);
+        speedX = speedY = speedZ = turn = lean = water = oldWater = calm = pace = 0; still = descent = 1;
         forward = oldForward = oldSpeedY = walked = oldWalked = stride = oldStride = 0;
     }
 
@@ -117,6 +124,7 @@ final class CapeMotion {
         lean += ((sneaking ? SNEAK : 0) - lean) * 0.5;
         water += ((inWater ? 1 : 0) - water) * 0.2;
 
+        rest(settings.gravity / 100.0);
         push(left, GRAVITY * settings.gravity / 100.0 * mix(1, WATER_GRAVITY, water));
         for (int i = 0; i < SUBSTEPS; i++) swing();
         if (!healthy()) settle();
@@ -130,6 +138,7 @@ final class CapeMotion {
         lastX = x; lastY = y; lastZ = z; lastYaw = yaw; located = true;
         // 初めての位置とテレポートでは、位置だけを合わせて揺れは続けます。
         if (!moved) return;
+        pace += (Math.min(1, Math.sqrt(dx * dx + dy * dy + dz * dz)) - pace) * 0.5;
         double across = limit(Math.sqrt(dx * dx + dz * dz)), rise = limit(Math.abs(dy));
         speedX += (dx * across - speedX) * SMOOTHING;
         speedY += (dy * rise - speedY) * SMOOTHING;
@@ -139,6 +148,17 @@ final class CapeMotion {
     /** 大きさを上限へ滑らかに近づける倍率です。 */
     private static double limit(double speed) { double ratio = speed / SPEED_LIMIT; return 1 / Math.sqrt(1 + ratio * ratio); }
 
+    /** 止まっている間は引き寄せる範囲を下へ広げ、動き出したら早めに解きます。重力が弱いほどゆっくり進めます。 */
+    private void rest(double gravity) {
+        still = clamp(1 - pace / STILL_SPEED, 0, 1) * clamp(1 - Math.abs(turn) / STILL_TURN, 0, 1);
+        descent = clamp(descent + DESCENT * Math.pow(gravity, 0.25) * still - 0.3 * (1 - still), 0, 1);
+    }
+    /** 引き寄せがその節へ届いた割合です。境目は滑らかにつなぎます。 */
+    private double reach(double s) {
+        double ratio = clamp((descent * (1 + FADE) - s) / FADE, 0, 1);
+        return ratio * ratio * (3 - 2 * ratio);
+    }
+
     /** 体の動きから各節の合力を求め、上から下へ遅らせて伝えます。 */
     private void push(double left, double gravity) {
         // 下の節から更新し、1 tickに1つ先の節までしか伝わらないようにします。
@@ -147,12 +167,12 @@ final class CapeMotion {
             down[i] += (down[i - 1] - down[i]) * FOLLOW;
             side[i] += (side[i - 1] - side[i]) * FOLLOW;
         }
-        double backward = gravity * Math.tan(REST) + DRAG * forward + BILLOW * Math.max(0, -speedY), downward = gravity + DRAG * speedY;
+        double backward = DRAG * forward + BILLOW * Math.max(0, -speedY), downward = gravity + DRAG * speedY;
         // 体の傾きに合わせて、力の向きを体から見た向きへ直します。
         double sin = Math.sin(lean), cos = Math.cos(lean);
         back[0] = back[1] = backward * cos - downward * sin;
         down[0] = down[1] = downward * cos + backward * sin;
-        calm = gravity * (Math.tan(REST) * cos - sin);
+        calm = -gravity * sin;
         side[1] = -SIDE * left - TURN * turn;
         for (int i = 1; i <= LINKS; i++) {
             // 後ろへ伸びた布は、体が回っても元の向きに残ろうとします。
@@ -169,8 +189,9 @@ final class CapeMotion {
             double strength = Math.sqrt(b * b + d * d);
             // 両端の先には布がないため、曲げの力は片側の節からだけ受けます。
             double above = i == 0 ? pitch[0] : pitch[i - 1], below = i == LINKS ? pitch[i] : pitch[i + 1], belowRoll = i == LINKS ? roll[i] : roll[i + 1];
-            double resist = damping * Math.sqrt(Math.max(strength, 0.2));
-            pitchSpeed[i] += STEP * (response * (b * Math.cos(pitch[i]) - d * Math.sin(pitch[i]))
+            double pull = PULL * still * reach(s);
+            double resist = damping * (Math.sqrt(Math.max(strength + pull, 0.2)) + HOLD * still);
+            pitchSpeed[i] += STEP * (response * (b * Math.cos(pitch[i]) - (d + pull) * Math.sin(pitch[i]))
                 + BENDING * response / RESPONSE * (above - 2 * pitch[i] + below) - resist * pitchSpeed[i]);
             if (i == 0) continue;
             rollSpeed[i] += STEP * (response * (side[i] * Math.cos(roll[i]) - strength * Math.sin(roll[i]))
@@ -197,7 +218,7 @@ final class CapeMotion {
     private static double highest(int i) { return mix(MAX_TOP_PITCH, MAX_PITCH, (double) i / LINKS); }
 
     private boolean healthy() {
-        double sum = speedX + speedY + speedZ + turn + forward + walked;
+        double sum = pace + descent + speedX + speedY + speedZ + turn + forward + walked;
         for (int i = 0; i <= LINKS; i++) sum += pitch[i] + roll[i] + pitchSpeed[i] + rollSpeed[i] + back[i] + down[i] + side[i];
         return finite(sum);
     }

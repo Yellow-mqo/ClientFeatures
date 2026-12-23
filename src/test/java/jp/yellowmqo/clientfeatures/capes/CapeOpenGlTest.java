@@ -94,20 +94,26 @@ public class CapeOpenGlTest {
         sheet("segments", new String[] {"2 sprint", "4 sprint", "16 sprint", "2 falling", "2 sideways"}, new CapeWalker[] {walker(2, 0).move(60, 0.28, 0, 0), walker(4, 0).move(60, 0.28, 0, 0),
             walker(16, 0).move(60, 0.28, 0, 0), walker(2, 0).move(12, 0, -1.5, 0), walker(2, 0).move(20, 0, 0, 0.216)});
         sheet("wind", new String[] {"wind 100% t=20", "t=27", "t=34", "t=41"}, new CapeWalker[] {walker(16, 100).still(20), walker(16, 100).still(27), walker(16, 100).still(34), walker(16, 100).still(41)});
+        String[] labels = new String[6]; CapeWalker[] stops = new CapeWalker[6];
+        for (int i = 0; i < 6; i++) { labels[i] = "stop t=" + i * 4; stops[i] = walker(16, 0).move(60, 0.28, 0, 0).still(i * 4); }
+        sheet("stopping", labels, stops);
         CapeSettings board = new CapeSettings(false, 16, 100, 0);
         sheet("board", new String[] {"board rest", "board sprint", "board falling"}, new CapeWalker[] {new CapeWalker(board).still(50), new CapeWalker(board).move(60, 0.28, 0, 0), new CapeWalker(board).move(40, 0, -1.5, 0)});
     }
 
-    // 静止時の板は、標準のマントをそのまま描いた画像と、位置・絵の向き・明るさが同じです。
+    // 静止時の板は標準のマントと、静止時の布は体に沿わせた標準のマントと、位置・絵の向き・明るさが同じです。
     @Test public void restingBoardLooksLikeTheVanillaCape() throws Exception {
         CapeWalker board = new CapeWalker(new CapeSettings(false, 16, 100, 0)), cloth = walker(16, 0).still(60);
         for (float[] view : new float[][] {{90, 0}, {40, 15}, {0, 0}, {40, 60}, {40, -50}, {150, 10}}) {
-            BufferedImage vanilla = render(null, view[0], view[1], false, false, () -> {
-                GL11.glPushMatrix(); GL11.glTranslatef(0, 0, 0.125F); GL11.glRotatef(6, 1, 0, 0); GL11.glRotatef(180, 0, 1, 0); model.renderCloak(0.0625F); GL11.glPopMatrix();
-            });
+            BufferedImage vanilla = vanilla(view, 6), flat = vanilla(view, 0);
             assertTrue("板が標準と違います: " + view[0], difference(vanilla, render(board.pose(), view[0], view[1], false, false, null)) < 1);
-            assertTrue("静止時の布が標準と違います: " + view[0], difference(vanilla, render(cloth.pose(), view[0], view[1], false, false, null)) < 1.5);
+            assertTrue("静止時の布が標準と違います: " + view[0], difference(flat, render(cloth.pose(), view[0], view[1], false, false, null)) < 1.5);
         }
+    }
+    private BufferedImage vanilla(float[] view, float tilt) {
+        return render(null, view[0], view[1], false, false, () -> {
+            GL11.glPushMatrix(); GL11.glTranslatef(0, 0, 0.125F); GL11.glRotatef(tilt, 1, 0, 0); GL11.glRotatef(180, 0, 1, 0); model.renderCloak(0.0625F); GL11.glPopMatrix();
+        });
     }
     private static double difference(BufferedImage a, BufferedImage b) {
         double sum = 0;

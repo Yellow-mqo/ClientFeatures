@@ -8,9 +8,9 @@ public class CapeMotionTest {
     private static final double WALK = 0.216, SPRINT = 0.28;
     private static CapeWalker walker() { return new CapeWalker(CapeWalker.with(16, 100, 0)); }
 
-    @Test public void restsLikeTheVanillaCape() {
+    @Test public void restsFlatAgainstTheBody() {
         double[] end = walker().still(100).end();
-        assertEquals(0, end[0], 1.0E-6); assertEquals(16 * Math.sin(Math.toRadians(6)), end[2], 0.05); assertEquals(16 * Math.cos(Math.toRadians(6)), end[1], 0.05);
+        assertEquals(0, end[0], 1.0E-6); assertEquals(0, end[2], 1.0E-6); assertEquals(16, end[1], 1.0E-6);
         for (int gravity : new int[] {2, 50})
             assertEquals("静止時の形は重力で変わりません", end[2], new CapeWalker(CapeWalker.with(16, gravity, 0)).still(200).end()[2], 0.05);
     }
@@ -25,13 +25,13 @@ public class CapeMotionTest {
         assertTrue(Math.toDegrees(top) + " " + Math.toDegrees(bottom), bottom - top > Math.toRadians(8));
         assertTrue("上端から傾きます: " + Math.toDegrees(top), Math.toDegrees(top) > 15);
     }
-    // 体に留めるのは上端の辺だけです。すぐ下から体を離れ、止まると元の傾きへ戻ります。
+    // 体に留めるのは上端の辺だけです。すぐ下から体を離れ、止まると体に沿います。
     @Test public void onlyTheTopEdgeIsAttached() {
         for (int gravity : new int[] {2, 100}) {
             CapeWalker walker = new CapeWalker(CapeWalker.with(16, gravity, 0)).move(80, SPRINT, 0, 0); CapeShape shape = walker.pose();
             assertEquals(0, shape.x[0], 0); assertEquals(0, shape.y[0], 0); assertEquals(0, shape.z[0], 0);
             assertTrue("上の方が体に貼り付いています: " + shape.z[2], shape.z[2] > 2 * Math.sin(Math.toRadians(15)));
-            assertEquals(Math.sin(Math.toRadians(6)), walker.still(gravity == 2 ? 1000 : 200).pose().z[1], 0.02);
+            assertEquals(0, walker.still(100).pose().z[1], 0.02);
         }
         CapeWalker sneak = walker(); sneak.sneaking = true;
         assertEquals("スニーク中は背中に沿います", 0, sneak.still(60).pose().z[1], 0.02);
@@ -65,7 +65,7 @@ public class CapeMotionTest {
         // yawが増えると右へ回り、マントは元の後ろ (体の右) に残ります。
         assertTrue("" + turn.end()[0], turn.end()[0] < -0.5);
         turn.still(150);
-        assertEquals(0, turn.end()[0], 0.02); assertEquals(16 * Math.sin(Math.toRadians(6)), turn.end()[2], 0.1);
+        assertEquals(0, turn.end()[0], 0.02); assertEquals(0, turn.end()[2], 0.1);
     }
     @Test public void waterIsSlowerAndLighter() {
         CapeWalker air = walker().move(80, 0.12, 0, 0), water = walker(); water.water = true; water.still(40).move(150, 0.12, 0, 0);
@@ -74,10 +74,9 @@ public class CapeMotionTest {
     }
     /** 止まってから静止の位置へ落ち着くまでのtick数です。 */
     private static int settling(CapeWalker walker) {
-        int last = 0; double rest = 16 * Math.sin(Math.toRadians(6));
+        int last = 0; double rest = 0;
         for (int i = 1; i <= 1000; i++) if (Math.abs(walker.still(1).end()[2] - rest) > 0.5) last = i;
-        // 重力2%では、空気に支えられてゆっくり下ります。
-        assertTrue("落ち着きません: " + last, last < (walker.settings.gravity < 20 ? 600 : 200));
+        assertTrue("落ち着きません: " + last, last < 60);
         return last;
     }
     @Test public void gravityControlsHeightAndSettling() {
@@ -146,7 +145,7 @@ public class CapeMotionTest {
             walker.motion.tick(bad, bad, bad, bad, false, false, bad, bad, walker.settings); check(walker.pose());
             walker.motion.tick(0, 64, 0, bad, false, false, bad, bad, walker.settings); check(walker.pose()); check(walker.pose(Double.NaN));
             walker.still(150);
-            assertEquals(16 * Math.sin(Math.toRadians(6)), walker.end()[2], 0.1);
+            assertEquals(0, walker.end()[2], 0.1);
             walker.settings = new CapeSettings(false, 16, 100, 0); check(walker.pose());
         }
     }
@@ -180,7 +179,7 @@ public class CapeMotionTest {
         double[] middle = new double[200], bottom = new double[200];
         for (int i = 0; i < 200; i++) {
             calm.still(1); windy.still(1);
-            assertEquals("0%は無風です", 16 * Math.sin(Math.toRadians(6)), calm.end()[2], 0.02);
+            assertEquals("0%は無風です", 0, calm.end()[2], 0.02);
             for (double partial = 0; partial < 1; partial += 0.25) {
                 CapeShape shape = windy.pose(partial); double end = shape.z[16];
                 assertTrue("上端が動いています", shape.z[1] < 0.6);
@@ -226,4 +225,24 @@ public class CapeMotionTest {
         assertEquals(1, walker.pose().segments());
     }
     private static double tilt(CapeWalker walker) { double[] end = walker.end(); assertEquals(16, Math.hypot(end[1], end[2]), 1.0E-6); return Math.toDegrees(Math.atan2(end[2], end[1])); }
+    // 止まると、付け根から順に滑らかに下り、最後は全体が体に沿います。
+    @Test public void stoppingLaysTheClothDownFromTheTop() {
+        for (int gravity : new int[] {2, 20, 100}) for (double speed : new double[] {WALK, SPRINT, 1.1}) {
+            String label = "重力" + gravity + "% 速さ" + speed;
+            CapeWalker walker = new CapeWalker(CapeWalker.with(16, gravity, 0)).move(80, speed, 0, 0); walker.pose();
+            double[] start = walker.shape.pitch.clone(), before = start.clone(); int[] half = new int[start.length];
+            for (int tick = 1; tick <= 60; tick++) {
+                walker.still(1).pose();
+                for (int i = 0; i < start.length; i++) {
+                    double angle = walker.shape.pitch[i];
+                    assertTrue(label + " 急に動いています: " + Math.toDegrees(before[i] - angle), Math.abs(before[i] - angle) < Math.toRadians(12));
+                    if (half[i] == 0 && angle < start[i] / 2) half[i] = tick;
+                    before[i] = angle;
+                }
+            }
+            for (int i = 1; i < half.length; i++) assertTrue(label + " " + java.util.Arrays.toString(half), half[i] >= half[i - 1]);
+            assertTrue(label + " " + java.util.Arrays.toString(half), half[8] >= half[0] + 2);
+            for (int row = 0; row <= 16; row++) assertEquals(label + " 体に沿っていません", 0, walker.shape.z[row], 0.05);
+        }
+    }
 }
