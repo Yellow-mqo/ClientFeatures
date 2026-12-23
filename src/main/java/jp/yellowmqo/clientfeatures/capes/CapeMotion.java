@@ -51,13 +51,13 @@ final class CapeMotion {
     /** 止まったとみなす速さの上限 (ブロック/tick) と、体の回転の上限 (ラジアン/tick) です。 */
     private static final double STILL_SPEED = 0.06, STILL_TURN = 0.12;
     /** 止まった後に体へ引き寄せる力と、滑らかに下ろすために加える減衰です。 */
-    private static final double PULL = 1.75, HOLD = 1.5;
+    private static final double PULL = 1.25, HOLD = 1.5;
     /** 引き寄せがまだ届かない節を空中に残す減衰 (下りる向きだけに掛けます) です。上と下の時間の差を大きくします。 */
-    private static final double FLOAT = 2;
+    private static final double FLOAT = 4;
     /** 引き寄せる範囲が1 tickに下へ進む割合と、その境目のぼかしの幅です。長さはマントの全長を1とします。 */
-    private static final double DESCENT = 0.026, FADE = 0.7;
+    private static final double DESCENT = 0.028, FADE = 0.5;
     /** 止まった直後に、境目をぼかしの幅のこの割合まで進めます。付け根がすぐに降りはじめます。 */
-    private static final double START = 0.4;
+    private static final double START = 0.7;
     /** 止まったことに気づく速さと、止まった後に残った風を消す速さです (1 tickに近づける割合)。 */
     private static final double PACE = 0.7, CALMING = 0.6;
     /** 合力1あたりの角加速度です。振り子の周期が約14 tickになります。 */

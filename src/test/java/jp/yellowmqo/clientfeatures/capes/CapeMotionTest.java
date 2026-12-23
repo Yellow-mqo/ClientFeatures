@@ -251,8 +251,8 @@ public class CapeMotionTest {
                 }
             }
             for (int i = 1; i < half.length; i++) assertTrue(label + " " + java.util.Arrays.toString(half), half[i] >= half[i - 1]);
-            assertTrue(label + " " + java.util.Arrays.toString(half), half[8] >= half[0] + 8);
-            assertTrue(label + " 上と下の差: " + Math.toDegrees(widest), widest > start[8] * 0.4 && (gravity < 100 || widest < start[8] * 0.65));
+            assertTrue(label + " " + java.util.Arrays.toString(half), half[8] >= half[0] + 11);
+            assertTrue(label + " 上と下の差: " + Math.toDegrees(widest), widest > start[8] * 0.4 && (gravity < 100 || widest < start[8] * 0.7));
             for (int row = 0; row <= 16; row++) assertEquals(label + " 体に沿っていません", 0, walker.shape.z[row], 0.05);
         }
     }

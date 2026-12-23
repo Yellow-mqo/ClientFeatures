@@ -10,7 +10,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 ## 導入
 
-`build/libs/ClientFeatures-1.7.10-0.31.66.jar`を、使うプロファイルの`mods`フォルダーに入れます。サーバーへの導入は不要です。`-dev.jar`は開発用です。
+`build/libs/ClientFeatures-1.7.10-0.31.67.jar`を、使うプロファイルの`mods`フォルダーに入れます。サーバーへの導入は不要です。`-dev.jar`は開発用です。
 
 単体のFrameScope、ChatShift、XaeroCaveLayers、旧Client Featuresは外してください。二重に入れると描画やチャットの補正が重複します。
 
