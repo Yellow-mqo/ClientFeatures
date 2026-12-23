@@ -78,7 +78,7 @@ final class RailLine {
         for (float[] path : paths) for (int i = 3; i < path.length; i += 3) {
             double ax = path[i - 3], az = path[i - 1], dx = path[i] - ax, dz = path[i + 2] - az, square = dx * dx + dz * dz;
             double t = square == 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / square));
-            best = Math.min(best, Math.hypot(px - ax - t * dx, pz - az - t * dz));
+            best = Math.min(best, RouteLayout.length(px - ax - t * dx, pz - az - t * dz));
         }
         return best;
     }

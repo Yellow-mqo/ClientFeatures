@@ -89,10 +89,12 @@ public final class CameraLamps {
     }
     private static final java.util.regex.Pattern LAMP = java.util.regex.Pattern.compile("(?i)light|^head|^tail|^exl[fb]"),
         NOT_LAMP = java.util.regex.Pattern.compile("(?i)off|door|room|interior|switch");
+    /** 部品の名前ごとの判定です。毎フレーム、すべての車両の部品について調べるため、結果を使い回します。 */
+    private static final java.util.Map<String, Boolean> lampNames = new java.util.HashMap<String, Boolean>();
     /** 部品がすべて点灯中の前照灯・尾灯の名前(lightF・LEDlightFon・ExLBなど)かを調べます。車体とまとめて登録した部品は含みません。 */
     static boolean headLamp(String[] names) {
         if (names == null || names.length == 0) return false;
-        for (String name : names) if (name == null || !LAMP.matcher(name).find() || NOT_LAMP.matcher(name).find()) return false;
+        for (String name : names) if (name == null || !lampNames.computeIfAbsent(name, each -> LAMP.matcher(each).find() && !NOT_LAMP.matcher(each).find())) return false;
         return true;
     }
     /** 車両のスクリプトが、行先表示などを周りの明るさに関係なく光らせる区間です。 */

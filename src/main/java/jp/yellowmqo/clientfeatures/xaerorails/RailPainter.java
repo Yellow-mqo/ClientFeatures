@@ -53,26 +53,36 @@ final class RailPainter {
     private static void ribbon(float[] path, double x, double z, double half, double spacing) {
         int last = path.length / 3 - 1, from = 0;
         if (last < 1) return;
-        double[] previous = null;
-        for (int i = 1; i <= last; i++) {
-            if (i < last && Math.hypot(path[i * 3] - path[from * 3], path[i * 3 + 2] - path[from * 3 + 2]) < spacing) continue;
-            if (previous == null) previous = offset(path, from, from, i, half);
+        int at = next(path, 0, spacing);
+        double leftX = offsetX(path, 0, at, half), leftZ = offsetZ(path, 0, at, half);
+        while (true) {
             // 次に使う点を先に探し、両側の区間の向きから継ぎ目の幅の向きを決めます。
-            int next = i;
-            while (next < last) {
-                next++;
-                if (Math.hypot(path[next * 3] - path[i * 3], path[next * 3 + 2] - path[i * 3 + 2]) >= spacing) break;
-            }
-            double[] current = offset(path, i, from, next, half);
-            double ax = x + path[from * 3], az = z + path[from * 3 + 2], bx = x + path[i * 3], bz = z + path[i * 3 + 2];
-            GL11.glVertex2d(ax + previous[0], az + previous[1]); GL11.glVertex2d(ax - previous[0], az - previous[1]);
-            GL11.glVertex2d(bx - current[0], bz - current[1]); GL11.glVertex2d(bx + current[0], bz + current[1]);
-            previous = current; from = i;
+            int next = at == last ? last : next(path, at, spacing);
+            double rightX = offsetX(path, from, next, half), rightZ = offsetZ(path, from, next, half);
+            double ax = x + path[from * 3], az = z + path[from * 3 + 2], bx = x + path[at * 3], bz = z + path[at * 3 + 2];
+            GL11.glVertex2d(ax + leftX, az + leftZ); GL11.glVertex2d(ax - leftX, az - leftZ);
+            GL11.glVertex2d(bx - rightX, bz - rightZ); GL11.glVertex2d(bx + rightX, bz + rightZ);
+            if (at == last) return;
+            leftX = rightX; leftZ = rightZ; from = at; at = next;
         }
     }
-    /** 点pointを通る、前の点fromと次の点toを結ぶ向きに直角な、長さhalfのずれです。 */
-    private static double[] offset(float[] path, int point, int from, int to, double half) {
-        double dx = path[to * 3] - path[from * 3], dz = path[to * 3 + 2] - path[from * 3 + 2], length = Math.hypot(dx, dz);
-        return length == 0 ? new double[] {half, 0} : new double[] {-dz / length * half, dx / length * half};
+    /** pointからspacing以上離れた、次の点です。なければ最後の点です。 */
+    private static int next(float[] path, int point, double spacing) {
+        int last = path.length / 3 - 1, result = point + 1;
+        while (result < last) {
+            double dx = path[result * 3] - path[point * 3], dz = path[result * 3 + 2] - path[point * 3 + 2];
+            if (dx * dx + dz * dz >= spacing * spacing) break;
+            result++;
+        }
+        return result;
+    }
+    /** 点fromと点toを結ぶ向きに直角な、長さhalfのずれです。 */
+    private static double offsetX(float[] path, int from, int to, double half) {
+        double dx = path[to * 3] - path[from * 3], dz = path[to * 3 + 2] - path[from * 3 + 2], length = RouteLayout.length(dx, dz);
+        return length == 0 ? half : -dz / length * half;
+    }
+    private static double offsetZ(float[] path, int from, int to, double half) {
+        double dx = path[to * 3] - path[from * 3], dz = path[to * 3 + 2] - path[from * 3 + 2], length = RouteLayout.length(dx, dz);
+        return length == 0 ? 0 : dx / length * half;
     }
 }
