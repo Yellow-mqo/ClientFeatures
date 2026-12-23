@@ -94,8 +94,8 @@ public class CapeOpenGlTest {
         sheet("segments", new String[] {"2 sprint", "4 sprint", "16 sprint", "2 falling", "2 sideways"}, new CapeWalker[] {walker(2, 0).move(60, 0.28, 0, 0), walker(4, 0).move(60, 0.28, 0, 0),
             walker(16, 0).move(60, 0.28, 0, 0), walker(2, 0).move(12, 0, -1.5, 0), walker(2, 0).move(20, 0, 0, 0.216)});
         sheet("wind", new String[] {"wind 100% t=20", "t=27", "t=34", "t=41"}, new CapeWalker[] {walker(16, 100).still(20), walker(16, 100).still(27), walker(16, 100).still(34), walker(16, 100).still(41)});
-        String[] labels = new String[6]; CapeWalker[] stops = new CapeWalker[6];
-        for (int i = 0; i < 6; i++) { labels[i] = "stop t=" + i * 4; stops[i] = walker(16, 0).move(60, 0.28, 0, 0).still(i * 4); }
+        String[] labels = new String[8]; CapeWalker[] stops = new CapeWalker[8];
+        for (int i = 0; i < 8; i++) { labels[i] = "stop t=" + i * 4; stops[i] = walker(16, 0).move(60, 0.28, 0, 0).still(i * 4); }
         sheet("stopping", labels, stops);
         CapeSettings board = new CapeSettings(false, 16, 100, 0);
         sheet("board", new String[] {"board rest", "board sprint", "board falling"}, new CapeWalker[] {new CapeWalker(board).still(50), new CapeWalker(board).move(60, 0.28, 0, 0), new CapeWalker(board).move(40, 0, -1.5, 0)});
