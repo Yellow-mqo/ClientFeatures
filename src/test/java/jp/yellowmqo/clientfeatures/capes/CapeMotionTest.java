@@ -225,6 +225,16 @@ public class CapeMotionTest {
         assertEquals(1, walker.pose().segments());
     }
     private static double tilt(CapeWalker walker) { double[] end = walker.end(); assertEquals(16, Math.hypot(end[1], end[2]), 1.0E-6); return Math.toDegrees(Math.atan2(end[2], end[1])); }
+    // 歩きやめて減速した後、付け根は待たずに降りはじめます。
+    @Test public void theTopStartsToFallAtOnce() {
+        for (int gravity : new int[] {2, 100}) for (double speed : new double[] {SPRINT, 1.1}) {
+            CapeWalker walker = new CapeWalker(CapeWalker.with(16, gravity, 0)).move(80, speed, 0, 0);
+            for (int i = 1; i <= 4; i++) walker.move(1, speed * Math.pow(0.546, i), 0, 0);
+            walker.pose(); double start = walker.shape.pitch[0]; int ticks = 0;
+            while (walker.shape.pitch[0] > start * 0.8 && ticks < 99) { walker.still(1).pose(); ticks++; }
+            assertTrue("重力" + gravity + "% 速さ" + speed + ": " + ticks, ticks <= (gravity == 2 ? 13 : 5));
+        }
+    }
     // 止まると、付け根から順に滑らかに下り、最後は全体が体に沿います。
     @Test public void stoppingLaysTheClothDownFromTheTop() {
         for (int gravity : new int[] {2, 20, 100}) for (double speed : new double[] {WALK, SPRINT, 1.1}) {

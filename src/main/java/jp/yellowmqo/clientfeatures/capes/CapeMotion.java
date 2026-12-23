@@ -51,11 +51,15 @@ final class CapeMotion {
     /** 止まったとみなす速さの上限 (ブロック/tick) と、体の回転の上限 (ラジアン/tick) です。 */
     private static final double STILL_SPEED = 0.06, STILL_TURN = 0.12;
     /** 止まった後に体へ引き寄せる力と、滑らかに下ろすために加える減衰です。 */
-    private static final double PULL = 2, HOLD = 1.5;
+    private static final double PULL = 1.75, HOLD = 1.5;
     /** 引き寄せがまだ届かない節を空中に残す減衰 (下りる向きだけに掛けます) です。上と下の時間の差を大きくします。 */
-    private static final double FLOAT = 6;
+    private static final double FLOAT = 2;
     /** 引き寄せる範囲が1 tickに下へ進む割合と、その境目のぼかしの幅です。長さはマントの全長を1とします。 */
-    private static final double DESCENT = 0.035, FADE = 0.8;
+    private static final double DESCENT = 0.026, FADE = 0.7;
+    /** 止まった直後に、境目をぼかしの幅のこの割合まで進めます。付け根がすぐに降りはじめます。 */
+    private static final double START = 0.4;
+    /** 止まったことに気づく速さと、止まった後に残った風を消す速さです (1 tickに近づける割合)。 */
+    private static final double PACE = 0.7, CALMING = 0.6;
     /** 合力1あたりの角加速度です。振り子の周期が約14 tickになります。 */
     private static final double RESPONSE = 0.2;
     private static final double BENDING = 1.1, DAMPING = 0.5;
@@ -140,11 +144,12 @@ final class CapeMotion {
         lastX = x; lastY = y; lastZ = z; lastYaw = yaw; located = true;
         // 初めての位置とテレポートでは、位置だけを合わせて揺れは続けます。
         if (!moved) return;
-        pace += (Math.min(1, Math.sqrt(dx * dx + dy * dy + dz * dz)) - pace) * 0.5;
+        pace += (Math.min(1, Math.sqrt(dx * dx + dy * dy + dz * dz)) - pace) * PACE;
+        double rate = mix(SMOOTHING, CALMING, clamp(1 - pace / STILL_SPEED, 0, 1));
         double across = limit(Math.sqrt(dx * dx + dz * dz)), rise = limit(Math.abs(dy));
-        speedX += (dx * across - speedX) * SMOOTHING;
-        speedY += (dy * rise - speedY) * SMOOTHING;
-        speedZ += (dz * across - speedZ) * SMOOTHING;
+        speedX += (dx * across - speedX) * rate;
+        speedY += (dy * rise - speedY) * rate;
+        speedZ += (dz * across - speedZ) * rate;
         turn += (clamp(turned, -0.8, 0.8) - turn) * 0.5;
     }
     /** 大きさを上限へ滑らかに近づける倍率です。 */
@@ -157,7 +162,8 @@ final class CapeMotion {
     }
     /** 引き寄せがその節へ届いた割合です。境目は滑らかにつなぎます。 */
     private double reach(double s) {
-        double ratio = clamp((descent * (1 + FADE) - s) / FADE, 0, 1);
+        double start = START * FADE * Math.min(1, descent / DESCENT);
+        double ratio = clamp((start + descent * (1 + FADE * (1 - START)) - s) / FADE, 0, 1);
         return ratio * ratio * (3 - 2 * ratio);
     }
 
