@@ -26,7 +26,7 @@ public class CameraSettingsSessionTest {
     @Before public void setup() throws Exception {
         file = new File(temporary.getRoot(), "features.properties"); Theme.initialize(file);
         jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
-        jp.yellowmqo.clientfeatures.chat.Settings.load(); jp.yellowmqo.clientfeatures.skin.SkinSettings.load();
+        jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load(); jp.yellowmqo.clientfeatures.skin.SkinSettings.load();
         jp.yellowmqo.clientfeatures.title.TitleSettings.load(); CameraConfig.save(CameraConfig.snapshot());
         root = new FeatureScreen(null); SettingsSession.begin(root);
     }

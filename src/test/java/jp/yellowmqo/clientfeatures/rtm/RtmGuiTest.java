@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -11,7 +11,7 @@ import static org.junit.Assert.*;
 
 public class RtmGuiTest {
     @Rule public TemporaryFolder folder = new TemporaryFolder();
-    @After public void cleanup() { Settings.enabled = false; Settings.inventoryAlignment = false; Settings.thirdPersonCab = false; }
+    @After public void cleanup() { RtmToolsSettings.enabled = false; RtmToolsSettings.inventoryAlignment = false; RtmToolsSettings.thirdPersonCab = false; }
 
     private static class Capture extends GuiScreen {
         int[] rectangle;
@@ -22,7 +22,7 @@ public class RtmGuiTest {
     @Test public void disabledCorrectionKeepsTheOriginalDrawCall() {
         Capture screen = new Capture();
         for (boolean enabled : new boolean[] {false, true}) for (boolean fix : new boolean[] {false, true}) {
-            Settings.enabled = enabled; Settings.inventoryAlignment = fix;
+            RtmToolsSettings.enabled = enabled; RtmToolsSettings.inventoryAlignment = fix;
             if (enabled && fix) continue;
             RtmGui.drawPanel(screen, 99, 49, 0, 0, 176, 166);
             assertArrayEquals(new int[] {99, 49, 0, 0, 176, 166}, screen.rectangle);
@@ -32,14 +32,14 @@ public class RtmGuiTest {
         }
     }
     @Test public void preservesSavedGuiOptionsAndDefaultsOldConfigurationsToDisabled() throws Exception {
-        File file = folder.newFile(); UnifiedConfig.initialize(file); Settings.load();
-        assertFalse(Settings.inventoryAlignment); assertFalse(Settings.thirdPersonCab);
-        Settings.inventoryAlignment = true; Settings.thirdPersonCab = true; Settings.offsetHandlesFollowOrigin = true; Settings.save();
-        Settings.offsetHandlesFollowOrigin = false;
-        UnifiedConfig.initialize(file); Settings.load();
-        assertTrue(Settings.inventoryAlignment); assertTrue(Settings.thirdPersonCab);
+        File file = folder.newFile(); UnifiedConfig.initialize(file); RtmToolsSettings.load();
+        assertFalse(RtmToolsSettings.inventoryAlignment); assertFalse(RtmToolsSettings.thirdPersonCab);
+        RtmToolsSettings.inventoryAlignment = true; RtmToolsSettings.thirdPersonCab = true; RtmToolsSettings.offsetHandlesFollowOrigin = true; RtmToolsSettings.save();
+        RtmToolsSettings.offsetHandlesFollowOrigin = false;
+        UnifiedConfig.initialize(file); RtmToolsSettings.load();
+        assertTrue(RtmToolsSettings.inventoryAlignment); assertTrue(RtmToolsSettings.thirdPersonCab);
         // 「視点を原点に」は、起動し直しても残ります。
-        assertTrue(Settings.offsetHandlesFollowOrigin);
+        assertTrue(RtmToolsSettings.offsetHandlesFollowOrigin);
         assertTrue(Files.size(file.toPath()) > 0);
     }
     @Test public void thirdPersonCabOnlyChangesTheHudCheckForTheDriver() throws Exception {
@@ -55,7 +55,7 @@ public class RtmGuiTest {
             Class<?> train() { return defineClass(name.replace('/', '.'), bytes, 0, bytes.length); }
         }.train().newInstance();
         for (boolean enabled : new boolean[] {false, true}) for (boolean cab : new boolean[] {false, true}) {
-            Settings.enabled = enabled; Settings.thirdPersonCab = cab;
+            RtmToolsSettings.enabled = enabled; RtmToolsSettings.thirdPersonCab = cab;
             for (int view = 0; view <= 2; view++) {
                 assertEquals(enabled && cab ? 0 : view, RtmGui.hudView(view, train));
                 assertEquals(view, RtmGui.hudView(view, null));

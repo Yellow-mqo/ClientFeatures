@@ -9,8 +9,8 @@ import jp.yellowmqo.clientfeatures.core.Theme;
 import jp.yellowmqo.clientfeatures.core.XaeroTools;
 import net.minecraft.client.gui.GuiScreen;
 import jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig;
-import jp.yellowmqo.clientfeatures.chat.Settings;
-import jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen;
 import jp.yellowmqo.clientfeatures.title.TitleCanvasSettings;
 
 public final class FeatureRegistry {
@@ -46,14 +46,14 @@ public final class FeatureRegistry {
             @Override public GuiScreen settings(GuiScreen parent) { return new MiniF3Screen(parent); }
         });
         register(new Feature() {
-            @Override public String title() { return Settings.TITLE; }
+            @Override public String title() { return RtmToolsSettings.TITLE; }
             @Override public String description() {
                 return "運転席で持ち物を開き、ホイールでマスコンを操作できます。\n運転席の画面やオフセット画面の操作も補正できます。";
             }
-            @Override public boolean enabled() { return Settings.enabled; }
-            @Override public void setEnabled(boolean enabled) { Settings.setEnabled(enabled); }
+            @Override public boolean enabled() { return RtmToolsSettings.enabled; }
+            @Override public void setEnabled(boolean enabled) { RtmToolsSettings.setEnabled(enabled); }
             @Override public boolean hasSettings() { return true; }
-            @Override public GuiScreen settings(GuiScreen parent) { return new ChatSettingsScreen(parent); }
+            @Override public GuiScreen settings(GuiScreen parent) { return new RtmToolsScreen(parent); }
         });
         register(new Feature() {
             @Override public String title() { return "TitleCanvas"; }

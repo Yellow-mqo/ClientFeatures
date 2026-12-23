@@ -3,7 +3,7 @@ package jp.yellowmqo.clientfeatures.core;
 import java.io.File;
 import jp.yellowmqo.clientfeatures.gui.Feature;
 import jp.yellowmqo.clientfeatures.gui.FeatureRegistry;
-import jp.yellowmqo.clientfeatures.chat.Settings;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
 import jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig;
 import jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig;
 import jp.yellowmqo.clientfeatures.skin.SkinSettings;
@@ -33,7 +33,7 @@ public class FeatureRegistryTest {
     }
     @Test public void allFeaturesToggleAndPersistThroughTheSameRegistry() throws Exception {
         File file = new File(temporary.getRoot(), "config/clientfeatures/clientfeatures.properties");
-        Theme.initialize(file); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); Settings.load(); SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
+        Theme.initialize(file); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); RtmToolsSettings.load(); SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
         WorldInfoConfig.load();
         assertEquals(10, FeatureRegistry.all().size());
         for (Feature feature : FeatureRegistry.all()) assertEquals(feature.title(),
@@ -41,11 +41,11 @@ public class FeatureRegistryTest {
             feature.title().equals(XaeroTools.TITLE) || feature.title().equals(jp.yellowmqo.clientfeatures.fixes.MinecraftFixes.TITLE)
                 || feature.title().equals(jp.yellowmqo.clientfeatures.utilities.Utilities.TITLE), feature.enabled());
         for (Feature feature : FeatureRegistry.all()) { feature.setEnabled(false); assertFalse(feature.title(), feature.enabled()); }
-        Theme.initialize(file); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); Settings.load(); SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
+        Theme.initialize(file); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); RtmToolsSettings.load(); SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
         WorldInfoConfig.load();
         for (Feature feature : FeatureRegistry.all()) assertFalse(feature.title(), feature.enabled());
         for (Feature feature : FeatureRegistry.all()) { feature.setEnabled(true); assertTrue(feature.title(), feature.enabled()); }
-        Theme.initialize(file); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); Settings.load(); SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
+        Theme.initialize(file); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); RtmToolsSettings.load(); SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
         WorldInfoConfig.load();
         for (Feature feature : FeatureRegistry.all()) assertTrue(feature.title(), feature.enabled());
     }

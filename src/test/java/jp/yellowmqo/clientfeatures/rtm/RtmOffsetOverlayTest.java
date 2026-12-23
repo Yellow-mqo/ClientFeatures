@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import java.io.InputStream;
 import org.junit.Test;
@@ -10,11 +10,11 @@ import org.objectweb.asm.tree.MethodNode;
 import static org.junit.Assert.*;
 
 /** 専用カメラでHUDを隠すとき、画面用の行列の準備まで飛ばさないことを確認します。 */
-public class ChatClientOverlayTest {
+public class RtmOffsetOverlayTest {
     @Test
     public void cancelingTheHudStillSetsUpTheScreenMatrices() throws Exception {
         // GuiIngameForgeはPre(ALL)が取り消されるとsetupOverlayRenderingの前に戻るため、取り消す側で呼ぶ必要があります。
-        assertTrue("onOverlayでsetupOverlayRenderingを呼びます", calls(ChatClient.class, "onOverlay", "setupOverlayRendering"));
+        assertTrue("onOverlayでsetupOverlayRenderingを呼びます", calls(RtmOffsetOverlay.class, "onOverlay", "setupOverlayRendering"));
         assertTrue("オフセット画面の描画の最初にも画面用の行列を整えます", calls(RtmOffsetHandles.class, "drawBackground", "setupOverlayRendering"));
     }
 

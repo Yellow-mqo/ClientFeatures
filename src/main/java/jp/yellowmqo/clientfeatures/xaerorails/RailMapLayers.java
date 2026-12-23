@@ -54,7 +54,7 @@ final class RailMapLayers {
         return result;
     }
     private static boolean routes() { return XaeroRails.settings().shown(RailMapSettings.Layer.ROUTES); }
-    private static boolean visible(boolean crowded) { return open && !(crowded && RouteMap.active()); }
+    private static boolean visible(boolean crowded) { return open && !(crowded && RouteEditor.active()); }
 
     /**
      * 一覧を開いている間、ほかのボタンを少し暗く描くための区切りです。始めの区切りから終わりの区切りまでに描くボタンが暗くなります。

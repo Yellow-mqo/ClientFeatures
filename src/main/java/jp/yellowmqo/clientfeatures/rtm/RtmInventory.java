@@ -1,5 +1,6 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
+import jp.yellowmqo.clientfeatures.chat.DriverContext;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraft.client.Minecraft;
@@ -11,7 +12,7 @@ public final class RtmInventory {
     private RtmInventory() {}
 
     static boolean canSwitch(Minecraft mc) {
-        return Settings.enabled && Settings.creativeInventory && mc.thePlayer != null
+        return RtmToolsSettings.enabled && RtmToolsSettings.creativeInventory && mc.thePlayer != null
             && mc.playerController != null && mc.playerController.isInCreativeMode()
             && DriverContext.isDriverMount(mc.thePlayer.ridingEntity);
     }

@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import cpw.mods.fml.client.config.GuiButtonExt;
 import net.minecraft.client.Minecraft;

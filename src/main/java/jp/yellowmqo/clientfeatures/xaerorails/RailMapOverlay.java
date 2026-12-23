@@ -105,13 +105,13 @@ public final class RailMapOverlay {
     /** 路線図では、ウェイポイントを路線図に合う印で描く(RouteWaypoints)ため、駅を選ぶ間だけ標準の印を使います。 */
     public static boolean showWaypoints(boolean value) {
         RailMapSettings settings = XaeroRails.settings();
-        return value && (settings == null || !settings.shown(RailMapSettings.Layer.ROUTES) || RouteMap.choosingStation());
+        return value && (settings == null || !settings.shown(RailMapSettings.Layer.ROUTES) || RouteEditor.choosingStation());
     }
     /** 地図をドラッグせずにクリックしたとき、XaeroMapTransformerが差し込んだ呼び出しから使います。駅のメニューを開いたときはtrueを返し、標準の右クリックの処理を止めます。 */
     public static boolean clicked(GuiMap map, int button, int x, int y) {
         RailMapSettings settings = XaeroRails.settings();
         if (settings == null) return false;
-        if (RouteMap.active()) { if (button == 0) RouteMap.clicked(map, x, y); return false; }
+        if (RouteEditor.active()) { if (button == 0) RouteEditPoints.clicked(map, x, y); return false; }
         if (button != 1 || XaeroRails.routes == null || !settings.shown(RailMapSettings.Layer.ROUTES)) return false;
         RouteLayout.Station station = RouteMap.station(map, x, y);
         Object waypoint = RouteMap.waypointAt(x, y, station != null);
@@ -183,9 +183,9 @@ public final class RailMapOverlay {
     }
     @SubscribeEvent public void tick(TickEvent.ClientTickEvent event) {
         // 線路や駅の編集画面が別の理由で閉じたときに、編集中のままにしません。
-        if (event.phase == TickEvent.Phase.END && RouteMap.editing() != null) {
+        if (event.phase == TickEvent.Phase.END && RouteEditor.editing() != null) {
             GuiScreen screen = Minecraft.getMinecraft().currentScreen;
-            if (!(screen instanceof MapEditScreen || screen instanceof StationSearchScreen)) RouteMap.finishEditing();
+            if (!(screen instanceof MapEditScreen || screen instanceof StationSearchScreen)) RouteEditor.finishEditing();
         }
         if (opening == 0 || event.phase != TickEvent.Phase.END || Mouse.isButtonDown(0)) return;
         // 押したまま画面を変えると、戻ったときに地図のドラッグが続くため、離してから開きます。
@@ -197,10 +197,10 @@ public final class RailMapOverlay {
         if (book != null && id == ROUTES_ID) mc.displayGuiScreen(new RouteListScreen(mc.currentScreen, book));
         else if (book != null && id == SEARCH_ID) {
             GuiMap map = (GuiMap) mc.currentScreen;
-            mc.displayGuiScreen(new StationSearchScreen(map, book, !XaeroRails.settings().shown(RailMapSettings.Layer.ROUTES), (x, z) -> RouteMap.move(map, x, z)));
+            mc.displayGuiScreen(new StationSearchScreen(map, book, !XaeroRails.settings().shown(RailMapSettings.Layer.ROUTES), (x, z) -> MapCamera.move(map, x, z)));
         } else if (book != null && id == STATION_ID) mc.displayGuiScreen(new StationScreen(mc.currentScreen, book, places));
-        else if (book != null && (id == CATALOG_ID || id == FINISH_ID && RouteMap.choosingBase())) {
-            RouteMap.finishEditing();
+        else if (book != null && (id == CATALOG_ID || id == FINISH_ID && RouteEditor.choosingBase())) {
+            RouteEditor.finishEditing();
             mc.displayGuiScreen(new RouteCatalogScreen(new RouteListScreen(mc.currentScreen, book), mc.currentScreen, book));
         }
     }
@@ -209,10 +209,10 @@ public final class RailMapOverlay {
         // Xaeroへカーソルの下のウェイポイントを伝え、標準と同じ右クリックメニューやキー操作を使えるようにします。
         if (XaeroRails.settings() != null && XaeroRails.settings().shown(RailMapSettings.Layer.ROUTES) && RouteMap.hoveredWaypoint() != null)
             ReflectionHelper.setPrivateValue(GuiMap.class, (GuiMap) event.gui, current(RouteMap.hoveredWaypoint()), "viewed");
-        if (RouteMap.active()) {
+        if (RouteEditor.active()) {
             // 上端の座標の表示と、その下のボタンの間に置きます。
             Minecraft mc = Minecraft.getMinecraft();
-            String hint = mc.fontRenderer.trimStringToWidth(RouteMap.editingHint(), event.gui.width - 50);
+            String hint = mc.fontRenderer.trimStringToWidth(RouteEditor.editingHint(), event.gui.width - 50);
             int half = mc.fontRenderer.getStringWidth(hint) / 2 + 4, middle = event.gui.width / 2;
             Gui.drawRect(middle - half, 13, middle + half, 26, 0xE0101820);
             mc.fontRenderer.drawStringWithShadow(hint, middle - half + 4, 16, 0xFFFFFF);
@@ -281,7 +281,7 @@ public final class RailMapOverlay {
     /** 基準の駅の場所を選ぶ間だけ現れるボタンです。 */
     static final class EditButton extends GuiButtonExt {
         EditButton(int id, int x, int y, int width, String text) { super(id, x, y, width, 20, text); update(); }
-        private void update() { visible = RouteMap.active(); }
+        private void update() { visible = RouteEditor.active(); }
         @Override public boolean mousePressed(Minecraft mc, int x, int y) {
             update();
             if (!super.mousePressed(mc, x, y)) return false;

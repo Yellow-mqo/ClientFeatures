@@ -4,7 +4,7 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.util.*;
 import jp.yellowmqo.clientfeatures.camera.CameraPresetScreen;
-import jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen;
 import jp.yellowmqo.clientfeatures.core.Theme;
 import jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig;
 import jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig;
@@ -42,7 +42,7 @@ public class TabAlignmentTest {
 
     @Before public void initialize() throws Exception {
         Theme.initialize(new File(temporary.getRoot(), "features.properties"));
-        SkinSettings.load(); TitleSettings.load(); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.Settings.load();
+        SkinSettings.load(); TitleSettings.load(); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load();
         Field locale = field(net.minecraft.client.resources.I18n.class, "i18nLocale");
         originalLocale = locale.get(null); locale.set(null, new net.minecraft.client.resources.Locale());
         // GuiCheckBoxなどが参照するMinecraftの文字描画だけを用意します。
@@ -241,7 +241,7 @@ public class TabAlignmentTest {
 
     @Test public void everyTabbedScreenAlignsTabsRowsAndActions() throws Exception {
         List<String> failures = new ArrayList<String>();
-        ChatSettingsScreen chat = new ChatSettingsScreen(root);
+        RtmToolsScreen chat = new RtmToolsScreen(root);
         check("RTM Tools", chat, 10, 3, tab -> { chat.selectSection(tab); chat.initGui(); }, failures);
         ChatLayoutScreen layout = new ChatLayoutScreen(root);
         check("Chat Layout", layout, 20, 2, tab -> { layout.selectSection(tab); layout.initGui(); }, failures);

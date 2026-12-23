@@ -24,7 +24,7 @@ public class StationMenuTest {
             }
         };
     }
-    /** 地図の移動(RouteMap.move)と、右クリックできる範囲の判定(RailMapOverlay.reachable)で使うXaeroの項目です。GuiMapはゲームの外では初期化できないため、名前と型だけを確かめます。 */
+    /** 地図の移動(MapCamera.move)と、右クリックできる範囲の判定(RailMapOverlay.reachable)で使うXaeroの項目です。GuiMapはゲームの外では初期化できないため、名前と型だけを確かめます。 */
     @Test public void theRealMapHasTheFieldsForMoving() throws Exception {
         try (URLClassLoader loader = loader()) {
             Class<?> type = loader.loadClass("xaero.map.gui.GuiMap");

@@ -135,7 +135,7 @@ public class RtmCompatibilityTest {
                 if (!(instruction instanceof MethodInsnNode)) continue;
                 MethodInsnNode call = (MethodInsnNode) instruction;
                 if (call.name.equals("trainInventoryKeyDown")) {
-                    assertEquals("jp/yellowmqo/clientfeatures/chat/RtmInventory", call.owner);
+                    assertEquals("jp/yellowmqo/clientfeatures/rtm/RtmInventory", call.owner);
                     assertEquals("(Lnet/minecraft/client/settings/KeyBinding;)Z", call.desc);
                     hooks++;
                 }

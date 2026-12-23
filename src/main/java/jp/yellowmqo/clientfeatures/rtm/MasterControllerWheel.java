@@ -1,11 +1,12 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
+import jp.yellowmqo.clientfeatures.chat.DriverContext;
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.InputEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import java.lang.reflect.Method;
-import jp.yellowmqo.clientfeatures.chat.Settings.WheelMode;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.WheelMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.settings.GameSettings;
@@ -25,7 +26,7 @@ public final class MasterControllerWheel {
 
     public void registerKeyBinding() {
         // Forgeの再読み込みで、Minecraft側に保存済みのキーが優先されます。
-        CONTROL_KEY.setKeyCode(Settings.legacyWheelKey());
+        CONTROL_KEY.setKeyCode(RtmToolsSettings.legacyWheelKey());
         ClientRegistry.registerKeyBinding(CONTROL_KEY);
         KeyBinding.resetKeyBindingArrayAndHash();
     }
@@ -39,7 +40,7 @@ public final class MasterControllerWheel {
     }
 
     private static void toggleOnPress(int key) {
-        if (Settings.masterControllerWheelMode != WheelMode.TOGGLE || key == Keyboard.KEY_NONE || key != CONTROL_KEY.getKeyCode()) return;
+        if (RtmToolsSettings.masterControllerWheelMode != WheelMode.TOGGLE || key == Keyboard.KEY_NONE || key != CONTROL_KEY.getKeyCode()) return;
         Minecraft mc = Minecraft.getMinecraft();
         if (!hasGameplayFocus(mc)) return;
         Entity train = drivenTrain(mc);
@@ -76,11 +77,11 @@ public final class MasterControllerWheel {
     private static Entity activeTrain() {
         Minecraft mc = Minecraft.getMinecraft();
         refreshToggle(mc);
-        if (!Settings.enabled || !Settings.masterControllerWheel || unavailable || !hasGameplayFocus(mc) || !Keyboard.isCreated()) return null;
+        if (!RtmToolsSettings.enabled || !RtmToolsSettings.masterControllerWheel || unavailable || !hasGameplayFocus(mc) || !Keyboard.isCreated()) return null;
         int key = CONTROL_KEY.getKeyCode();
         Entity train = drivenTrain(mc);
         if (train == null) return null;
-        WheelMode mode = Settings.masterControllerWheelMode;
+        WheelMode mode = RtmToolsSettings.masterControllerWheelMode;
         boolean held = mode != WheelMode.TOGGLE && GameSettings.isKeyDown(CONTROL_KEY);
         if (!mode.usesNotch(key != Keyboard.KEY_NONE, held, toggleState.activeFor(train, key))) return null;
         try {
@@ -97,7 +98,7 @@ public final class MasterControllerWheel {
     }
 
     private static Entity drivenTrain(Minecraft mc) {
-        if (!Settings.enabled || !Settings.masterControllerWheel || unavailable || mc == null || mc.thePlayer == null) return null;
+        if (!RtmToolsSettings.enabled || !RtmToolsSettings.masterControllerWheel || unavailable || mc == null || mc.thePlayer == null) return null;
         return mountedTrain(mc);
     }
 
@@ -109,8 +110,8 @@ public final class MasterControllerWheel {
 
     private static void refreshToggle(Minecraft mc) {
         // 設定やGUIを開閉しただけでは、新しい乗車として扱いません。
-        toggleState.observe(mountedTrain(mc), CONTROL_KEY.getKeyCode(), Settings.enabled && Settings.masterControllerWheel
-            && !unavailable && Settings.masterControllerWheelMode == WheelMode.TOGGLE, Settings.masterControllerWheelAutoOnMount);
+        toggleState.observe(mountedTrain(mc), CONTROL_KEY.getKeyCode(), RtmToolsSettings.enabled && RtmToolsSettings.masterControllerWheel
+            && !unavailable && RtmToolsSettings.masterControllerWheelMode == WheelMode.TOGGLE, RtmToolsSettings.masterControllerWheelAutoOnMount);
     }
 
     private static void disable(Throwable exception) {

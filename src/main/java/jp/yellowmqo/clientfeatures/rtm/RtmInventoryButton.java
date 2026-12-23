@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import java.lang.reflect.Field;
 import java.util.List;

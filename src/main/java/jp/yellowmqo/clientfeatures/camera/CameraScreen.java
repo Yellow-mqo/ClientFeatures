@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import jp.yellowmqo.clientfeatures.chat.DriverContext;
-import jp.yellowmqo.clientfeatures.chat.RtmInventory;
+import jp.yellowmqo.clientfeatures.rtm.RtmInventory;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;

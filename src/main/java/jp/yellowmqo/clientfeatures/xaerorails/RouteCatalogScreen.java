@@ -102,7 +102,7 @@ final class RouteCatalogScreen extends MapScreen {
         else if (button.id >= FIRST_ROW) {
             int index = button.id - FIRST_ROW;
             if (choosing) {
-                RouteMap.chooseBase(stations.get(index), positions.get(index)[0], positions.get(index)[1]);
+                RouteEditor.chooseBase(stations.get(index), positions.get(index)[0], positions.get(index)[1]);
                 mc.displayGuiScreen(map);
                 return;
             }

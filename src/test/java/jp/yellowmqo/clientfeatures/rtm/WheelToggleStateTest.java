@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import org.junit.Test;
 import static org.junit.Assert.*;

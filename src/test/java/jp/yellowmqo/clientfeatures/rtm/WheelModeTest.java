@@ -1,9 +1,9 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import jp.yellowmqo.clientfeatures.chat.Settings.WheelMode;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.WheelMode;
 import jp.yellowmqo.clientfeatures.core.UnifiedConfig;
 import org.junit.Rule;
 import org.junit.Test;
@@ -30,25 +30,25 @@ public class WheelModeTest {
             String legacy = "rtmtools.masterControllerWheelToggle=" + toggle + "\n";
             Files.write(file.toPath(), legacy.getBytes(StandardCharsets.UTF_8));
             UnifiedConfig.initialize(file);
-            Settings.load();
+            RtmToolsSettings.load();
             WheelMode expected = toggle ? WheelMode.TOGGLE : WheelMode.HOLD_NOTCH;
-            assertEquals(expected, Settings.masterControllerWheelMode);
+            assertEquals(expected, RtmToolsSettings.masterControllerWheelMode);
             assertEquals(expected.name(), UnifiedConfig.snapshot().getProperty("rtmtools.masterControllerWheelMode"));
-            Settings.load();
-            assertEquals(expected, Settings.masterControllerWheelMode);
+            RtmToolsSettings.load();
+            assertEquals(expected, RtmToolsSettings.masterControllerWheelMode);
         }
     }
     @Test public void loadsAutomaticBoardingAsOptInAndPersistsItsPreferenceAcrossModes() throws Exception {
-        File file = folder.newFile(); UnifiedConfig.initialize(file); Settings.load();
-        assertFalse(Settings.masterControllerWheelAutoOnMount);
+        File file = folder.newFile(); UnifiedConfig.initialize(file); RtmToolsSettings.load();
+        assertFalse(RtmToolsSettings.masterControllerWheelAutoOnMount);
         try {
-            Settings.masterControllerWheelAutoOnMount = true;
+            RtmToolsSettings.masterControllerWheelAutoOnMount = true;
             for (WheelMode mode : WheelMode.values()) {
-                Settings.masterControllerWheelMode = mode; Settings.save();
-                UnifiedConfig.initialize(file); Settings.load();
-                assertEquals(mode, Settings.masterControllerWheelMode);
-                assertTrue(Settings.masterControllerWheelAutoOnMount);
+                RtmToolsSettings.masterControllerWheelMode = mode; RtmToolsSettings.save();
+                UnifiedConfig.initialize(file); RtmToolsSettings.load();
+                assertEquals(mode, RtmToolsSettings.masterControllerWheelMode);
+                assertTrue(RtmToolsSettings.masterControllerWheelAutoOnMount);
             }
-        } finally { Settings.masterControllerWheelAutoOnMount = false; }
+        } finally { RtmToolsSettings.masterControllerWheelAutoOnMount = false; }
     }
 }

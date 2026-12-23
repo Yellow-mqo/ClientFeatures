@@ -4,8 +4,8 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
-import jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen;
-import jp.yellowmqo.clientfeatures.chat.Settings;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
 import jp.yellowmqo.clientfeatures.core.*;
 import jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig;
 import net.minecraft.client.gui.*;
@@ -20,7 +20,7 @@ public class SettingsCompletionTest {
     @Before public void initialize() throws Exception {
         Theme.initialize(new File(temporary.getRoot(), "features.properties"));
         jp.yellowmqo.clientfeatures.skin.SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
-        jp.yellowmqo.clientfeatures.chat.Settings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
+        jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
         Field locale = net.minecraft.client.resources.I18n.class.getDeclaredField("i18nLocale"); locale.setAccessible(true);
         originalLocale = locale.get(null); locale.set(null, new net.minecraft.client.resources.Locale());
         root = new FeatureScreen(null); SettingsSession.begin(root);
@@ -117,22 +117,22 @@ public class SettingsCompletionTest {
     }
 
     @Test public void notchWheelDraftSurvivesNavigationAndUsesNormalSettingsActions() throws Exception {
-        String route = Settings.TITLE + "/1";
-        ChatSettingsScreen page = (ChatSettingsScreen) SettingsNavigation.navigate(root, route);
+        String route = RtmToolsSettings.TITLE + "/1";
+        RtmToolsScreen page = (RtmToolsScreen) SettingsNavigation.navigate(root, route);
         page.width = 427;
         page.height = 216;
-        Method action = ChatSettingsScreen.class.getDeclaredMethod("actionPerformed", GuiButton.class);
+        Method action = RtmToolsScreen.class.getDeclaredMethod("actionPerformed", GuiButton.class);
         action.setAccessible(true);
-        GuiButton mode = new GuiButton(ChatSettingsScreen.WHEEL_MODE, 0, 0, "");
+        GuiButton mode = new GuiButton(RtmToolsScreen.WHEEL_MODE, 0, 0, "");
         assertEquals(0, SettingsSession.pendingCount(page));
         action.invoke(page, mode);
         action.invoke(page, mode);
-        action.invoke(page, new GuiButton(ChatSettingsScreen.WHEEL_ENABLED, 0, 0, ""));
+        action.invoke(page, new GuiButton(RtmToolsScreen.WHEEL_ENABLED, 0, 0, ""));
         page.selectSection(0);
         SettingsSession.retain(page);
 
-        assertFalse(Settings.masterControllerWheel);
-        assertEquals(Settings.defaultWheelMode(), Settings.masterControllerWheelMode);
+        assertFalse(RtmToolsSettings.masterControllerWheel);
+        assertEquals(RtmToolsSettings.defaultWheelMode(), RtmToolsSettings.masterControllerWheelMode);
         List<PendingChange> pending = SettingsSession.pendingChanges(root);
         assertEquals(2, pending.size());
         for (PendingChange change : pending) {
@@ -142,27 +142,27 @@ public class SettingsCompletionTest {
         }
         SettingsSession.discardPending(root, pending);
         assertEquals(0, SettingsSession.pendingCount(root));
-        assertFalse(page.canResetSetting(ChatSettingsScreen.WHEEL_MODE));
+        assertFalse(page.canResetSetting(RtmToolsScreen.WHEEL_MODE));
 
         action.invoke(page, mode);
         action.invoke(page, mode);
-        action.invoke(page, new GuiButton(ChatSettingsScreen.WHEEL_ENABLED, 0, 0, ""));
+        action.invoke(page, new GuiButton(RtmToolsScreen.WHEEL_ENABLED, 0, 0, ""));
         SettingsSession.completePage(page);
         // 初期値の「切り替え」から2回進めると「長押し」になります。
-        assertTrue(Settings.masterControllerWheel);
-        assertEquals(Settings.WheelMode.HOLD_NOTCH, Settings.masterControllerWheelMode);
+        assertTrue(RtmToolsSettings.masterControllerWheel);
+        assertEquals(RtmToolsSettings.WheelMode.HOLD_NOTCH, RtmToolsSettings.masterControllerWheelMode);
         assertEquals(0, SettingsSession.pendingCount(root));
-        page.resetSetting(ChatSettingsScreen.WHEEL_MODE);
+        page.resetSetting(RtmToolsScreen.WHEEL_MODE);
         assertEquals(1, SettingsSession.pendingCount(page));
         page.resetSetting(SettingsScreen.ALL_SETTINGS);
         assertEquals(2, SettingsSession.pendingCount(page));
         SettingsSession.discardPending(page, SettingsSession.pendingChanges(page));
         assertEquals(0, SettingsSession.pendingCount(page));
-        assertTrue(Settings.masterControllerWheel);
-        assertEquals(Settings.WheelMode.HOLD_NOTCH, Settings.masterControllerWheelMode);
+        assertTrue(RtmToolsSettings.masterControllerWheel);
+        assertEquals(RtmToolsSettings.WheelMode.HOLD_NOTCH, RtmToolsSettings.masterControllerWheelMode);
         SettingsSession.applyChanges(root);
-        Settings.load();
-        assertTrue(Settings.masterControllerWheel);
-        assertEquals(Settings.WheelMode.HOLD_NOTCH, Settings.masterControllerWheelMode);
+        RtmToolsSettings.load();
+        assertTrue(RtmToolsSettings.masterControllerWheel);
+        assertEquals(RtmToolsSettings.WheelMode.HOLD_NOTCH, RtmToolsSettings.masterControllerWheelMode);
     }
 }

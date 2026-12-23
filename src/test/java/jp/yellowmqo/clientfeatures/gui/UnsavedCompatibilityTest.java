@@ -21,7 +21,7 @@ public class UnsavedCompatibilityTest {
     private Object originalLocale;
     @Before public void initialize() throws Exception {
         file = new File(temporary.getRoot(), "features.properties"); Theme.initialize(file);
-        SkinSettings.load(); TitleSettings.load(); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load(); jp.yellowmqo.clientfeatures.chat.Settings.load();
+        SkinSettings.load(); TitleSettings.load(); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load(); jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load();
         Field locale = field(net.minecraft.client.resources.I18n.class, "i18nLocale");
         originalLocale = locale.get(null); locale.set(null, new net.minecraft.client.resources.Locale());
         root = new FeatureScreen(new GuiScreen()); root.width = 427; root.height = 216;
@@ -44,7 +44,7 @@ public class UnsavedCompatibilityTest {
         SettingsSession.begin(root);
         StartupSettings parent = new StartupSettings(root); ColorPicker picker = parent.colorSettings(0, false);
         color(picker, 0x123456); SettingsSession.retain(picker);
-        Feature feature = FeatureRegistry.all().get(FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.chat.Settings.TITLE)); feature.setEnabled(!feature.enabled());
+        Feature feature = FeatureRegistry.all().get(FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.TITLE)); feature.setEnabled(!feature.enabled());
         byte[] original = Files.readAllBytes(file.toPath()); Properties staged = UnifiedConfig.snapshot();
         for (boolean escape : new boolean[] {false, true}) {
             showChanges(SettingsSession.pendingChanges(root));
@@ -191,7 +191,7 @@ public class UnsavedCompatibilityTest {
         byte[] original = Files.readAllBytes(file.toPath());
         SettingsScreen chat = SettingsNavigation.navigate(root, "RTM Tools/1");
         String prefix = chat.getClass().getName() + ":";
-        String wheel = prefix + jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen.WHEEL_ENABLED + ":0";
+        String wheel = prefix + jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen.WHEEL_ENABLED + ":0";
         chat.writeDraftValues(Collections.<String, Object>singletonMap(wheel, true));
         assertSame(chat, SettingsNavigation.navigate(chat, "RTM Tools/0"));
         chat.writeDraftValues(Collections.<String, Object>singletonMap(prefix + "4:0", true));
@@ -202,33 +202,33 @@ public class UnsavedCompatibilityTest {
         assertNull(PendingChange.sharedDestination(changes));
         assertEquals("RTM Tools/0", SettingsNavigation.selection(PendingChange.of(prefix + "4:0").destination(root)));
         assertEquals("RTM Tools/1", SettingsNavigation.selection(PendingChange.of(wheel).destination(root)));
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.masterControllerWheel);
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.creativeInventory);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.masterControllerWheel);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.creativeInventory);
         assertArrayEquals(original, Files.readAllBytes(file.toPath()));
         SettingsScreen other = SettingsNavigation.navigate(chat, "TitleCanvas/0");
         assertSame(chat, SettingsNavigation.navigate(other, "RTM Tools/1"));
         assertEquals(true, chat.draftValues().get(prefix + "4:0"));
         SettingsSession.completePage(chat);
         assertEquals(0, SettingsSession.pendingCount(root));
-        assertTrue(jp.yellowmqo.clientfeatures.chat.Settings.masterControllerWheel);
-        assertTrue(jp.yellowmqo.clientfeatures.chat.Settings.creativeInventory);
+        assertTrue(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.masterControllerWheel);
+        assertTrue(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.creativeInventory);
         SettingsSession.cancelChanges();
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.masterControllerWheel);
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.creativeInventory);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.masterControllerWheel);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.creativeInventory);
         assertArrayEquals(original, Files.readAllBytes(file.toPath()));
     }
     @Test public void rtmGuiDraftsKeepTheirDestinationAndSupportCompletionCancellationAndDefaults() throws Exception {
         byte[] original = Files.readAllBytes(file.toPath());
         SettingsScreen chat = SettingsNavigation.navigate(root, "RTM Tools/2");
-        String key = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen.THIRD_PERSON_CAB + ":0";
-        String alignment = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen.INVENTORY_ALIGNMENT + ":0";
+        String key = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen.THIRD_PERSON_CAB + ":0";
+        String alignment = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen.INVENTORY_ALIGNMENT + ":0";
         chat.writeDraftValues(Collections.<String, Object>singletonMap(key, true));
         chat.writeDraftValues(Collections.<String, Object>singletonMap(alignment, true));
-        String pages = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen.CUSTOM_BUTTON_PAGES + ":0";
+        String pages = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen.CUSTOM_BUTTON_PAGES + ":0";
         chat.writeDraftValues(Collections.<String, Object>singletonMap(pages, true));
         assertEquals("RTM Tools/2", SettingsNavigation.selection(PendingChange.of(pages).destination(root)));
         assertFalse(PendingChange.of(pages).showsUnsavedStatus());
-        String handles = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen.OFFSET_HANDLES + ":0";
+        String handles = chat.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen.OFFSET_HANDLES + ":0";
         chat.writeDraftValues(Collections.<String, Object>singletonMap(handles, true));
         assertEquals("RTM Tools/2", SettingsNavigation.selection(PendingChange.of(handles).destination(root)));
         assertEquals("RTM Tools/2", SettingsNavigation.selection(PendingChange.of(key).destination(root)));
@@ -239,14 +239,14 @@ public class UnsavedCompatibilityTest {
         assertSame(chat, SettingsNavigation.navigate(other, "RTM Tools/2"));
         assertEquals(true, chat.draftValues().get(key));
         assertEquals(true, chat.draftValues().get(alignment));
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.thirdPersonCab);
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.inventoryAlignment);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.thirdPersonCab);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.inventoryAlignment);
         assertArrayEquals(original, Files.readAllBytes(file.toPath()));
         SettingsSession.completePage(chat);
-        assertTrue(jp.yellowmqo.clientfeatures.chat.Settings.thirdPersonCab);
-        assertTrue(jp.yellowmqo.clientfeatures.chat.Settings.inventoryAlignment);
-        assertTrue(jp.yellowmqo.clientfeatures.chat.Settings.customButtonPages);
-        assertTrue(jp.yellowmqo.clientfeatures.chat.Settings.offsetHandles);
+        assertTrue(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.thirdPersonCab);
+        assertTrue(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.inventoryAlignment);
+        assertTrue(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.customButtonPages);
+        assertTrue(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.offsetHandles);
         assertEquals(0, SettingsSession.pendingCount(chat));
         chat.resetSetting(SettingsScreen.ALL_SETTINGS);
         assertEquals(false, chat.draftValues().get(key));
@@ -258,21 +258,21 @@ public class UnsavedCompatibilityTest {
         assertEquals(true, chat.draftValues().get(key));
         assertEquals(true, chat.draftValues().get(alignment));
         SettingsSession.cancelChanges();
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.thirdPersonCab);
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.inventoryAlignment);
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.customButtonPages);
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.offsetHandles);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.thirdPersonCab);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.inventoryAlignment);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.customButtonPages);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.offsetHandles);
         assertArrayEquals(original, Files.readAllBytes(file.toPath()));
     }
     @Test public void automaticBoardingDraftSupportsConditionalEditingWarningsAndSessionActions() throws Exception {
         byte[] original = Files.readAllBytes(file.toPath());
         SettingsScreen screen = SettingsNavigation.navigate(root, "RTM Tools/1");
         String prefix = screen.getClass().getName() + ":";
-        int control = jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen.WHEEL_AUTO_ON_MOUNT;
+        int control = jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen.WHEEL_AUTO_ON_MOUNT;
         String key = prefix + control + ":0";
-        for (jp.yellowmqo.clientfeatures.chat.Settings.WheelMode mode : jp.yellowmqo.clientfeatures.chat.Settings.WheelMode.values()) {
+        for (jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.WheelMode mode : jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.WheelMode.values()) {
             screen.writeDraftValues(Collections.<String, Object>singletonMap(prefix + "9:0", mode)); screen.initGui();
-            assertEquals(mode == jp.yellowmqo.clientfeatures.chat.Settings.WheelMode.TOGGLE,
+            assertEquals(mode == jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.WheelMode.TOGGLE,
                 buttons(screen).stream().filter(button -> button.id == control).findFirst().get().enabled);
         }
         screen.writeDraftValues(Collections.<String, Object>singletonMap(key, true));
@@ -285,20 +285,20 @@ public class UnsavedCompatibilityTest {
         SettingsScreen other = SettingsNavigation.navigate(screen, "RTM Tools/2");
         assertSame(screen, SettingsNavigation.navigate(other, "RTM Tools/1"));
         assertEquals(true, screen.draftValues().get(key));
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.masterControllerWheelAutoOnMount);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.masterControllerWheelAutoOnMount);
         assertArrayEquals(original, Files.readAllBytes(file.toPath()));
         SettingsSession.completePage(screen);
-        assertTrue(jp.yellowmqo.clientfeatures.chat.Settings.masterControllerWheelAutoOnMount);
+        assertTrue(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.masterControllerWheelAutoOnMount);
         assertEquals(0, SettingsSession.pendingCount(screen));
         screen.resetSetting(control); assertEquals(false, screen.draftValues().get(key));
         screen.restoreSettings(); assertEquals(true, screen.draftValues().get(key));
         screen.resetSetting(SettingsScreen.ALL_SETTINGS); assertEquals(false, screen.draftValues().get(key));
         SettingsSession.cancelChanges();
-        assertFalse(jp.yellowmqo.clientfeatures.chat.Settings.masterControllerWheelAutoOnMount);
+        assertFalse(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.masterControllerWheelAutoOnMount);
         assertArrayEquals(original, Files.readAllBytes(file.toPath()));
     }
     @Test public void allRtmTabsAndControlsFitWithoutOverlapping() throws Exception {
-        jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen screen = new jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen(root);
+        jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen screen = new jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen(root);
         for (int width : new int[] {320, 321, 427, 640, 853}) for (int height : new int[] {216, 296}) for (int tab = 0; tab < 3; tab++) {
             screen.width = width; screen.height = height; screen.selectSection(tab); screen.initGui();
             List<GuiButton> all = buttons(screen);

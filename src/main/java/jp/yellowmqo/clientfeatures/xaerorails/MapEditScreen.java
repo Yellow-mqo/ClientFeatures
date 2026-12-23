@@ -66,9 +66,9 @@ abstract class MapEditScreen extends MapScreen {
     @Override public void initGui() {
         begin();
         if (live() != null) {
-            RouteMap.cover((width - panel()) * mc.displayWidth / width);
+            RouteEditor.cover((width - panel()) * mc.displayWidth / width);
             // 開く前に中央にあった所を、左半分の中央に移します。閉じるときに戻します。
-            if (!shifted) { shifted = true; RouteMap.shift(live(), mc.displayWidth / 4.0, 0); if (!searching) { reveal(); RailMapLayers.open(false); } }
+            if (!shifted) { shifted = true; MapCamera.shift(live(), mc.displayWidth / 4.0, 0); if (!searching) { reveal(); RailMapLayers.open(false); } }
         }
         searching = false;
         // 小さい画面では右の設定に重なりますが、開いている間は一覧を手前にします。
@@ -79,12 +79,12 @@ abstract class MapEditScreen extends MapScreen {
     final void save() { if (book != XaeroRails.routes) book.save(route); }
     /** 画面を開いたとき、選んだ線路の真ん中が左半分の外にあれば、地図をそこへ動かします。 */
     private void reveal() {
-        double[] middle = live() == null ? null : RouteMap.middle();
+        double[] middle = live() == null ? null : RouteEditPoints.middle();
         if (middle == null) return;
-        double[] camera = RouteMap.camera(live());
+        double[] camera = MapCamera.camera(live());
         double x = (middle[0] - camera[0]) * camera[2] + mc.displayWidth / 2.0, y = (middle[1] - camera[1]) * camera[2] + mc.displayHeight / 2.0;
         if (x > 0 && x < mc.displayWidth / 2.0 && y > 0 && y < mc.displayHeight) return;
-        RouteMap.center(live(), middle[0] + mc.displayWidth / 4.0 / camera[2], middle[1]);
+        MapCamera.center(live(), middle[0] + mc.displayWidth / 4.0 / camera[2], middle[1]);
     }
 
     /** ボタンのクリックです。ボタンのない所ならfalseを返します。 */
@@ -103,8 +103,8 @@ abstract class MapEditScreen extends MapScreen {
         commit();
         MapIcon icon = icon(x, y);
         if (live() == null) return;
-        if (button == 1 && icon == null && !RouteMap.grabbing()) {
-            RouteMap.eraseAt(live(), Mouse.getX(), mc.displayHeight - Mouse.getY() - 1);
+        if (button == 1 && icon == null && !RouteEditPoints.grabbing()) {
+            RouteEditPoints.eraseAt(live(), Mouse.getX(), mc.displayHeight - Mouse.getY() - 1);
             save(); buttons();
         }
         if (button != 0) return;
@@ -115,8 +115,8 @@ abstract class MapEditScreen extends MapScreen {
         }
         pressX = Mouse.getX(); pressY = mc.displayHeight - Mouse.getY() - 1;
         // 点の上ならその点を、それ以外なら地図を動かします。
-        grabbed = RouteMap.press(live(), pressX, pressY);
-        if (!grabbed) { pressed = true; RouteMap.hold(live(), true); }
+        grabbed = RouteEditPoints.press(live(), pressX, pressY);
+        if (!grabbed) { pressed = true; MapCamera.hold(live(), true); }
     }
     /** 本来の地図と同じ位置に置く、「表示」と「検索」のうち、カーソルの下にあるものです。 */
     private MapIcon icon(int x, int y) {
@@ -128,7 +128,7 @@ abstract class MapEditScreen extends MapScreen {
         GuiMap target = live();
         searching = true;
         // 閉じるときに地図のずらしを戻し、この画面へ戻ったときにまたずらすため、選んだ駅は左半分の中央に来ます。
-        mc.displayGuiScreen(new StationSearchScreen(this, map, book, XaeroRails.settings() != null && !XaeroRails.settings().shown(RailMapSettings.Layer.ROUTES), (x, z) -> RouteMap.move(target, x, z)));
+        mc.displayGuiScreen(new StationSearchScreen(this, map, book, XaeroRails.settings() != null && !XaeroRails.settings().shown(RailMapSettings.Layer.ROUTES), (x, z) -> MapCamera.move(target, x, z)));
     }
     @Override protected void mouseMovedOrUp(int x, int y, int button) {
         super.mouseMovedOrUp(x, y, button);
@@ -136,18 +136,18 @@ abstract class MapEditScreen extends MapScreen {
         if (pressedLayer != null) { pressedLayer.mouseReleased(x, y); pressedLayer = null; return; }
         // 本来の地図と同じく、押した所から5ピクセル未満ならクリックとします。
         boolean clicked = pressed && Math.abs(Mouse.getX() - pressX) < 5 && Math.abs(mc.displayHeight - Mouse.getY() - 1 - pressY) < 5;
-        if (pressed) RouteMap.hold(live(), false);
+        if (pressed) MapCamera.hold(live(), false);
         pressed = false;
         if (grabbed) dropped();
-        else if (clicked) { RouteMap.clicked(live(), pressX, pressY); edited(); buttons(); }
+        else if (clicked) { RouteEditPoints.clicked(live(), pressX, pressY); edited(); buttons(); }
     }
     /** つかんでいた点を離します。地図を描く処理が先に離していても、「1つ戻す」をすぐ使えるよう、ボタンを作り直します。 */
     final void dropped() {
         grabbed = false;
-        if (RouteMap.grabbing()) RouteMap.release();
+        if (RouteEditPoints.grabbing()) RouteEditPoints.release();
         edited(); buttons();
     }
-    @Override public void updateScreen() { if (grabbed && !RouteMap.grabbing()) dropped(); }
+    @Override public void updateScreen() { if (grabbed && !RouteEditPoints.grabbing()) dropped(); }
     void scrollBy(int rows) {
         int next = Math.max(0, Math.min(maxScroll(), scroll + rows));
         if (next != scroll) { commit(); scroll = next; buttons(); }
@@ -163,15 +163,15 @@ abstract class MapEditScreen extends MapScreen {
     void wheel(int wheel) { scrollBy(wheel > 0 ? -1 : 1); }
     @Override protected void keyTyped(char character, int key) {
         // Ctrl+Zは、環境により制御文字(26)で届きます。
-        if (character == 26 || key == Keyboard.KEY_Z && isCtrlKeyDown()) { if (!RouteMap.grabbing()) { RouteMap.undo(); save(); buttons(); } return; }
+        if (character == 26 || key == Keyboard.KEY_Z && isCtrlKeyDown()) { if (!RouteEditPoints.grabbing()) { RouteEditor.undo(); save(); buttons(); } return; }
         if (key == Keyboard.KEY_ESCAPE) { if (RailMapLayers.opened()) RailMapLayers.open(false); else escape(); }
         else if (key == Keyboard.KEY_UP) scrollBy(-1);
         else if (key == Keyboard.KEY_DOWN) scrollBy(1);
     }
     @Override public void onGuiClosed() {
         commit();
-        if (searching) RouteMap.cover(0); else RouteMap.finishEditing();
-        if (live() != null) { RouteMap.drop(live()); if (shifted) RouteMap.shift(live(), -mc.displayWidth / 4.0, 0); }
+        if (searching) RouteEditor.cover(0); else RouteEditor.finishEditing();
+        if (live() != null) { MapCamera.drop(live()); if (shifted) MapCamera.shift(live(), -mc.displayWidth / 4.0, 0); }
         RailMapLayers.open(false);
         shifted = pressed = grabbed = false; pressedLayer = null;
     }
@@ -181,14 +181,14 @@ abstract class MapEditScreen extends MapScreen {
         boolean open = RailMapLayers.opened() && !layers.isEmpty(), overLayers = false;
         if (open) for (GuiButton each : layers) overLayers |= mouseX >= each.xPosition && mouseX < each.xPosition + each.width && mouseY >= each.yPosition && mouseY < each.yPosition + Math.max(20, each.height);
         MapIcon icon = overLayers ? null : icon(mouseX, mouseY);
-        RouteMap.mask(overLayers || icon != null);
+        RouteEditor.mask(overLayers || icon != null);
         GuiMap moving = live();
-        double before = moving == null ? 0 : RouteMap.camera(moving)[2], expected = moving == null ? 0 : RouteMap.nextScale(moving);
+        double before = moving == null ? 0 : MapCamera.camera(moving)[2], expected = moving == null ? 0 : MapCamera.nextScale(moving);
         // 縮小は画面の中央を基準にするため、左半分の中央が動かないように、描く前にずらします。
         double shift = moving == null ? 0 : keep(before, expected);
-        if (moving != null) RouteMap.nudge(moving, shift);
+        if (moving != null) MapCamera.nudge(moving, shift);
         MapBackdrop.live(this, map);
-        if (moving != null) RouteMap.nudge(moving, keep(before, RouteMap.camera(moving)[2]) - shift);
+        if (moving != null) MapCamera.nudge(moving, keep(before, MapCamera.camera(moving)[2]) - shift);
         drawRect(panel(), 0, width, height, 0xE0181A1E);
         drawRect(panel(), 0, panel() + 1, height, 0xFF000000 | route.rgb());
         icons(icon);
@@ -214,8 +214,8 @@ abstract class MapEditScreen extends MapScreen {
     /** 地図の上に、今の操作の説明を出します。 */
     private void hint() {
         if (map == null) return;
-        List<?> lines = fontRendererObj.listFormattedStringToWidth(RouteMap.notice().isEmpty() ? RouteMap.guide() : RouteMap.notice(), panel() - 16);
+        List<?> lines = fontRendererObj.listFormattedStringToWidth(RouteEditor.notice().isEmpty() ? RouteEditor.guide() : RouteEditor.notice(), panel() - 16);
         drawRect(4, 4, panel() - 4, 10 + lines.size() * 10, 0xE0101820);
-        for (int i = 0; i < lines.size(); i++) drawCenteredString(fontRendererObj, (String) lines.get(i), panel() / 2, 8 + i * 10, RouteMap.notice().isEmpty() ? 0xFFFFFF : 0xFFD080);
+        for (int i = 0; i < lines.size(); i++) drawCenteredString(fontRendererObj, (String) lines.get(i), panel() / 2, 8 + i * 10, RouteEditor.notice().isEmpty() ? 0xFFFFFF : 0xFFD080);
     }
 }

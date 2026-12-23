@@ -3,8 +3,8 @@ package jp.yellowmqo.clientfeatures.gui;
 import java.util.*;
 import jp.yellowmqo.clientfeatures.camera.CameraPresetScreen;
 import jp.yellowmqo.clientfeatures.framescope.gui.*;
-import jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen;
-import jp.yellowmqo.clientfeatures.chat.Settings;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
 import jp.yellowmqo.clientfeatures.title.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
@@ -80,9 +80,9 @@ public final class SettingsNavigation extends Gui {
                 for (jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig.Line line : jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig.Line.values()) {
                     result.add(new Entry(info + "/color/" + line.key(), "文字色: " + WorldInfoScreen.treeLabel(line), info, feature, line.ordinal(), 3));
                 }
-            } else if (name.equals("TitleCanvas") || name.equals(Settings.TITLE) || name.equals(jp.yellowmqo.clientfeatures.chat.ChatLayout.TITLE)) {
+            } else if (name.equals("TitleCanvas") || name.equals(RtmToolsSettings.TITLE) || name.equals(jp.yellowmqo.clientfeatures.chat.ChatLayout.TITLE)) {
                 String[] tabs = name.equals("TitleCanvas") ? new String[] {"スキン表示", "パノラマ"}
-                    : name.equals(Settings.TITLE) ? new String[] {"Creative Inventory", Settings.WHEEL_TITLE, Settings.GUI_TITLE} : ChatLayoutScreen.TABS;
+                    : name.equals(RtmToolsSettings.TITLE) ? new String[] {"Creative Inventory", RtmToolsSettings.WHEEL_TITLE, RtmToolsSettings.GUI_TITLE} : ChatLayoutScreen.TABS;
                 for (int i = 0; i < tabs.length; i++) result.add(new Entry(name + "/" + i, tabs[i], name, feature, i, 2));
             } else if (name.equals("Camera")) {
                 for (int i = 0; i < CameraPresetScreen.sectionCount(); i++)
@@ -166,7 +166,7 @@ public final class SettingsNavigation extends Gui {
             return WorldInfoScreen.ROUTE + (info.appearance() ? "/appearance" : "");
         }
         if (screen instanceof ChatLayoutScreen) return jp.yellowmqo.clientfeatures.chat.ChatLayout.TITLE + "/" + ((ChatLayoutScreen) screen).section();
-        if (screen instanceof ChatSettingsScreen) return Settings.TITLE + "/" + ((ChatSettingsScreen) screen).section();
+        if (screen instanceof RtmToolsScreen) return RtmToolsSettings.TITLE + "/" + ((RtmToolsScreen) screen).section();
         if (screen instanceof TitleSettingsScreen) return "TitleCanvas/" + ((TitleSettingsScreen) screen).section();
         if (screen instanceof CameraPresetScreen) return CameraPresetScreen.sectionRoute(((CameraPresetScreen) screen).section());
         if (screen.settingsParent() instanceof SettingsScreen) return selection((SettingsScreen) screen.settingsParent());
@@ -356,8 +356,8 @@ public final class SettingsNavigation extends Gui {
             ((UtilitiesScreen) current).selectSection(Math.max(0, entry.page));
             return current;
         }
-        if (entry.feature != null && current instanceof ChatSettingsScreen && entry.feature.title().equals(Settings.TITLE)) {
-            ((ChatSettingsScreen) current).selectSection(Math.max(0, entry.page));
+        if (entry.feature != null && current instanceof RtmToolsScreen && entry.feature.title().equals(RtmToolsSettings.TITLE)) {
+            ((RtmToolsScreen) current).selectSection(Math.max(0, entry.page));
             return current;
         }
         if (entry.feature != null && current instanceof ChatLayoutScreen && entry.feature.title().equals(jp.yellowmqo.clientfeatures.chat.ChatLayout.TITLE)) {
@@ -379,7 +379,7 @@ public final class SettingsNavigation extends Gui {
             return current;
         }
         SettingsScreen cached = SettingsSession.cached(entry.key);
-        if (cached != null && !(cached instanceof GuiFrameScopeConfig || cached instanceof ChatSettingsScreen || cached instanceof ChatLayoutScreen
+        if (cached != null && !(cached instanceof GuiFrameScopeConfig || cached instanceof RtmToolsScreen || cached instanceof ChatLayoutScreen
                 || cached instanceof TitleSettingsScreen || cached instanceof WorldInfoScreen || cached instanceof MiniF3Screen)) return cached;
         GuiScreen parent = current.settingsParent();
         while (parent instanceof SettingsScreen) parent = ((SettingsScreen) parent).settingsParent();
@@ -428,7 +428,7 @@ public final class SettingsNavigation extends Gui {
         if (feature instanceof CameraPresetScreen) ((CameraPresetScreen) feature).selectSection(Math.max(0, entry.page));
         if (feature instanceof KeyboardSettingsScreen && entry.page >= 0)
             return ((KeyboardSettingsScreen) feature).colorSettings(entry.page);
-        if (feature instanceof ChatSettingsScreen && entry.page >= 0) ((ChatSettingsScreen) feature).selectSection(entry.page);
+        if (feature instanceof RtmToolsScreen && entry.page >= 0) ((RtmToolsScreen) feature).selectSection(entry.page);
         if (feature instanceof ChatLayoutScreen && entry.page >= 0) ((ChatLayoutScreen) feature).selectSection(entry.page);
         if (feature instanceof TitleSettingsScreen && entry.page >= 0) ((TitleSettingsScreen) feature).selectSection(entry.page);
         if (feature instanceof MinecraftFixesScreen) ((MinecraftFixesScreen) feature).selectSection(Math.max(0, entry.page));

@@ -6,6 +6,7 @@ HUD・チャット・サウンド・マント・地図・効果表示など、�
 
 同じ問題を何度かに分けて直したものや、後で取り消した変更の要点。詳しくは各節を参照。
 
+- Rail Mapのソースの分割(0.31.61): `RouteMap`を役割ごとに分けた。0.31.60までの節のクラス名は当時のもの。路線図の計算と描画は`RouteMap`に残し、地図の位置と拡大率は`MapCamera`、編集の状態は`RouteEditor`、点の検索と移動は`RouteEditPoints`、編集の描画は`RouteEditPainter`、駅名と路線名は`StationNames`へ移した。
 - Wavey Capes(0.7.3・0.7.4): 0.7.3でバイトコードの差し込み位置を直したが実環境では効かず、0.7.4で`CapeTransformer`を削除してForgeの`RenderPlayerEvent.Specials.Pre`で差し替えた。0.7.3の原因は推定にとどまる。
 - Cape Fix(0.31.57): WaveyCapesの移植コードを外し、計算・描画・テストを新しく書き直した。以下の「Wavey Capes」の節は移植版の記録で、クラス名とテスト名は今のコードにはない。高速移動でのぶれと天面の法線の再発は、`CapeMotionTest`と`CapeShapeTest`で確かめる。実ゲームでの見え方は未確認。
 - Sound Channels(0.8.7・0.8.11): 0.8.7の`AL.create()`直後への差し込みは一部の環境で通らず、0.8.11で`Library.init()`の先頭へ移した。

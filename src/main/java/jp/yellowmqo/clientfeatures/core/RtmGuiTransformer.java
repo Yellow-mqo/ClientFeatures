@@ -7,10 +7,10 @@ import org.objectweb.asm.tree.*;
 public final class RtmGuiTransformer implements IClassTransformer {
     private static final String HUD = "jp.ngt.rtm.gui.GuiIngameCustom";
     private static final String PANEL = "jp.ngt.rtm.gui.GuiTrainControlPanel";
-    private static final String HOOK = "jp/yellowmqo/clientfeatures/chat/RtmGui";
+    private static final String HOOK = "jp/yellowmqo/clientfeatures/rtm/RtmGui";
     private static final String OFFSET = "jp.ngt.rtm.gui.GuiChangeOffset", PLACEABLE = "jp.ngt.ngtlib.block.TileEntityPlaceable";
     private static final String MODEL = "jp.ngt.rtm.render.ModelObject";
-    private static final String HANDLES = "jp/yellowmqo/clientfeatures/chat/RtmOffsetHandles";
+    private static final String HANDLES = "jp/yellowmqo/clientfeatures/rtm/RtmOffsetHandles";
 
     @Override public byte[] transform(String name, String transformedName, byte[] bytes) {
         if (bytes == null || !(HUD.equals(transformedName) || PANEL.equals(transformedName)

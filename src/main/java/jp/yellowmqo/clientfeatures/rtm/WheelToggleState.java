@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 // 乗車の変化と手動切り替えを分け、手動でOFFにした状態を次の乗車まで保ちます。
 final class WheelToggleState {

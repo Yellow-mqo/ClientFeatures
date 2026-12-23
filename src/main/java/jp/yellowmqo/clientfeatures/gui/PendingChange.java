@@ -1,7 +1,7 @@
 package jp.yellowmqo.clientfeatures.gui;
 
-import jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen;
-import jp.yellowmqo.clientfeatures.chat.Settings;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
 import jp.yellowmqo.clientfeatures.title.TitleSettingsScreen;
 
 // 集計用の設定キーを、実際に操作できる画面と項目名へ対応付けます。
@@ -16,9 +16,9 @@ final class PendingChange {
             && !(route.startsWith("FrameScope/") && control == jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig.BUTTON_ENABLED)
             && !(route.equals(WorldInfoScreen.ROUTE) && control == WorldInfoScreen.ENABLED)
             && !(route.startsWith(jp.yellowmqo.clientfeatures.chat.ChatLayout.TITLE + "/") && (control == ChatLayoutScreen.HEADS || control == ChatLayoutScreen.SHIFT))
-            && !(route.startsWith(Settings.TITLE + "/") && (control == 4 || control == ChatSettingsScreen.WHEEL_ENABLED
-                || control == ChatSettingsScreen.THIRD_PERSON_CAB || control == ChatSettingsScreen.INVENTORY_ALIGNMENT
-                || control == ChatSettingsScreen.CUSTOM_BUTTON_PAGES || control == ChatSettingsScreen.OFFSET_HANDLES));
+            && !(route.startsWith(RtmToolsSettings.TITLE + "/") && (control == 4 || control == RtmToolsScreen.WHEEL_ENABLED
+                || control == RtmToolsScreen.THIRD_PERSON_CAB || control == RtmToolsScreen.INVENTORY_ALIGNMENT
+                || control == RtmToolsScreen.CUSTOM_BUTTON_PAGES || control == RtmToolsScreen.OFFSET_HANDLES));
     }
     private boolean titleToggle() {
         return route.startsWith("TitleCanvas/") && (control == TitleSettingsScreen.SKIN_ENABLED || control == TitleSettingsScreen.PANORAMA_ENABLED);
@@ -59,7 +59,7 @@ final class PendingChange {
         if (type.equals(UtilitiesScreen.class.getName())) return utilities(key, id);
         if (type.equals(WorldInfoScreen.class.getName())) return worldInfo(key, id);
         if (type.equals(ChatLayoutScreen.class.getName())) return chatLayout(key, id);
-        if (type.equals(ChatSettingsScreen.class.getName())) return rtmTools(key, id);
+        if (type.equals(RtmToolsScreen.class.getName())) return rtmTools(key, id);
         if (type.equals(jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.class.getName())) return camera(key, id);
         if (type.equals(KeyboardSettingsScreen.class.getName())) return keyboard(key, id);
         if (type.equals(TitleSettingsScreen.class.getName())) return titleCanvas(key, id);
@@ -152,16 +152,16 @@ final class PendingChange {
             id == ChatLayoutScreen.INPUT_OFFSET ? ChatLayoutScreen.LOG_OFFSET : id);
     }
     private static PendingChange rtmTools(String key, int id) {
-        if (id == ChatSettingsScreen.THIRD_PERSON_CAB || id == ChatSettingsScreen.INVENTORY_ALIGNMENT
-            || id == ChatSettingsScreen.CUSTOM_BUTTON_PAGES || id == ChatSettingsScreen.OFFSET_HANDLES)
-            return new PendingChange(key, Settings.TITLE + "/2", Settings.TITLE + " > " + Settings.GUI_TITLE + " > "
-                + (id == ChatSettingsScreen.THIRD_PERSON_CAB ? "三人称でも運転台UI"
-                : id == ChatSettingsScreen.INVENTORY_ALIGNMENT ? "インベントリの枠補正"
-                : id == ChatSettingsScreen.CUSTOM_BUTTON_PAGES ? "カスタムボタンのページ切替" : "オフセットの移動ハンドル"), id);
-        String title = Settings.TITLE;
-        if (id == ChatSettingsScreen.WHEEL_ENABLED || id == ChatSettingsScreen.WHEEL_MODE || id == ChatSettingsScreen.WHEEL_AUTO_ON_MOUNT) {
-            String setting = id == ChatSettingsScreen.WHEEL_ENABLED ? "有効・無効" : id == ChatSettingsScreen.WHEEL_MODE ? "操作方式" : "乗車時に自動ON";
-            return new PendingChange(key, title + "/1", title + " > " + Settings.WHEEL_TITLE + " > " + setting, id);
+        if (id == RtmToolsScreen.THIRD_PERSON_CAB || id == RtmToolsScreen.INVENTORY_ALIGNMENT
+            || id == RtmToolsScreen.CUSTOM_BUTTON_PAGES || id == RtmToolsScreen.OFFSET_HANDLES)
+            return new PendingChange(key, RtmToolsSettings.TITLE + "/2", RtmToolsSettings.TITLE + " > " + RtmToolsSettings.GUI_TITLE + " > "
+                + (id == RtmToolsScreen.THIRD_PERSON_CAB ? "三人称でも運転台UI"
+                : id == RtmToolsScreen.INVENTORY_ALIGNMENT ? "インベントリの枠補正"
+                : id == RtmToolsScreen.CUSTOM_BUTTON_PAGES ? "カスタムボタンのページ切替" : "オフセットの移動ハンドル"), id);
+        String title = RtmToolsSettings.TITLE;
+        if (id == RtmToolsScreen.WHEEL_ENABLED || id == RtmToolsScreen.WHEEL_MODE || id == RtmToolsScreen.WHEEL_AUTO_ON_MOUNT) {
+            String setting = id == RtmToolsScreen.WHEEL_ENABLED ? "有効・無効" : id == RtmToolsScreen.WHEEL_MODE ? "操作方式" : "乗車時に自動ON";
+            return new PendingChange(key, title + "/1", title + " > " + RtmToolsSettings.WHEEL_TITLE + " > " + setting, id);
         }
         return new PendingChange(key, title + "/0", title + " > Creative Inventory", id);
     }

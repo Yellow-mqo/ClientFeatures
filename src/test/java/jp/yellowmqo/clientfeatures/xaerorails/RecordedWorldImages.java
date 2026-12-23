@@ -3,11 +3,9 @@ package jp.yellowmqo.clientfeatures.xaerorails;
 import jp.yellowmqo.clientfeatures.core.RailMapOptions;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.nio.ByteBuffer;
 import java.util.*;
 import javax.imageio.ImageIO;
 import org.junit.*;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.*;
 import static org.junit.Assert.*;
 
@@ -52,13 +50,13 @@ public abstract class RecordedWorldImages extends RailMapCanvas {
             while (!before.get(0).built[middle] || !before.get(0).built[middle + 100]) middle++;
             Route.Part part = new Route.Part(Route.Kind.TRACK);
             for (int i : new int[] {middle, middle + 100}) {
-                double[] rail = RouteMap.snap(lines, before.get(0).x[i], before.get(0).z[i], 8);
+                double[] rail = RouteEditPoints.snap(lines, before.get(0).x[i], before.get(0).z[i], 8);
                 assertNotNull(rail); part.points.add(new Route.Stop("", rail[0], rail[1], true));
             }
             List<Route.Span> spans = saikyo.spans;
             saikyo.spans = new ArrayList<Route.Span>(); saikyo.spans.add(new Route.Span(null, Route.Lane.DOUBLE)); saikyo.spans.get(0).tracks.add(part);
             RouteLayout.Line after = RouteLayout.create(Arrays.asList(saikyo.copy()), new RouteFinder(lines), coverage).lines.get(0);
-            double[] rail = RouteMap.snap(lines, after.x[middle + 50], after.z[middle + 50], 8);
+            double[] rail = RouteEditPoints.snap(lines, after.x[middle + 50], after.z[middle + 50], 8);
             double distance = rail == null ? 99 : Math.hypot(rail[0] - after.x[middle + 50], rail[1] - after.z[middle + 50]);
             System.out.println("Added track: " + after.tracks.size() + " segments, " + distance + " blocks from the rail");
             assertEquals(1, after.tracks.size()); assertTrue(distance < 1);
@@ -113,11 +111,11 @@ public abstract class RecordedWorldImages extends RailMapCanvas {
         RouteLayout layout = RouteLayout.arrange(prepared, RouteLayout.width(RouteLayout.level(width / zoom)), null, all);
         long arranged = System.nanoTime();
         Set<RouteLayout.Station> stations = RouteMap.stations(layout, zoom, width, all);
-        RouteMap.Names names = RouteMap.collect(value -> value.length() * 9, 9, stations, zoom, width, text, text);
-        RouteMap.arrange(names, layout, zoom, width, all);
+        StationNames.Names names = StationNames.collect(value -> value.length() * 9, 9, stations, zoom, width, text, text);
+        StationNames.arrange(names, layout, zoom, width, all);
         long named = System.nanoTime();
         RouteLabels.View view = new RouteLabels.View(cameraX, cameraZ, zoom, width, screenX / 2.0, screenY / 2.0, all);
-        RouteMap.block(view, stations, names);
+        StationNames.block(view, stations, names);
         double height = 24;
         List<RouteLabels.Name> widths = new ArrayList<RouteLabels.Name>();
         for (RouteLayout.Line line : layout.lines) for (RouteLayout.Caption caption : line.captions)
@@ -147,7 +145,7 @@ public abstract class RecordedWorldImages extends RailMapCanvas {
         }
         g.setFont(new java.awt.Font("Yu Gothic UI", java.awt.Font.BOLD, 17));
         int shown = 0;
-        for (RouteMap.Name name : names.names) {
+        for (StationNames.Name name : names.names) {
             if (!name.label.visible) continue;
             RoutePainter.Mark mark = RoutePainter.mark(name.station, cameraX, cameraZ, zoom, width);
             int x = (int) (name.left(mark)), y = (int) (name.top(mark));

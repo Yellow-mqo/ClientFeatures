@@ -64,7 +64,7 @@ public class RouteScreensTest {
                 for (GuiButton button : buttons) assertTrue("設定は右半分に置きます", button.xPosition > size[0] / 2);
                 // 最後の区間は上下線分離なので、「×」のある区間の行の下に、両方の線路の行が加わります。
                 if (count == 30) assertTrue(buttons.stream().anyMatch(button -> button.id == RouteTrackScreen.REMOVE + track.rows() - 3));
-                if (count > 2) { RouteMap.select(new RouteMap.Focus(2, RouteMap.Focus.WHOLE, 0)); track.actionPerformed(new GuiButton(RouteTrackScreen.TRACK, 0, 0, "")); check(track, size); }
+                if (count > 2) { RouteEditor.select(new RouteEditor.Focus(2, RouteEditor.Focus.WHOLE, 0)); track.actionPerformed(new GuiButton(RouteTrackScreen.TRACK, 0, 0, "")); check(track, size); }
                 track.onGuiClosed();
             }
         }
@@ -215,9 +215,9 @@ public class RouteScreensTest {
     /** 前後の段階の駅名を先に計算するときの拡大率は、その段階の拡大率と同じ値になります。キャッシュの名前が一致します。 */
     @Test public void neighbouringZoomStepsMatchTheirOwnStep() {
         for (double scale = 0.004; scale < 40; scale *= 1.037) for (int step = -1; step <= 1; step++) {
-            double near = RouteMap.bucket(scale, step);
-            assertEquals(scale + " " + step, near, RouteMap.bucket(near, 0), 0);
-            assertEquals(near, RouteMap.bucket(scale, 0) * Math.pow(2, step / 4.0), near * 1e-12);
+            double near = MapCamera.bucket(scale, step);
+            assertEquals(scale + " " + step, near, MapCamera.bucket(near, 0), 0);
+            assertEquals(near, MapCamera.bucket(scale, 0) * Math.pow(2, step / 4.0), near * 1e-12);
         }
     }
     private static Route route(RouteBook book, String name, Object... stops) throws Exception {
@@ -417,16 +417,16 @@ public class RouteScreensTest {
         RouteTrackScreen screen = new RouteTrackScreen(null, null, book, route);
         screen.width = 427; screen.height = 240; screen.initGui();
         // 線路を選び、種類を選びます。変えた内容は1つずつ戻せます。
-        screen.select(new RouteMap.Focus(1, RouteMap.Focus.WHOLE, 0)); screen.choose(Route.Lane.DOUBLE); assertEquals(Route.Lane.DOUBLE, route.spans.get(1).lane);
+        screen.select(new RouteEditor.Focus(1, RouteEditor.Focus.WHOLE, 0)); screen.choose(Route.Lane.DOUBLE); assertEquals(Route.Lane.DOUBLE, route.spans.get(1).lane);
         screen.actionPerformed(new GuiButton(RouteTrackScreen.UNDO, 0, 0, "")); assertEquals(Route.Lane.DOUBLE, route.spans.get(0).lane); assertNotEquals(1, route.spans.get(0).tracks.size() + 1);
         // 「編集」を開いてから、線路を消します。
-        screen.select(new RouteMap.Focus(0, RouteMap.Focus.WHOLE, 0)); screen.actionPerformed(new GuiButton(RouteTrackScreen.TRACK, 0, 0, ""));
+        screen.select(new RouteEditor.Focus(0, RouteEditor.Focus.WHOLE, 0)); screen.actionPerformed(new GuiButton(RouteTrackScreen.TRACK, 0, 0, ""));
         assertEquals(1, route.spans.get(0).tracks.size()); assertEquals("線路の点の一覧です", 2, screen.rows());
-        screen.actionPerformed(new GuiButton(RouteTrackScreen.DELETE, 0, 0, "")); assertTrue("線路を消します", route.spans.get(0).tracks.isEmpty()); assertEquals(RouteMap.Mode.SELECT, RouteMap.mode());
-        screen.select(new RouteMap.Focus(1, RouteMap.Focus.WHOLE, 0)); screen.choose(Route.Lane.SINGLE); screen.select(new RouteMap.Focus(0, RouteMap.Focus.WHOLE, 0)); screen.choose(Route.Lane.SINGLE);
+        screen.actionPerformed(new GuiButton(RouteTrackScreen.DELETE, 0, 0, "")); assertTrue("線路を消します", route.spans.get(0).tracks.isEmpty()); assertEquals(RouteEditor.Mode.SELECT, RouteEditor.mode());
+        screen.select(new RouteEditor.Focus(1, RouteEditor.Focus.WHOLE, 0)); screen.choose(Route.Lane.SINGLE); screen.select(new RouteEditor.Focus(0, RouteEditor.Focus.WHOLE, 0)); screen.choose(Route.Lane.SINGLE);
         assertEquals(Route.Lane.SINGLE, route.spans.get(0).lane); assertEquals(Route.Lane.SINGLE, route.spans.get(1).lane);
         screen.actionPerformed(new GuiButton(RouteTrackScreen.REMOVE + 1, 0, 0, "")); assertTrue("単線の1区間に戻れば、区間はなくなります", route.spans.isEmpty());
-        screen.onGuiClosed(); assertNull(RouteMap.editing());
+        screen.onGuiClosed(); assertNull(RouteEditor.editing());
         // 今までのファイルには項目がありません。壊れた項目は、その部分だけを捨てます。
         loaded.spans = null; loaded.parts.add(new Route.Part(null));
         assertTrue(loaded.repair()); assertTrue(loaded.spans.isEmpty() && loaded.parts.isEmpty());
@@ -444,30 +444,30 @@ public class RouteScreensTest {
         screen.width = 427; screen.height = 240; screen.initGui();
         // 0: 区間、1: 大宮方面、2: 渋谷方面
         assertEquals(3, screen.rows());
-        screen.select(new RouteMap.Focus(0, 0, 0)); screen.choose(Route.Lane.DOUBLE);
+        screen.select(new RouteEditor.Focus(0, 0, 0)); screen.choose(Route.Lane.DOUBLE);
         assertEquals(Route.Lane.DOUBLE, part.spans.get(0).lane); assertTrue(span.spans.isEmpty());
         // Ctrl+Zは「1つ戻す」と同じです。
         screen.keyTyped((char) 26, org.lwjgl.input.Keyboard.KEY_Z); part = route.spans.get(0).tracks.get(0); span = route.spans.get(0); assertTrue(part.spans.isEmpty());
         screen.choose(Route.Lane.DOUBLE); assertEquals(1, part.spans.size());
         screen.choose(Route.Lane.SINGLE); assertTrue("単線の1区間に戻れば、区間はなくなります", part.spans.isEmpty());
         // 上下線分離の区間そのものを選んでいる間は、線路を編集する2つのボタンを押せません。
-        screen.select(new RouteMap.Focus(0, RouteMap.Focus.WHOLE, 0));
+        screen.select(new RouteEditor.Focus(0, RouteEditor.Focus.WHOLE, 0));
         for (GuiButton button : check(screen, new int[] {427, 240})) if (button.id == RouteTrackScreen.TRACK || button.id == RouteTrackScreen.VIA) assertFalse(button.enabled);
-        screen.select(new RouteMap.Focus(0, 0, 0));
+        screen.select(new RouteEditor.Focus(0, 0, 0));
         // 「編集表示を隠す」は、画面を閉じると戻ります。
-        screen.actionPerformed(new GuiButton(RouteTrackScreen.CONCEAL, 0, 0, "")); assertTrue(RouteMap.concealed()); screen.actionPerformed(new GuiButton(RouteTrackScreen.CONCEAL, 0, 0, "")); assertFalse(RouteMap.concealed());
+        screen.actionPerformed(new GuiButton(RouteTrackScreen.CONCEAL, 0, 0, "")); assertTrue(RouteEditor.concealed()); screen.actionPerformed(new GuiButton(RouteTrackScreen.CONCEAL, 0, 0, "")); assertFalse(RouteEditor.concealed());
         // たどる線路でも点の一覧に替わり、経由点だけを消せます。
-        screen.select(new RouteMap.Focus(0, -1, 0)); route.stops.add(1, new Route.Stop("", 500, 0, true));
-        screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); assertEquals(RouteMap.Mode.VIA, RouteMap.mode()); assertEquals(4, screen.rows());
+        screen.select(new RouteEditor.Focus(0, -1, 0)); route.stops.add(1, new Route.Stop("", 500, 0, true));
+        screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); assertEquals(RouteEditor.Mode.VIA, RouteEditor.mode()); assertEquals(4, screen.rows());
         for (int[] size : SIZES) { screen.width = size[0]; screen.height = size[1]; screen.initGui(); for (GuiButton button : check(screen, size)) assertTrue("駅には「×」を出しません", button.id < RouteTrackScreen.POINT || button.id == RouteTrackScreen.POINT + 1); }
         screen.actionPerformed(new GuiButton(RouteTrackScreen.POINT, 0, 0, "")); assertEquals("駅は消えません", 4, screen.rows());
         screen.actionPerformed(new GuiButton(RouteTrackScreen.POINT + 1, 0, 0, "")); assertEquals(3, screen.rows()); assertEquals(3, route.stops.size());
-        screen.actionPerformed(new GuiButton(RouteTrackScreen.DONE, 0, 0, "")); assertEquals(RouteMap.Mode.SELECT, RouteMap.mode());
-        screen.select(new RouteMap.Focus(0, 0, 0));
-        screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); assertTrue(RouteMap.splitTrack());
+        screen.actionPerformed(new GuiButton(RouteTrackScreen.DONE, 0, 0, "")); assertEquals(RouteEditor.Mode.SELECT, RouteEditor.mode());
+        screen.select(new RouteEditor.Focus(0, 0, 0));
+        screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); assertTrue(RouteEditor.splitTrack());
         for (int[] size : SIZES) { screen.width = size[0]; screen.height = size[1]; screen.initGui(); check(screen, size); }
         // 点の編集の「完了」は、線路の一覧へ戻ります。
-        screen.actionPerformed(new GuiButton(RouteTrackScreen.DONE, 0, 0, "")); assertEquals(RouteMap.Mode.SELECT, RouteMap.mode());
+        screen.actionPerformed(new GuiButton(RouteTrackScreen.DONE, 0, 0, "")); assertEquals(RouteEditor.Mode.SELECT, RouteEditor.mode());
         screen.width = 427; screen.height = 240; screen.initGui();
         part.spans.add(new Route.Span(new Route.Stop("", 1500, 8, true), Route.Lane.SINGLE)); part.spans.add(new Route.Span(null, Route.Lane.SINGLE));
         // 分けた線路は、題の行と区間の行になります。
@@ -494,11 +494,11 @@ public class RouteScreensTest {
         route.spans.add(new Route.Span(null, Route.Lane.SPLIT));
         RouteTrackScreen screen = new RouteTrackScreen(null, null, book, route);
         screen.width = 427; screen.height = 240; screen.initGui();
-        assertEquals(3, screen.rows()); assertFalse(RouteMap.focus().chosen());
+        assertEquals(3, screen.rows()); assertFalse(RouteEditor.focus().chosen());
         assertNotEquals(RouteTrackScreen.side(route, 0, -1), RouteTrackScreen.side(route, 0, 0));
-        screen.select(new RouteMap.Focus(0, 0, 0)); assertEquals("選んだままです", 0, RouteMap.focus().track);
+        screen.select(new RouteEditor.Focus(0, 0, 0)); assertEquals("選んだままです", 0, RouteEditor.focus().track);
         for (GuiButton button : check(screen, new int[] {427, 240})) if (button.id == RouteTrackScreen.VIA) assertTrue(button.enabled); else if (button.id == RouteTrackScreen.LANE || button.id == RouteTrackScreen.TRACK) assertFalse(button.enabled);
-        screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); assertTrue(RouteMap.splitTrack()); assertEquals(0, screen.rows());
+        screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); assertTrue(RouteEditor.splitTrack()); assertEquals(0, screen.rows());
         screen.onGuiClosed();
     }
     /** 上下線分離の駅は、同じ駅を1行にまとめ、片方だけの駅も途中の行にします。名前の変更と削除は両方の線路に働きます。 */
@@ -557,11 +557,11 @@ public class RouteScreensTest {
         RouteBook book = new RouteBook(temporary.getRoot().toPath().resolve("moved"));
         Route route = split(book);
         RouteTrackScreen screen = new RouteTrackScreen(null, null, book, route);
-        screen.width = 427; screen.height = 240; screen.initGui(); screen.select(new RouteMap.Focus(1, 0, 0)); screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, ""));
+        screen.width = 427; screen.height = 240; screen.initGui(); screen.select(new RouteEditor.Focus(1, 0, 0)); screen.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, ""));
         assertFalse(undo(screen).enabled);
         List<RailLine> rails = Arrays.asList(new RailLine(0, 0, 0, new String[] {""}, new float[][] {{0, 0, 8, 4000, 0, 8}}));
-        assertTrue(RouteMap.grab(2500, 8, 6)); java.lang.reflect.Field grabbed = MapEditScreen.class.getDeclaredField("grabbed"); grabbed.setAccessible(true); grabbed.set(screen, true);
-        RouteMap.drag(rails, 2600, 9, 12, 2); RouteMap.release();
+        assertTrue(RouteEditPoints.grab(2500, 8, 6)); java.lang.reflect.Field grabbed = MapEditScreen.class.getDeclaredField("grabbed"); grabbed.setAccessible(true); grabbed.set(screen, true);
+        RouteEditPoints.drag(rails, 2600, 9, 12, 2); RouteEditPoints.release();
         assertEquals(2600, route.spans.get(1).tracks.get(0).points.get(2).x, 0.01);
         screen.updateScreen(); assertTrue("離した直後から押せます", undo(screen).enabled);
         screen.actionPerformed(undo(screen)); assertEquals(2500, route.spans.get(1).tracks.get(0).points.get(2).x, 0.01); assertFalse(undo(screen).enabled);
@@ -733,7 +733,7 @@ public class RouteScreensTest {
         stations.actionPerformed(new GuiButton(RouteStationScreen.GRIP, 0, 0, ""));
         stations.mouseClickMove(10, first + RouteStationScreen.ROW, 0, 0);
         stations.mouseMovedOrUp(10, first + RouteStationScreen.ROW, 0);
-        assertEquals("B", route.stops.get(0).name); assertEquals("A", route.stops.get(1).name); assertSame("選んだ駅が付いていきます", route.stops.get(1), RouteMap.picked());
+        assertEquals("B", route.stops.get(0).name); assertEquals("A", route.stops.get(1).name); assertSame("選んだ駅が付いていきます", route.stops.get(1), RouteEditor.picked());
         for (int i = 0; i < 3; i++) assertEquals("駅の位置は動きません", i, route.stops.get(i).x, 0);
         // 経由点は越えて、駅名だけが入れ替わります。つかんでから離すまでを、1回で戻せます。
         route.stops.add(1, new Route.Stop("", 9, 0, true)); stations.initGui();
@@ -743,7 +743,7 @@ public class RouteScreensTest {
         assertEquals("B", route.stops.get(0).name); assertEquals("A", route.stops.get(2).name); assertEquals("C", route.stops.get(3).name);
         route.stops.remove(1); stations.initGui();
         stations.actionPerformed(new GuiButton(RouteStationScreen.REMOVE + 1, 0, 0, ""));
-        assertEquals(2, route.stops.size()); assertNull(RouteMap.picked());
+        assertEquals(2, route.stops.size()); assertNull(RouteEditor.picked());
         // 駅名は3行で編集し、読みを自動で入れます。手で直した読みは、そのまま残します。
         stations.editStop(0);
         assertEquals(0, stations.editingStop());

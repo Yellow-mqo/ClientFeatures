@@ -1,10 +1,10 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import java.util.Properties;
 import jp.yellowmqo.clientfeatures.core.UnifiedConfig;
 import org.lwjgl.input.Keyboard;
 
-public final class Settings {
+public final class RtmToolsSettings {
     public static final String TITLE = "RTM Tools";
     public static final String WHEEL_TITLE = "Notch Wheel";
     public static final String GUI_TITLE = "GUI Fixes";
@@ -44,7 +44,7 @@ public final class Settings {
         }
     }
 
-    private Settings() {}
+    private RtmToolsSettings() {}
     public static WheelMode defaultWheelMode() { return WheelMode.TOGGLE; }
     public static void load() {
         enabled = UnifiedConfig.bool(SECTION + ".enabled", false);

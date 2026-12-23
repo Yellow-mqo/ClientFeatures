@@ -63,8 +63,8 @@ public class RouteBookTest {
     }
     @Test public void clickPrefersTheNearestStationAndFallsBackToAPassingPoint() {
         java.util.List<Route.Stop> stations = java.util.Arrays.asList(new Route.Stop("A", 0, 0, false), new Route.Stop("B", 10, 0, false));
-        assertEquals("B", RouteMap.pick(stations, 7, 0, 20).name);
-        Route.Stop via = RouteMap.pick(stations, 50, 0, 20);
+        assertEquals("B", RouteEditPoints.pick(stations, 7, 0, 20).name);
+        Route.Stop via = RouteEditPoints.pick(stations, 50, 0, 20);
         assertTrue(via.via); assertEquals(50, via.x, 0);
     }
     @Test public void settingsRemainAfterRestart() {

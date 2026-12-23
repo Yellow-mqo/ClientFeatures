@@ -16,7 +16,7 @@ public class FeatureScreenTest {
     @Before public void initialize() throws Exception {
         Theme.initialize(new File(temporary.getRoot(), "features.properties"));
         jp.yellowmqo.clientfeatures.skin.SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
-        jp.yellowmqo.clientfeatures.chat.Settings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
+        jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
         Field locale = net.minecraft.client.resources.I18n.class.getDeclaredField("i18nLocale"); locale.setAccessible(true);
         originalLocale = locale.get(null); locale.set(null, new net.minecraft.client.resources.Locale());
         root = new FeatureScreen(null); SettingsSession.begin(root);
@@ -92,12 +92,12 @@ public class FeatureScreenTest {
     }
     @Test public void overviewMarksTheChangedEnabledOrDetailControlIncludingNestedEditors() {
         int dawn = FeatureRegistry.indexOf("DawnCanvas"), mini = FeatureRegistry.indexOf(MiniF3Screen.TITLE);
-        int rtm = FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.chat.Settings.TITLE), title = FeatureRegistry.indexOf("TitleCanvas");
+        int rtm = FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.TITLE), title = FeatureRegistry.indexOf("TitleCanvas");
         assertEquals(dawn * 2, PendingChange.of("enabled:DawnCanvas").overviewControl());
         assertEquals(dawn * 2 + 1, PendingChange.of(StartupSettings.class.getName() + ":10:0").overviewControl());
         assertEquals(dawn * 2 + 1, PendingChange.of(StartupSettings.class.getName() + ":3:0").overviewControl());
         assertEquals(mini * 2 + 1, PendingChange.of(jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig.class.getName() + ":6:0").overviewControl());
-        assertEquals(rtm * 2 + 1, PendingChange.of(jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen.class.getName() + ":0:0").overviewControl());
+        assertEquals(rtm * 2 + 1, PendingChange.of(jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen.class.getName() + ":0:0").overviewControl());
         assertEquals(title * 2, PendingChange.of(jp.yellowmqo.clientfeatures.title.TitleSettingsScreen.class.getName() + ":20:0").overviewControl());
         assertEquals(title * 2, PendingChange.of(jp.yellowmqo.clientfeatures.title.TitleSettingsScreen.class.getName() + ":25:0").overviewControl());
         assertEquals(title * 2 + 1, PendingChange.of(jp.yellowmqo.clientfeatures.title.TitleSettingsScreen.class.getName() + ":24:0").overviewControl());
@@ -160,9 +160,9 @@ public class FeatureScreenTest {
     }
     @Test public void enabledWarningReturnsToTheOverviewControl() throws Exception {
         root.width = 320; root.height = 160; root.initGui();
-        Feature feature = FeatureRegistry.all().get(FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.chat.Settings.TITLE)); feature.setEnabled(!feature.enabled());
+        Feature feature = FeatureRegistry.all().get(FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.TITLE)); feature.setEnabled(!feature.enabled());
         List<PendingChange> changes = SettingsSession.pendingChanges(root);
-        assertEquals(1, changes.size()); assertEquals("overview", changes.get(0).route); assertEquals(FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.chat.Settings.TITLE) * 2, changes.get(0).control);
+        assertEquals(1, changes.size()); assertEquals("overview", changes.get(0).route); assertEquals(FeatureRegistry.indexOf(jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.TITLE) * 2, changes.get(0).control);
         assertSame(root, changes.get(0).destination(root)); assertEquals(1, SettingsSession.pendingCount(root));
     }
     @Test public void multipleChangesOnTheSameFrameTabReturnDirectlyWithoutApplying() throws Exception {

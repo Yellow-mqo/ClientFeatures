@@ -83,7 +83,7 @@ final class StationPlaces {
     }
     /** 近くの線路の上へ寄せ、その高さを調べます。線路がなければ、登録した座標を使います。 */
     static void locate(Place place, List<RailLine> lines) {
-        double[] rail = place.stop.edited ? null : RouteMap.snap(lines, place.x, place.z, REACH);
+        double[] rail = place.stop.edited ? null : RouteEditPoints.snap(lines, place.x, place.z, REACH);
         if (rail != null) { place.x = rail[0]; place.z = rail[1]; }
         else { place.x = place.stop.x; place.z = place.stop.z; }
         place.railY = height(lines, place.x, place.z, 4);

@@ -1,5 +1,6 @@
 package jp.yellowmqo.clientfeatures.chat;
 
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
 import java.util.Properties;
 import jp.yellowmqo.clientfeatures.core.UnifiedConfig;
 
@@ -43,7 +44,7 @@ public final class ChatLayout {
 
     /** RTM ToolsのChat Shiftの設定を引き継ぎます。以前の設定がなければ既定値で始めます。 */
     static void migrate(Properties properties) {
-        String old = Settings.SECTION + ".";
+        String old = RtmToolsSettings.SECTION + ".";
         boolean known = properties.getProperty(old + "chatShift") != null || properties.getProperty(old + "offsetUp") != null;
         if (!known) {
             enabled = false; heads = DEFAULT_HEADS; shift = DEFAULT_SHIFT; driverOnly = DEFAULT_DRIVER_ONLY;

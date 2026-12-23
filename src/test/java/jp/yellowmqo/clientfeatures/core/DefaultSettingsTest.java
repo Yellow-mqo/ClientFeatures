@@ -9,7 +9,7 @@ import java.util.Properties;
 import java.util.TreeMap;
 import jp.yellowmqo.clientfeatures.camera.CameraConfig;
 import jp.yellowmqo.clientfeatures.chat.ChatLayout;
-import jp.yellowmqo.clientfeatures.chat.Settings;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
 import jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig;
 import jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig;
 import jp.yellowmqo.clientfeatures.render.BrightnessBoost;
@@ -29,7 +29,7 @@ public class DefaultSettingsTest {
         File file = new File(temporary.getRoot(), "config/clientfeatures/features.properties");
         Theme.initialize(file);
         FrameScopeConfig.load();
-        Settings.load(); ChatLayout.load(); jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load();
+        RtmToolsSettings.load(); ChatLayout.load(); jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load();
         SkinSettings.load(); TitleSettings.load();
         TitleCanvasSettings.setEnabled(TitleCanvasSettings.enabled());
         CameraConfig.save(CameraConfig.snapshot());

@@ -44,7 +44,7 @@ final class RouteStationScreen extends MapEditScreen {
 
     @Override void begin() {
         Keyboard.enableRepeatEvents(true);
-        if (RouteMap.editing() != route || !RouteMap.stationMode()) RouteMap.openStations(route);
+        if (RouteEditor.editing() != route || !RouteEditor.stationMode()) RouteEditor.openStations(route);
         fill();
     }
     /** 反対の線路に、並走する駅をまだ置いていなければ置きます。線路の記録を読み終えるまで待ちます。 */
@@ -108,8 +108,8 @@ final class RouteStationScreen extends MapEditScreen {
         buttonList.clear();
         scroll = Math.max(0, Math.min(maxScroll(), scroll));
         int left = left(), panel = panelWidth(), right = left + panel, half = (panel - 4) / 2;
-        buttonList.add(new FitButton.Tool(ADD, left, TOOLS_TOP, half, "駅を追加", RouteMap.mode() == RouteMap.Mode.STOPS));
-        GuiButton move = new FitButton.Tool(MOVE, right - half, TOOLS_TOP, half, "駅を移動", RouteMap.mode() == RouteMap.Mode.MOVE);
+        buttonList.add(new FitButton.Tool(ADD, left, TOOLS_TOP, half, "駅を追加", RouteEditor.mode() == RouteEditor.Mode.STOPS));
+        GuiButton move = new FitButton.Tool(MOVE, right - half, TOOLS_TOP, half, "駅を移動", RouteEditor.mode() == RouteEditor.Mode.MOVE);
         move.enabled = !list().isEmpty();
         buttonList.add(move);
         for (int row = 0; row < visibleRows() && scroll + row < rows(); row++) {
@@ -122,7 +122,7 @@ final class RouteStationScreen extends MapEditScreen {
             buttonList.add(new GuiButtonExt(REMOVE + index, right - BUTTON, y, BUTTON, 20, "×"));
         }
         GuiButton undo = new GuiButtonExt(UNDO, left, height - 24, half, 20, "1つ戻す");
-        undo.enabled = RouteMap.canUndo();
+        undo.enabled = RouteEditor.canUndo();
         buttonList.add(undo);
         buttonList.add(new GuiButtonExt(DONE, right - half, height - 24, half, 20, "完了"));
         place();
@@ -144,15 +144,15 @@ final class RouteStationScreen extends MapEditScreen {
         commit();
         if (button.id == DONE) { mc.displayGuiScreen(parent); return; }
         int row = target == null ? -1 : rowOf(target);
-        if (button.id == ADD || button.id == MOVE) RouteMap.mode(button.id == ADD ? RouteMap.Mode.STOPS : RouteMap.Mode.MOVE);
-        else if (button.id == UNDO) RouteMap.undo();
-        else if (row >= 0 && button.id >= SPLIT) { StationRows shown = rows; RouteMap.change(() -> shown.split(row)); }
+        if (button.id == ADD || button.id == MOVE) RouteEditor.mode(button.id == ADD ? RouteEditor.Mode.STOPS : RouteEditor.Mode.MOVE);
+        else if (button.id == UNDO) RouteEditor.undo();
+        else if (row >= 0 && button.id >= SPLIT) { StationRows shown = rows; RouteEditor.change(() -> shown.split(row)); }
         else if (row >= 0 && button.id >= REMOVE) {
             StationRows shown = rows;
-            RouteMap.change(() -> shown.remove(row));
-            RouteMap.pick(null); rows = null;
-            if (rows() == 0) RouteMap.mode(RouteMap.Mode.STOPS);
-        } else if (row >= 0) { dragged = target; moved = false; dragTicks = 0; dragY = rowTop(row); RouteMap.pick(target); }
+            RouteEditor.change(() -> shown.remove(row));
+            RouteEditor.pick(null); rows = null;
+            if (rows() == 0) RouteEditor.mode(RouteEditor.Mode.STOPS);
+        } else if (row >= 0) { dragged = target; moved = false; dragTicks = 0; dragY = rowTop(row); RouteEditor.pick(target); }
         save(); buttons();
     }
     /** つかんだ駅名を、カーソルの高さの行の駅へ移します。間の駅名は1つずつずれ、駅の位置は動きません。 */
@@ -168,9 +168,9 @@ final class RouteStationScreen extends MapEditScreen {
             for (int at = from; at != to; at += step) swapNames(rows.get(at), rows.get(at + step));
         };
         // 「1つ戻す」では、つかんでから離すまでをまとめて戻します。
-        if (moved) { swap.run(); book.changed(); } else { moved = true; RouteMap.change(swap); }
+        if (moved) { swap.run(); book.changed(); } else { moved = true; RouteEditor.change(swap); }
         dragged = rows.get(to).stop();
-        RouteMap.pick(dragged);
+        RouteEditor.pick(dragged);
         buttons();
     }
     /** 2つの行の駅名と読みを入れ替えます。両方の線路にある駅は、どちらの線路でも同じ名前にします。 */
@@ -197,7 +197,7 @@ final class RouteStationScreen extends MapEditScreen {
         if (press(x, y, button) || button != 0) return;
         // 編集していた駅名は、欄の外のクリックで決めます。
         commit();
-        RouteMap.pick(stop);
+        RouteEditor.pick(stop);
         if (stop == null) { lastRow = -1; return; }
         long now = Minecraft.getSystemTime();
         boolean twice = index == lastRow && now - lastClick < DOUBLE_CLICK;
@@ -233,7 +233,7 @@ final class RouteStationScreen extends MapEditScreen {
         close();
         boolean same = true;
         for (Route.Stop stop : stops) same &= stop.name.equals(text[0]) && stop.kana.equals(text[1]) && stop.roman.equals(text[2]);
-        if (!same) RouteMap.change(() -> { for (Route.Stop stop : stops) { book.rename(route, stop, text[0]); book.reading(route, stop, text[1], text[2]); } });
+        if (!same) RouteEditor.change(() -> { for (Route.Stop stop : stops) { book.rename(route, stop, text[0]); book.reading(route, stop, text[1], text[2]); } });
         save(); buttons();
     }
     /** 駅名の欄を閉じます。 */
@@ -269,7 +269,7 @@ final class RouteStationScreen extends MapEditScreen {
     /** 加えた駅か動かした駅の行を、一覧の見える所へ送ります。 */
     @Override void edited() {
         rows = null;
-        int index = rowOf(RouteMap.picked());
+        int index = rowOf(RouteEditor.picked());
         if (index >= 0) scroll = Math.max(index - visibleRows() + 1, Math.min(index, scroll));
     }
     @Override void scrollBy(int by) {
@@ -320,7 +320,7 @@ final class RouteStationScreen extends MapEditScreen {
             StationRows.Row each = list.get(index);
             int y = rowTop(index), x = nameLeft(), right = rowRight(index);
             boolean over = index == hovered && mouseX >= rowLeft() && mouseX < right;
-            drawRect(rowLeft(), y, right, y + rowHeight(index) - 2, each.stops().contains(RouteMap.picked()) ? 0x60FFFFFF : over ? 0x38FFFFFF : 0x18FFFFFF);
+            drawRect(rowLeft(), y, right, y + rowHeight(index) - 2, each.stops().contains(RouteEditor.picked()) ? 0x60FFFFFF : over ? 0x38FFFFFF : 0x18FFFFFF);
             if (index != editing) fontRendererObj.drawStringWithShadow(fontRendererObj.trimStringToWidth(each.stop().name.isEmpty() ? "§7(名前なし)" : each.stop().name, right - x - 2), x, y + 6, 0xFFFFFF);
         }
         rows.draw(rowLeft() + 3, this::rowTop, this::rowHeight, LIST_TOP - 1, Math.min(listBottom(), rowTop(last) - 1));

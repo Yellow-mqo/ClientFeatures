@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -25,10 +25,10 @@ public class RtmGuiOpenGlTest {
         GL11.glOrtho(0, WIDTH, HEIGHT, 0, -1, 1);
         GL11.glMatrixMode(GL11.GL_MODELVIEW); GL11.glLoadIdentity();
         GL11.glEnable(GL11.GL_TEXTURE_2D);
-        Settings.enabled = true; Settings.inventoryAlignment = true;
+        RtmToolsSettings.enabled = true; RtmToolsSettings.inventoryAlignment = true;
     }
     @After public void cleanup() {
-        Settings.enabled = false; Settings.inventoryAlignment = false;
+        RtmToolsSettings.enabled = false; RtmToolsSettings.inventoryAlignment = false;
         if (buffer != null) buffer.destroy();
     }
 
@@ -143,36 +143,36 @@ public class RtmGuiOpenGlTest {
         System.arraycopy(rotation, 0, pair, 16, 16);
         float[] values = {0, 0, 0, 0, 0, 0, 1};
         float[] projection = java.util.Arrays.copyOf(pair, 16);
-        float[][] frames = new float[RtmOffsetHandles.PROBES][];
+        float[][] frames = new float[RtmOffsetProbe.PROBES][];
         for (int kind = 0; kind < 4; kind++) frames[kind] = java.util.Arrays.copyOfRange(pair, 16, 32);
         BufferedImage preview = new BufferedImage(600, 200, BufferedImage.TYPE_INT_RGB);
         for (int mode = 0; mode < 3; mode++) for (int hover = -1; hover < 7; hover++) {
             GL11.glClearColor(0, 0, 0, 1);
             GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
-            RtmOffsetHandles.State state = new RtmOffsetHandles.State();
+            RtmOffsetState state = new RtmOffsetState();
             state.mode = mode;
             state.hover = hover;
-            RtmOffsetHandles.updateScreen(state, projection, frames, new int[] {1, 2, 3, 4, 5}, values, WIDTH, HEIGHT);
+            RtmOffsetLayout.updateScreen(state, projection, frames, new int[] {1, 2, 3, 4, 5}, values, WIDTH, HEIGHT);
             // GUIと同じ、画素単位の正射影で描きます。
             GL11.glMatrixMode(GL11.GL_PROJECTION); GL11.glLoadIdentity(); GL11.glOrtho(0, WIDTH, HEIGHT, 0, -1, 1);
             GL11.glMatrixMode(GL11.GL_MODELVIEW); GL11.glLoadIdentity();
-            RtmOffsetHandles.drawHandles(state, 2);
+            RtmOffsetPainter.drawHandles(state, 2);
             ByteBuffer pixels = BufferUtils.createByteBuffer(WIDTH * HEIGHT * 4);
             GL11.glReadPixels(0, 0, WIDTH, HEIGHT, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
             float[] origin = state.screenOrigin;
             for (int axis = 0; axis < 3; axis++) {
                 float[] tip = state.screenAxes[axis];
                 int x = Math.round((origin[0] + tip[0]) / 2), y = Math.round((origin[1] + tip[1]) / 2);
-                int expected = axis == hover ? RtmOffsetHandles.HOVER_COLOR : RtmOffsetHandles.COLORS[axis];
+                int expected = axis == hover ? RtmOffsetPainter.HOVER_COLOR : RtmOffsetPainter.COLORS[axis];
                 boolean drawn = close(nearest(pixels, x, y, expected), expected);
                 // 位置を選んだときだけ矢印を描きます。
                 assertEquals("矢印" + axis + " mode" + mode, mode == RtmOffsetHandles.MODE_POSITION, drawn);
             }
-            for (int ring = RtmOffsetHandles.ROLL; ring <= RtmOffsetHandles.YAW; ring++) {
-                int expected = ring == hover ? RtmOffsetHandles.HOVER_COLOR : RtmOffsetHandles.COLORS[RtmOffsetHandles.ROTATION_AXIS[ring]];
+            for (int ring = RtmOffsetValues.ROLL; ring <= RtmOffsetValues.YAW; ring++) {
+                int expected = ring == hover ? RtmOffsetPainter.HOVER_COLOR : RtmOffsetPainter.COLORS[RtmOffsetMath.ROTATION_AXIS[ring]];
                 // リングは1色で、手前と奥で明るさを変えません。
                 int matches = 0, samples = 0;
-                for (int i = 0; i < RtmOffsetHandles.RING_SEGMENTS; i += 4) {
+                for (int i = 0; i < RtmOffsetLayout.RING_SEGMENTS; i += 4) {
                     // カメラから見て奥の半分は描かないため、手前の点だけを調べます。
                     if (state.ringFront[ring][i] < 0) continue;
                     float[] point = state.ringPoints[ring][i];
@@ -184,7 +184,7 @@ public class RtmGuiOpenGlTest {
                 // 他の種類では描きません(同じ色の矢印と偶然重なる点は除きます)。
                 else assertTrue("リング" + ring + " mode" + mode + " " + matches, matches <= 2);
             }
-            int square = hover == RtmOffsetHandles.SCALE ? RtmOffsetHandles.HOVER_COLOR : 0xF0F0F0;
+            int square = hover == RtmOffsetValues.SCALE ? RtmOffsetPainter.HOVER_COLOR : 0xF0F0F0;
             assertEquals(mode == RtmOffsetHandles.MODE_SCALE, rgb(pixels, Math.round(origin[0]), Math.round(origin[1])) == square);
             if (hover == -1) {
                 int left = Math.round(origin[0]) - 100, top = Math.round(origin[1]) - 100;
@@ -197,7 +197,7 @@ public class RtmGuiOpenGlTest {
         GL11.glColorMask(false, false, false, false); GL11.glDepthMask(false); GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glEnable(GL11.GL_BLEND); GL11.glDisable(GL11.GL_ALPHA_TEST); GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
         GL11.glEnable(GL11.GL_LINE_SMOOTH); GL11.glDisable(GL11.GL_CULL_FACE); GL11.glEnable(GL11.GL_DEPTH_TEST);
-        RtmOffsetHandles.restoreGuiState(true, false);
+        RtmOffsetPainter.restoreGuiState(true, false);
         assertFalse(GL11.glIsEnabled(GL11.GL_LINE_SMOOTH));
         assertTrue("面の省略は元の状態に戻します", GL11.glIsEnabled(GL11.GL_CULL_FACE));
         assertFalse("深度の比較は元の状態に戻します", GL11.glIsEnabled(GL11.GL_DEPTH_TEST));
@@ -213,16 +213,16 @@ public class RtmGuiOpenGlTest {
         GL11.glClearColor(0, 0, 0, 1); GL11.glClearDepth(0);
         GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
         GL11.glClearDepth(1);
-        RtmOffsetHandles.State covered = new RtmOffsetHandles.State();
+        RtmOffsetState covered = new RtmOffsetState();
         covered.mode = RtmOffsetHandles.MODE_ROTATION;
-        RtmOffsetHandles.updateScreen(covered, projection, frames, new int[] {1, 2, 3, 4, 5}, values, WIDTH, HEIGHT);
+        RtmOffsetLayout.updateScreen(covered, projection, frames, new int[] {1, 2, 3, 4, 5}, values, WIDTH, HEIGHT);
         GL11.glMatrixMode(GL11.GL_PROJECTION); GL11.glLoadIdentity(); GL11.glOrtho(0, WIDTH, HEIGHT, 0, -1, 1);
         GL11.glMatrixMode(GL11.GL_MODELVIEW); GL11.glLoadIdentity();
-        RtmOffsetHandles.drawHandles(covered, 2);
+        RtmOffsetPainter.drawHandles(covered, 2);
         ByteBuffer pixels = BufferUtils.createByteBuffer(WIDTH * HEIGHT * 4);
         GL11.glReadPixels(0, 0, WIDTH, HEIGHT, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
         int drawn = 0, front = 0;
-        for (int ring = RtmOffsetHandles.ROLL; ring <= RtmOffsetHandles.YAW; ring++) for (int i = 0; i < RtmOffsetHandles.RING_SEGMENTS; i += 4) {
+        for (int ring = RtmOffsetValues.ROLL; ring <= RtmOffsetValues.YAW; ring++) for (int i = 0; i < RtmOffsetLayout.RING_SEGMENTS; i += 4) {
             if (covered.ringFront[ring][i] < 0.05F) continue;
             float[] point = covered.ringPoints[ring][i];
             front++;
@@ -230,8 +230,8 @@ public class RtmGuiOpenGlTest {
         }
         assertTrue(drawn + "/" + front, front > 0 && drawn == front);
         float[] onRing = null;
-        for (int i = 0; i < RtmOffsetHandles.RING_SEGMENTS && onRing == null; i++) if (covered.ringFront[RtmOffsetHandles.ROLL][i] > 0.05F) onRing = covered.ringPoints[RtmOffsetHandles.ROLL][i];
-        assertTrue(RtmOffsetHandles.hit(covered, onRing[0], onRing[1]) >= RtmOffsetHandles.ROLL);
+        for (int i = 0; i < RtmOffsetLayout.RING_SEGMENTS && onRing == null; i++) if (covered.ringFront[RtmOffsetValues.ROLL][i] > 0.05F) onRing = covered.ringPoints[RtmOffsetValues.ROLL][i];
+        assertTrue(RtmOffsetLayout.hit(covered, onRing[0], onRing[1]) >= RtmOffsetValues.ROLL);
     }
 
     private int nearest(ByteBuffer pixels, int cx, int cy, int expected) {

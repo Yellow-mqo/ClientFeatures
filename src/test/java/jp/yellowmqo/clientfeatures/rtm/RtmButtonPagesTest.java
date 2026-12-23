@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +9,7 @@ import static org.junit.Assert.*;
 
 public class RtmButtonPagesTest {
     private static final int LEFT = 104, TOP = 54;
-    @After public void cleanup() { Settings.enabled = false; Settings.customButtonPages = false; }
+    @After public void cleanup() { RtmToolsSettings.enabled = false; RtmToolsSettings.customButtonPages = false; }
 
     private static List<GuiButton> panel(int count) {
         List<GuiButton> buttons = new ArrayList<GuiButton>();
@@ -39,7 +39,7 @@ public class RtmButtonPagesTest {
     @Test public void leavesPanelsAloneWhenDisabledOrSmall() {
         GuiScreen screen = new GuiScreen();
         for (boolean enabled : new boolean[] {false, true}) for (boolean pages : new boolean[] {false, true}) {
-            Settings.enabled = enabled; Settings.customButtonPages = pages;
+            RtmToolsSettings.enabled = enabled; RtmToolsSettings.customButtonPages = pages;
             List<GuiButton> buttons = panel(enabled && pages ? 15 : 20);
             RtmButtonPages.apply(screen, buttons);
             assertEquals(0, controls(buttons));
@@ -48,7 +48,7 @@ public class RtmButtonPagesTest {
     }
 
     @Test public void placesThinArrowsBelowTheFifthRowAndTurnsPages() {
-        Settings.enabled = true; Settings.customButtonPages = true;
+        RtmToolsSettings.enabled = true; RtmToolsSettings.customButtonPages = true;
         GuiScreen screen = new GuiScreen();
         List<GuiButton> buttons = panel(17);
         RtmButtonPages.apply(screen, buttons);
@@ -88,7 +88,7 @@ public class RtmButtonPagesTest {
     }
 
     @Test public void removesArrowsWhenTheTabHasNoCustomButtons() {
-        Settings.enabled = true; Settings.customButtonPages = true;
+        RtmToolsSettings.enabled = true; RtmToolsSettings.customButtonPages = true;
         GuiScreen screen = new GuiScreen();
         List<GuiButton> buttons = panel(16);
         RtmButtonPages.apply(screen, buttons);

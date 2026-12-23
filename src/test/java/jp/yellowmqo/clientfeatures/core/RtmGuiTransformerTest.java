@@ -46,7 +46,7 @@ public class RtmGuiTransformerTest {
         for (MethodNode method : node.methods) {
             boolean changed = false;
             for (AbstractInsnNode instruction : method.instructions.toArray()) if (instruction instanceof MethodInsnNode
-                && ((MethodInsnNode) instruction).owner.startsWith("jp/yellowmqo/clientfeatures/chat/Rtm")) {
+                && ((MethodInsnNode) instruction).owner.startsWith("jp/yellowmqo/clientfeatures/rtm/Rtm")) {
                 String hook = ((MethodInsnNode) instruction).name;
                 // タブ切替の各returnの直前に呼ぶため、ページ分けだけは複数か所になります。
                 if (!hooks.add(hook)) assertTrue(hook, hook.equals("pageCustomButtons") || hook.equals("probe"));

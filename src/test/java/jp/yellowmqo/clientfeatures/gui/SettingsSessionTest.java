@@ -48,7 +48,7 @@ public class SettingsSessionTest {
     @Test public void cancellingSessionRestoresRuntimeSettingsAndLeavesFileUntouched() throws Exception {
         File file = new File(temporary.getRoot(), "config/clientfeatures.properties"); Theme.initialize(file);
         jp.yellowmqo.clientfeatures.skin.SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
-        jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); jp.yellowmqo.clientfeatures.chat.Settings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
+        jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
         byte[] original = java.nio.file.Files.readAllBytes(file.toPath());
         SettingsSession.begin(new FeatureScreen(null));
         try {

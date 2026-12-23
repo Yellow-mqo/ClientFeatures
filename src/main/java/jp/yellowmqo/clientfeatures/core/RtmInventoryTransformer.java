@@ -33,7 +33,7 @@ public final class RtmInventoryTransformer implements IClassTransformer {
                 if (call.getOpcode() != Opcodes.INVOKEVIRTUAL || !call.owner.equals(KEY_BINDING) || !call.desc.equals("()Z")
                     || !(call.name.equals("func_151470_d") || call.name.equals("getIsKeyPressed"))) continue;
                 method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC,
-                    "jp/yellowmqo/clientfeatures/chat/RtmInventory", "trainInventoryKeyDown", "(L" + KEY_BINDING + ";)Z", false));
+                    "jp/yellowmqo/clientfeatures/rtm/RtmInventory", "trainInventoryKeyDown", "(L" + KEY_BINDING + ";)Z", false));
                 ClassWriter writer = new ClassWriter(0);
                 node.accept(writer);
                 return writer.toByteArray();

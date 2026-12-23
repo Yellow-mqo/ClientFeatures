@@ -16,7 +16,7 @@ public class IndividualResetTest {
     @Before public void initialize() throws Exception {
         Theme.initialize(new File(temporary.getRoot(), "features.properties"));
         jp.yellowmqo.clientfeatures.skin.SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
-        jp.yellowmqo.clientfeatures.chat.Settings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
+        jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load(); jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
         Field locale = net.minecraft.client.resources.I18n.class.getDeclaredField("i18nLocale"); locale.setAccessible(true);
         originalLocale = locale.get(null); locale.set(null, new net.minecraft.client.resources.Locale());
     }

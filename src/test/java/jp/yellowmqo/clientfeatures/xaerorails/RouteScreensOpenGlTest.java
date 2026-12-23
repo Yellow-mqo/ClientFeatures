@@ -194,7 +194,7 @@ public class RouteScreensOpenGlTest {
         opposite.spans.add(new Route.Span(new Route.Stop("", 3300, 8, true), Route.Lane.SINGLE)); opposite.spans.add(new Route.Span(new Route.Stop("", 2200, 8, true), Route.Lane.DOUBLE)); opposite.spans.add(new Route.Span(null, Route.Lane.SINGLE));
         route.spans.get(1).tracks.add(opposite); route.spans.remove(0);
         RouteTrackScreen sides = new RouteTrackScreen(null, map, book, route); render(sides, "track-screen-sides");
-        sides.select(new RouteMap.Focus(0, 0, 0)); sides.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); opposite.points.add(1, new Route.Stop("池袋", 3000, 8, false)); sides.initGui(); capture(() -> sides.drawScreen(0, 0, 0), "track-screen-points");
+        sides.select(new RouteEditor.Focus(0, 0, 0)); sides.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); opposite.points.add(1, new Route.Stop("池袋", 3000, 8, false)); sides.initGui(); capture(() -> sides.drawScreen(0, 0, 0), "track-screen-points");
         XaeroRails.routes = book; field(XaeroRails.class, "settings").set(null, new RailMapSettings(temporary.getRoot().toPath().resolve("layers"))); sides.initGui(); RailMapLayers.open(true);
         try { capture(() -> sides.drawScreen(60, 100, 0), "track-screen-layers"); sides.onGuiClosed(); assertFalse(RailMapLayers.opened()); }
         finally { field(XaeroRails.class, "settings").set(null, null); XaeroRails.routes = null; }
@@ -205,8 +205,8 @@ public class RouteScreensOpenGlTest {
         forked.actionPerformed(new GuiButton(RouteEditScreen.NUMBERING, forked.left() + 160, 0, 120, 20, "")); capture(() -> forked.drawScreen(0, 0, 0), "edit-screen-menu");
         RouteStationScreen stations = new RouteStationScreen(null, map, book, split); render(stations, "station-edit");
         stations.actionPerformed(new GuiButton(RouteStationScreen.SPLIT + 1, 0, 0, "")); capture(() -> stations.drawScreen(0, 0, 0), "station-edit-split"); stations.actionPerformed(new GuiButton(RouteStationScreen.UNDO, 0, 0, "")); stations.onGuiClosed();
-        split.stops.add(2, new Route.Stop("", 1500, 0, true)); RouteTrackScreen via = new RouteTrackScreen(null, map, book, split); render(via, "track-screen-via"); via.select(new RouteMap.Focus(1, -1, 0)); via.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); capture(() -> via.drawScreen(0, 0, 0), "track-screen-via"); via.onGuiClosed(); split.stops.remove(2);
-        RouteTrackScreen pair = new RouteTrackScreen(null, map, book, split); render(pair, "track-screen-pair"); pair.select(new RouteMap.Focus(1, RouteMap.Focus.WHOLE, 0)); capture(() -> pair.drawScreen(0, 0, 0), "track-screen-pair"); pair.onGuiClosed();
+        split.stops.add(2, new Route.Stop("", 1500, 0, true)); RouteTrackScreen via = new RouteTrackScreen(null, map, book, split); render(via, "track-screen-via"); via.select(new RouteEditor.Focus(1, -1, 0)); via.actionPerformed(new GuiButton(RouteTrackScreen.VIA, 0, 0, "")); capture(() -> via.drawScreen(0, 0, 0), "track-screen-via"); via.onGuiClosed(); split.stops.remove(2);
+        RouteTrackScreen pair = new RouteTrackScreen(null, map, book, split); render(pair, "track-screen-pair"); pair.select(new RouteEditor.Focus(1, RouteEditor.Focus.WHOLE, 0)); capture(() -> pair.drawScreen(0, 0, 0), "track-screen-pair"); pair.onGuiClosed();
         render(new RouteEditScreen(null, map, book, book.routes().get(1)), "edit-screen-real");
         render(new RouteEditScreen.RouteColorScreen(null, map, split, value -> { }), "route-color");
     }
@@ -340,8 +340,8 @@ public class RouteScreensOpenGlTest {
         points.add(new RouteWaypoints.Point(null, "自宅", camera[0] + 900, camera[1] - 700, 0xFF5555)); points.add(new RouteWaypoints.Point(null, "資材置き場", camera[0] - 1400, camera[1] + 500, 0x55FF55)); points.add(new RouteWaypoints.Point(null, "展望台", camera[0] + 600, camera[1] + 800, 0x5555FF));
         for (jp.yellowmqo.clientfeatures.core.RailMapOptions.Tone tone : jp.yellowmqo.clientfeatures.core.RailMapOptions.Tone.values()) {
             Set<RouteLayout.Station> stations = RouteMap.stations(layout, zoom, width, true);
-            RouteMap.Names names = RouteMap.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
-            RouteMap.arrange(names, layout, zoom, width, true);
+            StationNames.Names names = StationNames.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
+            StationNames.arrange(names, layout, zoom, width, true);
             List<RouteWaypoints.Mark> marks = RouteWaypoints.place(points, camera, width * 0.8 + 2, 2, 2, font.FONT_HEIGHT, font::getStringWidth, WIDTH / 2, HEIGHT / 2, Collections.<double[]>emptyList());
             assertEquals(3, marks.size());
             BufferedImage image = capture(() -> {
@@ -349,7 +349,7 @@ public class RouteScreensOpenGlTest {
                 RoutePainter.begin(); RoutePainter.box(-WIDTH, -HEIGHT, WIDTH * 2, HEIGHT * 2, tone.map, 1);
                 for (RouteLayout.Line line : layout.lines) RoutePainter.line(line, camera[0], camera[1], zoom, width, WIDTH / 2, HEIGHT / 2, true, false);
                 for (RouteLayout.Station station : stations) RoutePainter.station(RoutePainter.mark(station, camera[0], camera[1], zoom, width), RouteMap.radius(station, zoom, width), RouteMap.edge(2, zoom));
-                for (RouteMap.Name name : names.names) if (name.label.visible) { RoutePainter.Mark mark = RoutePainter.mark(name.station, camera[0], camera[1], zoom, width); RouteMap.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, tone.text, tone.edge); }
+                for (StationNames.Name name : names.names) if (name.label.visible) { RoutePainter.Mark mark = RoutePainter.mark(name.station, camera[0], camera[1], zoom, width); StationNames.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, tone.text, tone.edge); }
                 for (int i = 0; i < marks.size(); i++) RouteMap.waypoint(font, marks.get(i), 2, zoom, 2, tone, i == 2);
                 RoutePainter.end(); GL11.glPopMatrix();
                 GL11.glEnable(GL11.GL_TEXTURE_2D); GL11.glEnable(GL11.GL_ALPHA_TEST); GL11.glColor4f(1, 1, 1, 1);
@@ -371,17 +371,17 @@ public class RouteScreensOpenGlTest {
             final RouteLayout.Station chosen = target;
             double[] camera = {chosen.x(0), chosen.z(0), zoom};
             Set<RouteLayout.Station> stations = RouteMap.stations(layout, zoom, width, true);
-            RouteMap.Names names = RouteMap.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
-            RouteMap.arrange(names, layout, zoom, width, true);
+            StationNames.Names names = StationNames.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
+            StationNames.arrange(names, layout, zoom, width, true);
             BufferedImage[] images = new BufferedImage[2];
             for (int hover = 0; hover < 2; hover++) { final boolean on = hover == 1; images[hover] = capture(() -> {
                 GL11.glPushMatrix(); GL11.glScaled(1.0 / SCALE, 1.0 / SCALE, 1); GL11.glTranslated(WIDTH / 2, HEIGHT / 2, 0);
                 RoutePainter.begin(); RoutePainter.box(-WIDTH, -HEIGHT, WIDTH * 2, HEIGHT * 2, 0xF4F6F8, 1);
                 for (RouteLayout.Line line : layout.lines) RoutePainter.line(line, camera[0], camera[1], zoom, width, WIDTH / 2, HEIGHT / 2, true, false);
                 for (RouteLayout.Station station : stations) RoutePainter.station(RoutePainter.mark(station, camera[0], camera[1], zoom, width), RouteMap.radius(station, zoom, width), RouteMap.edge(2, zoom));
-                if ((Boolean) each[2]) for (RouteMap.Name name : names.names) if (name.label.visible) {
+                if ((Boolean) each[2]) for (StationNames.Name name : names.names) if (name.label.visible) {
                     RoutePainter.Mark mark = RoutePainter.mark(name.station, camera[0], camera[1], zoom, width);
-                    RouteMap.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, 0x202020, 0xF4F6F8);
+                    StationNames.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, 0x202020, 0xF4F6F8);
                 }
                 if (on) RouteMap.highlight(font, chosen, (Boolean) each[2] ? names : null, camera, width, 2, 2, jp.yellowmqo.clientfeatures.core.RailMapOptions.Tone.LIGHT);
                 RoutePainter.end(); GL11.glPopMatrix();
@@ -408,16 +408,16 @@ public class RouteScreensOpenGlTest {
             final RouteLayout.Station chosen = layout.stations.stream().filter(station -> station.stop.name.equals(each[0])).findFirst().get();
             double[] camera = {chosen.x(0), chosen.z(0), zoom};
             Set<RouteLayout.Station> stations = RouteMap.stations(layout, zoom, width, true);
-            RouteMap.Names names = RouteMap.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
-            RouteMap.arrange(names, layout, zoom, width, true);
+            StationNames.Names names = StationNames.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
+            StationNames.arrange(names, layout, zoom, width, true);
             capture(() -> {
                 GL11.glPushMatrix(); GL11.glScaled(1.0 / SCALE, 1.0 / SCALE, 1); GL11.glTranslated(WIDTH / 2, HEIGHT / 2, 0);
                 RoutePainter.begin(); RoutePainter.box(-WIDTH, -HEIGHT, WIDTH * 2, HEIGHT * 2, 0xF4F6F8, 1);
                 for (RouteLayout.Line line : layout.lines) RoutePainter.line(line, camera[0], camera[1], zoom, width, WIDTH / 2, HEIGHT / 2, true, false);
                 for (RouteLayout.Station station : stations) RoutePainter.station(RoutePainter.mark(station, camera[0], camera[1], zoom, width), RouteMap.radius(station, zoom, width), RouteMap.edge(2, zoom));
-                for (RouteMap.Name name : names.names) if (name.label.visible) {
+                for (StationNames.Name name : names.names) if (name.label.visible) {
                     RoutePainter.Mark mark = RoutePainter.mark(name.station, camera[0], camera[1], zoom, width);
-                    RouteMap.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, 0x202020, 0xF4F6F8);
+                    StationNames.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, 0x202020, 0xF4F6F8);
                 }
                 RoutePainter.end(); GL11.glPopMatrix();
                 GL11.glEnable(GL11.GL_TEXTURE_2D); GL11.glEnable(GL11.GL_ALPHA_TEST); GL11.glColor4f(1, 1, 1, 1);
@@ -584,10 +584,10 @@ public class RouteScreensOpenGlTest {
         Set<RouteLayout.Station> stations = RouteMap.stations(layout, zoom, width, true);
         gameDepth();
         FontRenderer font = minecraft.fontRenderer;
-        RouteMap.Names names = RouteMap.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
-        RouteMap.arrange(names, layout, zoom, width, true);
+        StationNames.Names names = StationNames.collect(font::getStringWidth, font.FONT_HEIGHT, stations, zoom, width, 2, 2);
+        StationNames.arrange(names, layout, zoom, width, true);
         RouteLabels.View view = new RouteLabels.View(cameraX, cameraZ, zoom, width, WIDTH / 2.0, HEIGHT / 2.0, true);
-        RouteMap.block(view, stations, names);
+        StationNames.block(view, stations, names);
         double height = 24;
         List<RouteLabels.Name> wanted = new ArrayList<RouteLabels.Name>();
         for (RouteLayout.Line line : layout.lines) for (RouteLayout.Caption caption : line.captions)
@@ -603,16 +603,16 @@ public class RouteScreensOpenGlTest {
                 RoutePainter.box(-WIDTH, -HEIGHT, WIDTH * 2, HEIGHT * 2, tone.map, 1);
                 for (RouteLayout.Line line : layout.lines) RoutePainter.line(line, cameraX, cameraZ, zoom, width, WIDTH / 2, HEIGHT / 2, true, false);
                 for (RouteLayout.Station station : stations) RoutePainter.station(RoutePainter.mark(station, cameraX, cameraZ, zoom, width), RouteMap.radius(station, zoom, width), RouteMap.edge(2, zoom));
-                for (RouteMap.Name name : names.names) {
+                for (StationNames.Name name : names.names) {
                     if (!name.label.visible) continue;
                     RoutePainter.Mark mark = RoutePainter.mark(name.station, cameraX, cameraZ, zoom, width);
-                    RouteMap.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, tone.text, tone.edge);
+                    StationNames.text(font, name.text, name.left(mark) + 2, name.top(mark) + 2, 2, tone.text, tone.edge);
                 }
                 for (RouteLabels.Label label : labels) {
                     Route route = label.line.route;
                     double x = view.x(label.line, label.point) + label.dx, y = view.y(label.line, label.point) + label.dy;
                     if (!route.symbol.isEmpty()) { RouteBadge.draw(route.symbol, RouteBadge.style(route), x, y, height, (int) height); RoutePainter.begin(); }
-                    RouteMap.text(font, label.name.caption.name, x + (route.symbol.isEmpty() ? 0 : height) + 3, y + 4, 2, tone.readable(route.rgb()), tone.edge);
+                    StationNames.text(font, label.name.caption.name, x + (route.symbol.isEmpty() ? 0 : height) + 3, y + 4, 2, tone.readable(route.rgb()), tone.edge);
                 }
                 RoutePainter.end(); GL11.glPopMatrix();
                 GL11.glEnable(GL11.GL_TEXTURE_2D); GL11.glEnable(GL11.GL_ALPHA_TEST); GL11.glColor4f(1, 1, 1, 1);

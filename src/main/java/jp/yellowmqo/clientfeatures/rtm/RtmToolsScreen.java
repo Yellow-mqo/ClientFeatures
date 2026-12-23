@@ -1,29 +1,29 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import cpw.mods.fml.client.config.GuiButtonExt;
-import jp.yellowmqo.clientfeatures.chat.Settings.WheelMode;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.WheelMode;
 import jp.yellowmqo.clientfeatures.gui.ToggleButton;
 import jp.yellowmqo.clientfeatures.gui.SettingStates;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
-public final class ChatSettingsScreen extends jp.yellowmqo.clientfeatures.gui.SettingsScreen {
+public final class RtmToolsScreen extends jp.yellowmqo.clientfeatures.gui.SettingsScreen {
     private static final int FIRST_TAB = 10;
-    private static final String[] TABS = {"Creative Inventory", Settings.WHEEL_TITLE, Settings.GUI_TITLE};
+    private static final String[] TABS = {"Creative Inventory", RtmToolsSettings.WHEEL_TITLE, RtmToolsSettings.GUI_TITLE};
     public static final int WHEEL_ENABLED = 7, WHEEL_MODE = 9;
     public static final int THIRD_PERSON_CAB = 14, INVENTORY_ALIGNMENT = 15;
     public static final int WHEEL_AUTO_ON_MOUNT = 16, CUSTOM_BUTTON_PAGES = 17, OFFSET_HANDLES = 18;
     private final GuiScreen parent;
     private int section;
-    private boolean creativeInventory = Settings.creativeInventory;
-    private boolean thirdPersonCab = Settings.thirdPersonCab;
-    private boolean inventoryAlignment = Settings.inventoryAlignment;
-    private boolean customButtonPages = Settings.customButtonPages;
-    private boolean offsetHandles = Settings.offsetHandles;
-    private boolean masterControllerWheel = Settings.masterControllerWheel;
-    private boolean masterControllerWheelAutoOnMount = Settings.masterControllerWheelAutoOnMount;
-    private WheelMode masterControllerWheelMode = Settings.masterControllerWheelMode;
-    public ChatSettingsScreen(GuiScreen parent) {
+    private boolean creativeInventory = RtmToolsSettings.creativeInventory;
+    private boolean thirdPersonCab = RtmToolsSettings.thirdPersonCab;
+    private boolean inventoryAlignment = RtmToolsSettings.inventoryAlignment;
+    private boolean customButtonPages = RtmToolsSettings.customButtonPages;
+    private boolean offsetHandles = RtmToolsSettings.offsetHandles;
+    private boolean masterControllerWheel = RtmToolsSettings.masterControllerWheel;
+    private boolean masterControllerWheelAutoOnMount = RtmToolsSettings.masterControllerWheelAutoOnMount;
+    private WheelMode masterControllerWheelMode = RtmToolsSettings.masterControllerWheelMode;
+    public RtmToolsScreen(GuiScreen parent) {
         this.parent = parent; settingStates = new jp.yellowmqo.clientfeatures.gui.SettingStates();
         settingStates.track(4, () -> creativeInventory, value -> creativeInventory = value, false);
         settingStates.track(THIRD_PERSON_CAB, () -> thirdPersonCab, value -> thirdPersonCab = value, false);
@@ -31,37 +31,37 @@ public final class ChatSettingsScreen extends jp.yellowmqo.clientfeatures.gui.Se
         settingStates.track(CUSTOM_BUTTON_PAGES, () -> customButtonPages, value -> customButtonPages = value, false);
         settingStates.track(OFFSET_HANDLES, () -> offsetHandles, value -> offsetHandles = value, false);
         settingStates.track(WHEEL_ENABLED, () -> masterControllerWheel, value -> masterControllerWheel = value, false);
-        settingStates.track(WHEEL_MODE, () -> masterControllerWheelMode, value -> masterControllerWheelMode = value, Settings.defaultWheelMode());
+        settingStates.track(WHEEL_MODE, () -> masterControllerWheelMode, value -> masterControllerWheelMode = value, RtmToolsSettings.defaultWheelMode());
         settingStates.track(WHEEL_AUTO_ON_MOUNT, () -> masterControllerWheelAutoOnMount, value -> masterControllerWheelAutoOnMount = value, false);
         settingStates.hideStatuses(4, WHEEL_ENABLED, THIRD_PERSON_CAB, INVENTORY_ALIGNMENT, CUSTOM_BUTTON_PAGES, OFFSET_HANDLES);
     }
     @Override public void applyDraft() {
-        boolean oldInventory = Settings.creativeInventory;
-        boolean oldWheel = Settings.masterControllerWheel;
-        boolean oldAutoOnMount = Settings.masterControllerWheelAutoOnMount;
-        boolean oldCab = Settings.thirdPersonCab;
-        boolean oldAlignment = Settings.inventoryAlignment;
-        boolean oldPages = Settings.customButtonPages;
-        boolean oldHandles = Settings.offsetHandles;
-        WheelMode oldWheelMode = Settings.masterControllerWheelMode;
-        Settings.creativeInventory = creativeInventory;
-        Settings.thirdPersonCab = thirdPersonCab;
-        Settings.inventoryAlignment = inventoryAlignment;
-        Settings.customButtonPages = customButtonPages;
-        Settings.offsetHandles = offsetHandles;
-        Settings.masterControllerWheel = masterControllerWheel;
-        Settings.masterControllerWheelAutoOnMount = masterControllerWheelAutoOnMount;
-        Settings.masterControllerWheelMode = masterControllerWheelMode;
-        try { Settings.save(); }
+        boolean oldInventory = RtmToolsSettings.creativeInventory;
+        boolean oldWheel = RtmToolsSettings.masterControllerWheel;
+        boolean oldAutoOnMount = RtmToolsSettings.masterControllerWheelAutoOnMount;
+        boolean oldCab = RtmToolsSettings.thirdPersonCab;
+        boolean oldAlignment = RtmToolsSettings.inventoryAlignment;
+        boolean oldPages = RtmToolsSettings.customButtonPages;
+        boolean oldHandles = RtmToolsSettings.offsetHandles;
+        WheelMode oldWheelMode = RtmToolsSettings.masterControllerWheelMode;
+        RtmToolsSettings.creativeInventory = creativeInventory;
+        RtmToolsSettings.thirdPersonCab = thirdPersonCab;
+        RtmToolsSettings.inventoryAlignment = inventoryAlignment;
+        RtmToolsSettings.customButtonPages = customButtonPages;
+        RtmToolsSettings.offsetHandles = offsetHandles;
+        RtmToolsSettings.masterControllerWheel = masterControllerWheel;
+        RtmToolsSettings.masterControllerWheelAutoOnMount = masterControllerWheelAutoOnMount;
+        RtmToolsSettings.masterControllerWheelMode = masterControllerWheelMode;
+        try { RtmToolsSettings.save(); }
         catch (RuntimeException exception) {
-            Settings.creativeInventory = oldInventory;
-            Settings.thirdPersonCab = oldCab;
-            Settings.inventoryAlignment = oldAlignment;
-            Settings.customButtonPages = oldPages;
-            Settings.offsetHandles = oldHandles;
-            Settings.masterControllerWheel = oldWheel;
-            Settings.masterControllerWheelAutoOnMount = oldAutoOnMount;
-            Settings.masterControllerWheelMode = oldWheelMode;
+            RtmToolsSettings.creativeInventory = oldInventory;
+            RtmToolsSettings.thirdPersonCab = oldCab;
+            RtmToolsSettings.inventoryAlignment = oldAlignment;
+            RtmToolsSettings.customButtonPages = oldPages;
+            RtmToolsSettings.offsetHandles = oldHandles;
+            RtmToolsSettings.masterControllerWheel = oldWheel;
+            RtmToolsSettings.masterControllerWheelAutoOnMount = oldAutoOnMount;
+            RtmToolsSettings.masterControllerWheelMode = oldWheelMode;
             throw exception;
         }
     }
@@ -143,7 +143,7 @@ public final class ChatSettingsScreen extends jp.yellowmqo.clientfeatures.gui.Se
     @Override protected void drawSettingTooltip(int mouseX, int mouseY) {
         super.drawSettingTooltip(mouseX, mouseY);
         if (section == 1) drawSettingHelp(mouseX, mouseY, this::wheelHelp);
-        else if (section == 2) drawSettingHelp(mouseX, mouseY, ChatSettingsScreen::guiFixesHelp);
+        else if (section == 2) drawSettingHelp(mouseX, mouseY, RtmToolsScreen::guiFixesHelp);
     }
 
     private java.util.List<String> wheelHelp(int id) {
@@ -166,7 +166,7 @@ public final class ChatSettingsScreen extends jp.yellowmqo.clientfeatures.gui.Se
     }
 
     public int section() { return section; }
-    @Override protected String[] pageRoutes() { return new String[] {Settings.TITLE + "/0", Settings.TITLE + "/1", Settings.TITLE + "/2"}; }
+    @Override protected String[] pageRoutes() { return new String[] {RtmToolsSettings.TITLE + "/0", RtmToolsSettings.TITLE + "/1", RtmToolsSettings.TITLE + "/2"}; }
     public void selectSection(int next) {
         if (section == next) return;
         section = next;

@@ -1,5 +1,6 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
+import jp.yellowmqo.clientfeatures.chat.DriverContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.gui.GuiScreen;
@@ -26,7 +27,7 @@ public final class RtmGui {
     }
     /** 機能タブのカスタムボタンをページに分けます。タブの切り替えごとにRTMから呼ばれます。 */
     public static void pageCustomButtons(GuiScreen screen, java.util.List<?> buttons) { RtmButtonPages.apply(screen, buttons); }
-    static int panelInset() { return Settings.enabled && Settings.inventoryAlignment ? 1 : 0; }
+    static int panelInset() { return RtmToolsSettings.enabled && RtmToolsSettings.inventoryAlignment ? 1 : 0; }
 
     public static int hudView(GameSettings settings) {
         Minecraft mc = Minecraft.getMinecraft();
@@ -34,6 +35,6 @@ public final class RtmGui {
     }
 
     static int hudView(int view, Object mount) {
-        return Settings.enabled && Settings.thirdPersonCab && DriverContext.isDriverMount(mount) ? 0 : view;
+        return RtmToolsSettings.enabled && RtmToolsSettings.thirdPersonCab && DriverContext.isDriverMount(mount) ? 0 : view;
     }
 }

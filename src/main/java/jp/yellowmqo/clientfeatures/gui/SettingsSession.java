@@ -6,8 +6,8 @@ import java.util.*;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import jp.yellowmqo.clientfeatures.IntegratedFeatures;
 import jp.yellowmqo.clientfeatures.core.*;
-import jp.yellowmqo.clientfeatures.chat.Settings;
-import jp.yellowmqo.clientfeatures.chat.ChatSettingsScreen;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings;
+import jp.yellowmqo.clientfeatures.rtm.RtmToolsScreen;
 import jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig;
 import jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig;
 import jp.yellowmqo.clientfeatures.framescope.gui.HudLayoutScreen;
@@ -136,7 +136,7 @@ public final class SettingsSession {
         if (page instanceof UtilitiesScreen) return jp.yellowmqo.clientfeatures.utilities.Utilities.TITLE;
         if (page instanceof jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig) return "FrameScope";
         if (page instanceof WorldInfoScreen) return WorldInfoScreen.ROUTE;
-        if (page instanceof ChatSettingsScreen) return Settings.TITLE;
+        if (page instanceof RtmToolsScreen) return RtmToolsSettings.TITLE;
         if (page instanceof ChatLayoutScreen) return jp.yellowmqo.clientfeatures.chat.ChatLayout.TITLE;
         if (page instanceof TitleSettingsScreen) return "TitleCanvas";
         if (page instanceof jp.yellowmqo.clientfeatures.camera.CameraPresetScreen) return "Camera";
@@ -265,7 +265,7 @@ public final class SettingsSession {
             UnifiedConfig.restoreEditing();
             try {
                 Theme.save(session.theme.enabled, session.theme.colors(), session.appearance);
-                FrameScopeConfig.load(); WorldInfoConfig.load(); BrightnessBoost.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load(); Settings.load(); SkinSettings.load(); TitleSettings.load();
+                FrameScopeConfig.load(); WorldInfoConfig.load(); BrightnessBoost.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load(); RtmToolsSettings.load(); SkinSettings.load(); TitleSettings.load();
                 TitleBackground.retryFailedLoads();
                 if (IntegratedFeatures.frameScope != null) IntegratedFeatures.frameScope.applyConfigurationChanges();
             } finally { UnifiedConfig.cancelEditing(); active = null; }

@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import net.minecraft.client.gui.GuiButton;
 import org.junit.Test;

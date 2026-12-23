@@ -18,7 +18,7 @@ public class SettingsNavigationTest {
     private Object originalLocale;
     @Before public void initialize() throws Exception {
         file = new File(temporary.getRoot(), "features.properties"); Theme.initialize(file);
-        SkinSettings.load(); TitleSettings.load(); jp.yellowmqo.clientfeatures.chat.Settings.load();
+        SkinSettings.load(); TitleSettings.load(); jp.yellowmqo.clientfeatures.rtm.RtmToolsSettings.load();
         jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig.load();
         java.lang.reflect.Field locale = net.minecraft.client.resources.I18n.class.getDeclaredField("i18nLocale"); locale.setAccessible(true);
         originalLocale = locale.get(null); locale.set(null, new net.minecraft.client.resources.Locale());

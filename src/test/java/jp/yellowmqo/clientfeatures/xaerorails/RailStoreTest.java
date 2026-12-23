@@ -87,7 +87,7 @@ public class RailStoreTest {
         settings = new RailMapSettings(file);
         assertEquals(150, settings.size(RailMapSettings.Text.STATIONS)); assertFalse(settings.shown(RailMapSettings.Text.ROUTES));
         assertEquals(RailMapSettings.MIN_SIZE, settings.size(RailMapSettings.Text.ROUTES));
-        assertEquals(3, RouteMap.textSize(2, 150), 0); assertEquals(0.5, RouteMap.textSize(1, 50), 0);
+        assertEquals(3, StationNames.textSize(2, 150), 0); assertEquals(0.5, StationNames.textSize(1, 50), 0);
     }
     private static String layers(RailMapSettings settings) {
         StringBuilder result = new StringBuilder();

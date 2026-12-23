@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
@@ -63,7 +63,7 @@ public final class RtmOffsetTips {
             if (event.mouseX >= button.xPosition && event.mouseX < button.xPosition + button.width
                 && event.mouseY >= button.yPosition && event.mouseY < button.yPosition + button.height) id = button.id;
         }
-        RtmOffsetHandles.State guide = RtmOffsetHandles.guideState(event.gui);
+        RtmOffsetState guide = RtmOffsetHandles.guideState(event.gui);
         if (guide != null) drawGuide(event.gui, guide, event.mouseX, event.mouseY);
         if (!update(id, Minecraft.getSystemTime())) return;
         String[] lines = tip(id);
@@ -107,7 +107,7 @@ public final class RtmOffsetTips {
      * 案内を描きます。ハイライトの外を暗くし(枠は付けません)、縮み終えたら隣にボックスと案内の文、OKボタンを出します。
      * ボタンはハイライトの内側にあるため、暗くせずにそのまま見えます。
      */
-    private void drawGuide(GuiScreen screen, RtmOffsetHandles.State state, int mouseX, int mouseY) {
+    private void drawGuide(GuiScreen screen, RtmOffsetState state, int mouseX, int mouseY) {
         Minecraft mc = Minecraft.getMinecraft();
         long now = Minecraft.getSystemTime();
         if (state.guideStart == 0) state.guideStart = now;

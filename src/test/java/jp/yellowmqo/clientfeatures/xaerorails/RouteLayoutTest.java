@@ -256,11 +256,11 @@ public class RouteLayoutTest {
     /** 拡大率が変わらない間は、地図の位置を画面のピクセルに揃えます。 */
     @Test public void cameraMovesByWholePixels() {
         double scale = 0.37;
-        double[] camera = RouteMap.steady(new double[] {1234.5678, -987.654, scale}, scale);
+        double[] camera = MapCamera.steady(new double[] {1234.5678, -987.654, scale}, scale);
         assertEquals(Math.rint(camera[0] * scale), camera[0] * scale, 1e-6); assertEquals(Math.rint(camera[1] * scale), camera[1] * scale, 1e-6);
         assertTrue(Math.abs(camera[0] - 1234.5678) * scale <= 0.5001 && Math.abs(camera[1] + 987.654) * scale <= 0.5001);
         double[] moving = {1234.5678, -987.654, scale};
-        assertSame("拡大の動きの途中では揃えません", moving, RouteMap.steady(moving, 0.36));
+        assertSame("拡大の動きの途中では揃えません", moving, MapCamera.steady(moving, 0.36));
     }
     /** 枝の線は、本線の名前が画面に入らないときだけ、同じ名前を1か所に付けます。 */
     @Test public void branchesShareTheNameOfTheirRoute() {
@@ -377,9 +377,9 @@ public class RouteLayoutTest {
     }
     @Test public void clicksSnapToTheNearestTrack() {
         List<RailLine> lines = Arrays.asList(new RailLine(0, 64, 0, new String[] {"a"}, new float[][] {{0, 0, 0, 100, 0, 0}}), new RailLine(0, 64, 4, new String[] {"a"}, new float[][] {{0, 0, 0, 100, 0, 0}}));
-        assertArrayEquals(new double[] {50, 4}, RouteMap.snap(lines, 50, 3, 10), 0.001);
-        assertArrayEquals(new double[] {50, 0}, RouteMap.snap(lines, 50, 1.5, 10), 0.001);
-        assertNull(RouteMap.snap(lines, 50, 30, 10));
+        assertArrayEquals(new double[] {50, 4}, RouteEditPoints.snap(lines, 50, 3, 10), 0.001);
+        assertArrayEquals(new double[] {50, 0}, RouteEditPoints.snap(lines, 50, 1.5, 10), 0.001);
+        assertNull(RouteEditPoints.snap(lines, 50, 30, 10));
     }
     @Test public void crossingRoutesAndUnbuiltSectionsKeepTheirOwnShape() {
         RouteLayout layout = RouteLayout.create(Arrays.asList(route("A", "P", 0, 0, "Q", 1000, 0, "R", 2000, 0), route("B", "S", 500, -500, "T", 500, 500)),
@@ -401,8 +401,8 @@ public class RouteLayoutTest {
             for (int i = 0; i < 900; i++) {
                 int routes = i % 30 == 0 ? 5 : i % 6 == 0 ? 2 : 1;
                 LabelLayout.Label label = new LabelLayout.Label(i % 30 * 1200 * scale, i / 30 * 1200 * scale, 58, 20, 6, routes * 4);
-                RouteMap.thin(label, routes, scale, 2);
-                if (RouteMap.named(routes, false, scale, 2)) labels.add(label);
+                StationNames.thin(label, routes, scale, 2);
+                if (StationNames.named(routes, false, scale, 2)) labels.add(label);
             }
             new LabelLayout(labels).place(labels);
             int shown = 0, major = 0;

@@ -1,4 +1,4 @@
-package jp.yellowmqo.clientfeatures.chat;
+package jp.yellowmqo.clientfeatures.rtm;
 
 import cpw.mods.fml.client.config.GuiButtonExt;
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ public final class RtmButtonPages {
 
     private RtmButtonPages() {}
 
-    static boolean active() { return Settings.enabled && Settings.customButtonPages; }
+    static boolean active() { return RtmToolsSettings.enabled && RtmToolsSettings.customButtonPages; }
 
     /** 16個以上でページを分けます。15個以下は1ページです。 */
     static int pageCount(int buttons) { return buttons > PER_PAGE ? (buttons + PER_PAGE - 1) / PER_PAGE : 1; }

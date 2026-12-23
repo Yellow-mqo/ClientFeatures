@@ -28,7 +28,7 @@ public final class HotbarSelectionTransformer implements IClassTransformer {
                     || !(call.name.equals("drawTexturedModalRect") || call.name.equals("func_73729_b"))
                     || !selectionTexture(call)) continue;
                 method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC,
-                    "jp/yellowmqo/clientfeatures/chat/MasterControllerWheel", "drawSelection",
+                    "jp/yellowmqo/clientfeatures/rtm/MasterControllerWheel", "drawSelection",
                     "(Lnet/minecraft/client/gui/Gui;IIIIII)V", false));
                 ClassWriter writer = new ClassWriter(0);
                 node.accept(writer);
