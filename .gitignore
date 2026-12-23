@@ -1,0 +1,14 @@
+# ビルドと実行で作られるもの
+.gradle/
+build/
+run/
+logs/
+__pycache__/
+*.class
+*.log
+
+# 開発環境ごとの設定
+.idea/
+*.iml
+.vscode/
+.claude/

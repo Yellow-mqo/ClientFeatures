@@ -1,0 +1,12 @@
+assets/clientfeatures/xaero/kanto_routes.bin
+
+Contains information from OpenStreetMap, (C) OpenStreetMap contributors,
+which is made available under the Open Database License (ODbL) v1.0.
+
+Copyright and attribution: https://www.openstreetmap.org/copyright
+License text: https://opendatacommons.org/licenses/odbl/1-0/
+
+The file is a derived database: railway route relations in the Kanto region of Japan
+were selected, joined, simplified and renamed by tools/build_rail_routes.py.
+Missing station numbers and readings were filled in from Wikidata (CC0 1.0).
+The derived database is made available under the same license (ODbL v1.0).

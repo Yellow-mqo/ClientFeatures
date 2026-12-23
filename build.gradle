@@ -1,0 +1,98 @@
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
+}
+group = 'jp.yellowmqo.clientfeatures'
+version = '0.31.58'
+java { toolchain { languageVersion = JavaLanguageVersion.of(8) } }
+minecraft { mcVersion = '1.7.10'; username = 'ClientFeaturesDev' }
+tasks.named('injectTags') {
+    tags.put('VERSION', project.version.toString())
+    outputClassName.set('jp.yellowmqo.clientfeatures.BuildInfo')
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+def xaeroModsDir = providers.gradleProperty('xaeroModsDir').map { file(it) }.getOrElse(
+    System.getenv('APPDATA') == null ? file('libs') : new File(System.getenv('APPDATA'), 'ModrinthApp/profiles/AK.rtm/mods'))
+dependencies {
+    compileOnly files(new File(xaeroModsDir, 'XaerosWorldMap_1.14.1.33_Forge_1.7.10.jar'),
+        new File(xaeroModsDir, 'Xaeros_Minimap_21.10.44_Forge_1.7.10.jar'))
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209'
+}
+repositories { mavenCentral() }
+
+sourceSets {
+    launcherAuth {}
+    spout {}
+    spoutTest {}
+}
+dependencies { launcherAuthImplementation 'net.java.dev.jna:jna:5.18.1' }
+dependencies {
+    spoutImplementation 'net.java.dev.jna:jna:5.18.1'
+    spoutTestImplementation sourceSets.spout.output
+    spoutTestImplementation 'net.java.dev.jna:jna:5.18.1'
+    spoutTestImplementation 'org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209'
+}
+
+// SpoutLibrary.dllと、それを呼ぶクラスです。JNAはlauncher-auth.jarのものを使います。
+def spoutJar = tasks.register('spoutJar', Jar) {
+    archiveFileName = 'spout.jar'
+    destinationDirectory = layout.buildDirectory.dir('auth')
+    from sourceSets.spout.output
+}
+
+def launcherAuthJar = tasks.register('launcherAuthJar', Jar) {
+    archiveFileName = 'launcher-auth.jar'
+    destinationDirectory = layout.buildDirectory.dir('auth')
+    from sourceSets.launcherAuth.output
+    from({ configurations.launcherAuthRuntimeClasspath.collect { zipTree(it) } }) {
+        include 'com/sun/jna/**/*.class', 'com/sun/jna/win32-*/jnidispatch.dll', 'META-INF/LICENSE'
+    }
+}
+test {
+    useJUnit()
+    // テストクラスごとに新しいJVMで実行し、他のクラスが残した設定(静的な状態)に頼るテストを検出できるようにします。
+    forkEvery = 1
+    maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
+    systemProperty 'clientfeatures.vanillaJar', new File(gradle.gradleUserHomeDir, 'caches/retro_futura_gradle/mc-vanilla/1.7.10/client.jar').absolutePath
+    // 駅のメニューの検証で、実物の親クラスを読みます。
+    systemProperty 'clientfeatures.xaeroMapJar', new File(xaeroModsDir, 'XaerosWorldMap_1.14.1.33_Forge_1.7.10.jar').absolutePath
+    // Spoutの検証で、映像を受け取る別プロセスの起動に使います。
+    dependsOn 'spoutTestClasses'
+    def spoutReceiver = sourceSets.spoutTest.runtimeClasspath
+    doFirst { systemProperty 'clientfeatures.spoutReceiver', spoutReceiver.asPath }
+    // OpenGLの検証(CLIENTFEATURES_OPENGL_TESTS)では、runClientが展開したLWJGLのネイティブを使います。
+    def natives = file('run/natives/lwjgl2')
+    if (natives.isDirectory()) systemProperty 'org.lwjgl.librarypath', natives.absolutePath
+}
+jar {
+    archiveBaseName = 'ClientFeatures'
+    archiveVersion = "1.7.10-${project.version}"
+    // 難読化前の開発用JAR(-dev)は実際のゲームでは動かないため、配布用JARのあるbuild/libsとは別のフォルダーへ出力します。
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+    manifest {
+        attributes 'FMLCorePlugin': 'jp.yellowmqo.clientfeatures.core.LoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+    }
+}
+// 配布用JARの出力先は既定では開発用JARと同じになるため、build/libsに固定します。
+tasks.named('reobfJar') { destinationDirectory = layout.buildDirectory.dir('libs') }
+processResources {
+    from(launcherAuthJar) { into 'clientfeatures' }
+    from(spoutJar) { into 'clientfeatures' }
+    inputs.property 'version', project.version
+    filesMatching('mcmod.info') { expand version: project.version }
+}
+tasks.named('runClient') {
+    jvmArgs '-Dfml.coreMods.load=jp.yellowmqo.clientfeatures.core.LoadingPlugin'
+}
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,222 @@
+package jp.yellowmqo.clientfeatures.capes;
+
+/**
+ * 1人分のマントの揺れです。Minecraftのクラスには依存せず、プレイヤーも参照しません。
+ *
+ * <p>マントを、上端から下端までつながった振り子の列として計算します。状態として持つのは点の位置ではなく、
+ * 等間隔の節ごとの布の向き (後ろへの角度と横への角度) だけです。位置は向きを上から足して求めるため、
+ * どれだけ激しく動いても布は伸び縮みせず、長さを直す反復計算も要りません。</p>
+ *
+ * <p>各節に働く力は次の3つです。
+ * <ul>
+ * <li>重力と空気抵抗の合力: 振り子は合力の向きへ回ろうとします (トルクは合力の、布に垂直な成分)。
+ *     空気抵抗は、体の速度と逆向きの風を受けるものとして速度に比例させます。</li>
+ * <li>曲げの硬さ: 隣の節との角度の差を戻す力です (曲がった梁の復元力の差分近似)。上端の節は体に固定します。</li>
+ * <li>減衰: 合力の強さの平方根に比例させ、重力や速度が変わっても揺れの収まり方 (減衰比) を揃えます。</li>
+ * </ul>
+ * 体の動きは上の節から下の節へ1つずつ遅れて伝えます。このため、向きを変えると下の方ほど遅れて振れます。</p>
+ *
+ * <p>節の数は描画の分割数と別に固定しているので、分割数を変えても動きは変わりません。
+ * 座標はモデルと同じ向きで、xが体の左、yが下、zが後ろです。</p>
+ */
+final class CapeMotion {
+    /** 節の間の数です。節は上端の0から下端のLINKSまであります。 */
+    static final int LINKS = 8;
+    private static final int SUBSTEPS = 4;
+    private static final double RADIANS = Math.PI / 180, STEP = 1.0 / SUBSTEPS;
+
+    /** 静止時の傾きです。標準のマントと同じ6度です。 */
+    static final double REST = 6 * RADIANS;
+    /** スニーク中の体の傾きです (ModelBipedのbipedBody)。 */
+    static final double SNEAK = 0.5;
+    /** これより遠くへ1 tickで移ったら、移動ではなくテレポートとして扱います (ブロック)。 */
+    static final double TELEPORT = 20;
+    /** 速度の上限です (ブロック/tick)。歩く速さではほとんど変えず、上限へ滑らかに近づけます。 */
+    static final double SPEED_LIMIT = 1.2;
+    /** 速度を均す割合です。標準のマントが体を追う割合と同じです。 */
+    static final double SMOOTHING = 0.25;
+
+    /** 重力を1としたときの、速度1あたりの空気抵抗です。 */
+    private static final double DRAG = 3.2;
+    /** 落下中に、下から入った空気が布を体から離す力です。 */
+    private static final double BILLOW = 0.9;
+    /** 上の方は体の陰になるため、前進の風を弱く受けます。上端での割合です。 */
+    private static final double WAKE = 0.55;
+    /** 体の回転 (ラジアン/tick) と横の移動を、横の力へ換える割合です。 */
+    private static final double TURN = 1.2, SIDE = 2.6;
+    /** 歩行の揺れを、前後の力へ換える割合です。 */
+    private static final double STRIDE = 3;
+    /** 合力1あたりの角加速度です。振り子の周期が約14 tickになります。 */
+    private static final double RESPONSE = 0.2;
+    private static final double BENDING = 1.1, DAMPING = 0.5;
+    /** 上の節から下の節へ、1 tickに伝わる割合です。 */
+    private static final double FOLLOW = 0.85;
+    /** 水中での重力・動く速さ・減衰・風の倍率です。 */
+    private static final double WATER_GRAVITY = 0.35, WATER_RESPONSE = 0.35, WATER_DAMPING = 1.1, WATER_WIND = 0.3;
+
+    /** 後ろへの角度の下限と上限、隣の節との差の上限、横への角度の上限です。 */
+    static final double MIN_PITCH = -25 * RADIANS, MAX_PITCH = 125 * RADIANS, MAX_BEND = 30 * RADIANS, MAX_ROLL = 50 * RADIANS;
+
+    private final double phase;
+    private final double[] pitch = new double[LINKS + 1], roll = new double[LINKS + 1], oldPitch = new double[LINKS + 1], oldRoll = new double[LINKS + 1];
+    private final double[] pitchSpeed = new double[LINKS + 1], rollSpeed = new double[LINKS + 1];
+    private final double[] back = new double[LINKS + 1], down = new double[LINKS + 1], side = new double[LINKS + 1];
+
+    private boolean located;
+    private double lastX, lastY, lastZ, lastYaw;
+    private double speedX, speedY, speedZ, turn, lean, water, oldWater;
+    /** calmは、止まっているときの後ろ向きの力です。体の陰の影響を受けない分として、風と分けて扱います。 */
+    private double calm;
+    private double forward, oldForward, oldSpeedY, walked, oldWalked, stride, oldStride;
+    private long ticks;
+
+    /** @param seed プレイヤーごとの値です。風の揺れをずらすために使います。 */
+    CapeMotion(int seed) {
+        // 続き番号でも位相が散らばるよう、黄金比で割り振ります。
+        double turns = seed * 0.6180339887498949;
+        phase = (turns - Math.floor(turns)) * 2 * Math.PI;
+        settle();
+    }
+
+    /** 静止した状態に戻します。 */
+    private void settle() {
+        for (int i = 0; i <= LINKS; i++) {
+            pitch[i] = oldPitch[i] = REST; roll[i] = oldRoll[i] = pitchSpeed[i] = rollSpeed[i] = 0;
+            back[i] = Math.tan(REST); down[i] = 1; side[i] = 0;
+        }
+        located = false;
+        speedX = speedY = speedZ = turn = lean = water = oldWater = 0; calm = Math.tan(REST);
+        forward = oldForward = oldSpeedY = walked = oldWalked = stride = oldStride = 0;
+    }
+
+    /**
+     * 1 tick進めます。
+     * @param yaw 体の向き (度)
+     * @param distance 歩いた距離 (distanceWalkedModified)
+     * @param bob 歩行の揺れの大きさ (cameraYaw)
+     */
+    void tick(double x, double y, double z, double yaw, boolean sneaking, boolean inWater, double distance, double bob, CapeSettings settings) {
+        System.arraycopy(pitch, 0, oldPitch, 0, pitch.length);
+        System.arraycopy(roll, 0, oldRoll, 0, roll.length);
+        oldWater = water; oldForward = forward; oldSpeedY = speedY; oldWalked = walked; oldStride = stride;
+        ticks++;
+
+        follow(x, y, z, yaw);
+        double angle = finite(yaw) ? yaw * RADIANS : lastYaw * RADIANS, sin = Math.sin(angle), cos = Math.cos(angle);
+        forward = speedZ * cos - speedX * sin;
+        double left = speedX * cos + speedZ * sin;
+        if (finite(distance)) walked = distance;
+        stride = finite(bob) ? clamp(bob, -0.2, 0.2) : 0;
+        lean += ((sneaking ? SNEAK : 0) - lean) * 0.5;
+        water += ((inWater ? 1 : 0) - water) * 0.2;
+
+        push(left, settings.gravity / 100.0 * mix(1, WATER_GRAVITY, water));
+        for (int i = 0; i < SUBSTEPS; i++) swing();
+        if (!healthy()) settle();
+    }
+
+    /** 体の速度と回転を測ります。標準の追従値は使わず、上限で抑えてから均します。 */
+    private void follow(double x, double y, double z, double yaw) {
+        if (!finite(x) || !finite(y) || !finite(z) || !finite(yaw)) { located = false; return; }
+        double dx = x - lastX, dy = y - lastY, dz = z - lastZ, turned = Math.IEEEremainder(yaw - lastYaw, 360) * RADIANS;
+        boolean moved = located && dx * dx + dy * dy + dz * dz <= TELEPORT * TELEPORT;
+        lastX = x; lastY = y; lastZ = z; lastYaw = yaw; located = true;
+        // 初めての位置とテレポートでは、位置だけを合わせて揺れは続けます。
+        if (!moved) return;
+        double across = limit(Math.sqrt(dx * dx + dz * dz)), rise = limit(Math.abs(dy));
+        speedX += (dx * across - speedX) * SMOOTHING;
+        speedY += (dy * rise - speedY) * SMOOTHING;
+        speedZ += (dz * across - speedZ) * SMOOTHING;
+        turn += (clamp(turned, -0.8, 0.8) - turn) * 0.5;
+    }
+    /** 大きさを上限へ滑らかに近づける倍率です。 */
+    private static double limit(double speed) { double ratio = speed / SPEED_LIMIT; return 1 / Math.sqrt(1 + ratio * ratio); }
+
+    /** 体の動きから各節の合力を求め、上から下へ遅らせて伝えます。 */
+    private void push(double left, double gravity) {
+        // 下の節から更新し、1 tickに1つ先の節までしか伝わらないようにします。
+        for (int i = LINKS; i > 1; i--) {
+            back[i] += (back[i - 1] - back[i]) * FOLLOW;
+            down[i] += (down[i - 1] - down[i]) * FOLLOW;
+            side[i] += (side[i - 1] - side[i]) * FOLLOW;
+        }
+        double backward = gravity * Math.tan(REST) + DRAG * forward + BILLOW * Math.max(0, -speedY), downward = gravity + DRAG * speedY;
+        // 体の傾きに合わせて、力の向きを体から見た向きへ直します。
+        double sin = Math.sin(lean), cos = Math.cos(lean);
+        back[1] = backward * cos - downward * sin;
+        down[1] = downward * cos + backward * sin;
+        calm = gravity * (Math.tan(REST) * cos - sin);
+        side[1] = -SIDE * left - TURN * turn;
+        pitch[0] = Math.max(0, REST - lean);
+        for (int i = 1; i <= LINKS; i++) {
+            // 後ろへ伸びた布は、体が回っても元の向きに残ろうとします。
+            roll[i] -= turn * Math.sin(Math.max(0, pitch[i])) * 0.5 * i / LINKS;
+        }
+    }
+
+    private void swing() {
+        double response = RESPONSE * mix(1, WATER_RESPONSE, water), damping = DAMPING * Math.sqrt(mix(1, WATER_RESPONSE, water)) * mix(1, WATER_DAMPING, water);
+        for (int i = 1; i <= LINKS; i++) {
+            double s = (double) i / LINKS, flow = back[i] - calm;
+            // 歩行の揺れは、下へ進む波として加えます。
+            double b = calm + (flow > 0 ? flow * (WAKE + (1 - WAKE) * s) : flow) + STRIDE * stride * Math.sin(walked * 6 - s * 2.5) * s, d = down[i];
+            double strength = Math.sqrt(b * b + d * d);
+            double below = i == LINKS ? pitch[i] : pitch[i + 1], belowRoll = i == LINKS ? roll[i] : roll[i + 1];
+            double resist = damping * Math.sqrt(Math.max(strength, 0.2));
+            pitchSpeed[i] += STEP * (response * (b * Math.cos(pitch[i]) - d * Math.sin(pitch[i]))
+                + BENDING * response / RESPONSE * (pitch[i - 1] - 2 * pitch[i] + below) - resist * pitchSpeed[i]);
+            rollSpeed[i] += STEP * (response * (side[i] * Math.cos(roll[i]) - strength * Math.sin(roll[i]))
+                + BENDING * response / RESPONSE * (roll[i - 1] - 2 * roll[i] + belowRoll) - resist * rollSpeed[i]);
+        }
+        double depth = 0;
+        for (int i = 1; i <= LINKS; i++) {
+            double next = pitch[i] + pitchSpeed[i] * STEP;
+            pitch[i] = clamp(clamp(next, MIN_PITCH, MAX_PITCH), pitch[i - 1] - MAX_BEND, pitch[i - 1] + MAX_BEND);
+            // 体の背面より前へ出る節は、背面に沿う角度で止めます。
+            double lowest = -Math.asin(Math.min(1, depth));
+            if (pitch[i] < lowest) pitch[i] = lowest;
+            if (pitch[i] != next) pitchSpeed[i] = 0;
+            next = roll[i] + rollSpeed[i] * STEP;
+            roll[i] = clamp(next, -MAX_ROLL, MAX_ROLL);
+            if (roll[i] != next) rollSpeed[i] = 0;
+            depth = Math.max(0, depth + Math.sin(pitch[i]) * Math.cos(roll[i]));
+        }
+    }
+
+    private boolean healthy() {
+        double sum = speedX + speedY + speedZ + turn + forward + walked;
+        for (int i = 0; i <= LINKS; i++) sum += pitch[i] + roll[i] + pitchSpeed[i] + rollSpeed[i] + back[i] + down[i] + side[i];
+        return finite(sum);
+    }
+
+    /** 部分tickの時点の形を求めます。揺れが無効なら1枚の板にします。 */
+    void pose(float partial, CapeSettings settings, CapeShape shape) {
+        double p = finite(partial) ? clamp(partial, 0, 1) : 1;
+        if (!settings.sway) { shape.board(board(p)); return; }
+        double wind = settings.wind / 100.0 * mix(1, WATER_WIND, mix(oldWater, water, p)) * clamp(1 / Math.sqrt(settings.gravity / 100.0), 0.75, 1.4);
+        double time = ticks + p;
+        for (int i = 0; i <= LINKS; i++) {
+            double s = (double) i / LINKS, a = mix(oldPitch[i], pitch[i], p), b = mix(oldRoll[i], roll[i], p);
+            if (wind > 0 && i > 0) {
+                // 周期の違う波を重ね、上から下へ進ませます。風で押される分だけ、少し後ろへ寄せます。
+                double grow = wind * s * (2 - s);
+                a += grow * (0.16 + 0.24 * Math.sin(4.2 * s - 0.21 * time + phase) + 0.10 * Math.sin(6.5 * s - 0.37 * time + 1.7 * phase));
+                b += grow * 0.10 * Math.sin(2.6 * s - 0.13 * time + 2.3 * phase);
+                a = clamp(clamp(a, MIN_PITCH, MAX_PITCH), shape.pitch[i - 1] - MAX_BEND, shape.pitch[i - 1] + MAX_BEND);
+                b = clamp(b, -MAX_ROLL, MAX_ROLL);
+            }
+            shape.pitch[i] = a; shape.roll[i] = b;
+        }
+        shape.bend(settings.segments);
+    }
+    /** 板の傾きです。標準のマントの式を、均した速度で求めます (標準の追従の遅れは、均した速度の3倍です)。 */
+    double board(double p) {
+        double degrees = 6 + Math.max(0, mix(oldForward, forward, p)) * 150 + clamp(-30 * mix(oldSpeedY, speedY, p), -6, 32)
+            + Math.sin(mix(oldWalked, walked, p) * 6) * 32 * mix(oldStride, stride, p);
+        return clamp(degrees, 0, 90) * RADIANS;
+    }
+
+    private static double mix(double from, double to, double ratio) { return from + (to - from) * ratio; }
+    private static double clamp(double value, double min, double max) { return Math.max(min, Math.min(max, value)); }
+    private static boolean finite(double value) { return !Double.isNaN(value) && !Double.isInfinite(value); }
+}

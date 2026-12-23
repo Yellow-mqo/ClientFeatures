@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "clientfeatures",
+    "name": "Client Features",
+    "description": "起動画面・Mini F3・RTM Toolsなどの共通設定",
+    "version": "${version}",
+    "mcversion": "1.7.10",
+    "authorList": ["yellowmqo"]
+  }
+]
+
+

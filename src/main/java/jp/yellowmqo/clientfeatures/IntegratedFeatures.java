@@ -1,0 +1,84 @@
+package jp.yellowmqo.clientfeatures;
+
+import java.io.File;
+import jp.yellowmqo.clientfeatures.chat.ChatClient;
+import jp.yellowmqo.clientfeatures.chat.ChatLayout;
+import jp.yellowmqo.clientfeatures.chat.MasterControllerWheel;
+import jp.yellowmqo.clientfeatures.chat.RtmInventoryButton;
+import jp.yellowmqo.clientfeatures.chat.Settings;
+import jp.yellowmqo.clientfeatures.framescope.client.FrameScopeClient;
+import jp.yellowmqo.clientfeatures.framescope.client.WorldInfoClient;
+import jp.yellowmqo.clientfeatures.framescope.config.FrameScopeConfig;
+import jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig;
+import jp.yellowmqo.clientfeatures.render.BrightnessBoost;
+import jp.yellowmqo.clientfeatures.skin.SkinPreviewClient;
+import jp.yellowmqo.clientfeatures.skin.SkinSettings;
+import jp.yellowmqo.clientfeatures.xaerocaves.XaeroCaveLayers;
+import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.common.MinecraftForge;
+
+public final class IntegratedFeatures {
+    public static FrameScopeClient frameScope;
+    public static WorldInfoClient worldInfo;
+    public static SkinPreviewClient skinPreview;
+    private IntegratedFeatures() {}
+    public static void initialize() {
+        File config = new File(Minecraft.getMinecraft().mcDataDir, "config");
+        LegacySettings.importForge("framescope", new File(config, "framescope.cfg"), true);
+        LegacySettings.importForge(Settings.SECTION, new File(config, "chatshift.cfg"), false);
+        FrameScopeConfig.load();
+        WorldInfoConfig.load();
+        BrightnessBoost.load();
+        ChatLayout.load();
+        jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load();
+        Settings.load();
+        SkinSettings.load();
+        jp.yellowmqo.clientfeatures.title.TitleSettings.load();
+        jp.yellowmqo.clientfeatures.title.TitleBackground.preload();
+        frameScope = new FrameScopeClient();
+        ClientRegistry.registerKeyBinding(frameScope.getOpenConfigKey());
+        FMLCommonHandler.instance().bus().register(frameScope);
+        MinecraftForge.EVENT_BUS.register(frameScope);
+        worldInfo = new WorldInfoClient();
+        FMLCommonHandler.instance().bus().register(worldInfo);
+        MinecraftForge.EVENT_BUS.register(worldInfo);
+        BrightnessBoost brightness = new BrightnessBoost();
+        brightness.registerKey();
+        FMLCommonHandler.instance().bus().register(brightness);
+        MinecraftForge.EVENT_BUS.register(brightness);
+        MinecraftForge.EVENT_BUS.register(new ChatClient());
+        MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.calculator.ChatCalculator());
+        MasterControllerWheel wheel = new MasterControllerWheel();
+        wheel.registerKeyBinding();
+        FMLCommonHandler.instance().bus().register(wheel);
+        MinecraftForge.EVENT_BUS.register(wheel);
+        MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.chat.RtmOffsetTips());
+        RtmInventoryButton inventoryButton = new RtmInventoryButton();
+        FMLCommonHandler.instance().bus().register(inventoryButton);
+        MinecraftForge.EVENT_BUS.register(inventoryButton);
+        MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.title.TitleBackgroundClient());
+        skinPreview = new SkinPreviewClient();
+        MinecraftForge.EVENT_BUS.register(skinPreview);
+        jp.yellowmqo.clientfeatures.camera.CameraClient camera = new jp.yellowmqo.clientfeatures.camera.CameraClient();
+        ClientRegistry.registerKeyBinding(camera.openKey());
+        ClientRegistry.registerKeyBinding(camera.settingsKey());
+        ClientRegistry.registerKeyBinding(camera.playerControlKey());
+        ClientRegistry.registerKeyBinding(camera.spoutKey());
+        FMLCommonHandler.instance().bus().register(camera);
+        MinecraftForge.EVENT_BUS.register(camera);
+        MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.camera.CameraGalleryEntry());
+        jp.yellowmqo.clientfeatures.camera.CameraClient.registerCommands();
+        jp.yellowmqo.clientfeatures.capes.CapeFix capes = new jp.yellowmqo.clientfeatures.capes.CapeFix();
+        FMLCommonHandler.instance().bus().register(capes);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(capes);
+        MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.fixes.CenteredCrosshair());
+        MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.utilities.SavedHotbarClient());
+        MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.utilities.CreativeSearchFocus());
+        XaeroCaveLayers.initialize();
+        jp.yellowmqo.clientfeatures.xaerowaypoints.XaeroWaypoints.initialize();
+        jp.yellowmqo.clientfeatures.core.XaeroTools.importRailMap(new java.io.File(net.minecraft.client.Minecraft.getMinecraft().mcDataDir, "config/xaero-rail-map.properties"));
+        jp.yellowmqo.clientfeatures.xaerorails.XaeroRails.initialize();
+    }
+}

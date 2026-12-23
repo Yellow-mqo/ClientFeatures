@@ -1,0 +1,144 @@
+<div id="cf-toggle-preview" class="viz-carousel viz-dotted-background" aria-label="有効・無効の切り替え案" data-previous-label="前の案" data-next-label="次の案">
+  <section data-variant="2択ボタン" aria-label="2択ボタン">
+    <div class="game">
+      <div class="game-title">RTM Tools</div>
+      <div class="setting" data-name="Chat Shift" data-initial="true" data-on="true">
+        <span class="setting-name">Chat Shift</span>
+        <div class="segments" role="group" aria-label="Chat Shift">
+          <button type="button" class="cursor-interaction" data-value="false" aria-pressed="false">無効</button>
+          <button type="button" class="cursor-interaction" data-value="true" aria-pressed="true"><span aria-hidden="true">✓</span> 有効</button>
+        </div>
+      </div>
+      <div class="setting" data-name="Creative Inventory" data-initial="false" data-on="false">
+        <span class="setting-name">Creative Inventory</span>
+        <div class="segments" role="group" aria-label="Creative Inventory">
+          <button type="button" class="cursor-interaction" data-value="false" aria-pressed="true"><span aria-hidden="true">✓</span> 無効</button>
+          <button type="button" class="cursor-interaction" data-value="true" aria-pressed="false">有効</button>
+        </div>
+      </div>
+      <div class="draft" role="status"></div>
+    </div>
+  </section>
+  <section data-variant="ラベル付きスイッチ" aria-label="ラベル付きスイッチ" hidden>
+    <div class="game">
+      <div class="game-title">RTM Tools</div>
+      <div class="setting" data-name="Chat Shift" data-initial="true" data-on="true">
+        <span class="setting-name">Chat Shift</span>
+        <button type="button" class="switch cursor-interaction" role="switch" aria-label="Chat Shift" aria-checked="true">
+          <span class="track" aria-hidden="true"></span><span class="current" aria-hidden="true">有効</span>
+        </button>
+      </div>
+      <div class="setting" data-name="Creative Inventory" data-initial="false" data-on="false">
+        <span class="setting-name">Creative Inventory</span>
+        <button type="button" class="switch cursor-interaction" role="switch" aria-label="Creative Inventory" aria-checked="false">
+          <span class="track" aria-hidden="true"></span><span class="current" aria-hidden="true">無効</span>
+        </button>
+      </div>
+      <div class="draft" role="status"></div>
+    </div>
+  </section>
+  <section data-variant="状態付きチェックボックス" aria-label="状態付きチェックボックス" hidden>
+    <div class="game">
+      <div class="game-title">RTM Tools</div>
+      <label class="setting check-row cursor-interaction" data-name="Chat Shift" data-initial="true" data-on="true">
+        <input type="checkbox" checked aria-label="Chat Shift">
+        <span class="setting-name">Chat Shift</span><span class="current" aria-hidden="true">有効</span>
+      </label>
+      <label class="setting check-row cursor-interaction" data-name="Creative Inventory" data-initial="false" data-on="false">
+        <input type="checkbox" aria-label="Creative Inventory">
+        <span class="setting-name">Creative Inventory</span><span class="current" aria-hidden="true">無効</span>
+      </label>
+      <div class="draft" role="status"></div>
+    </div>
+  </section>
+</div>
+<style>
+  #cf-toggle-preview .game {
+    color-scheme: light dark;
+    --game-edge: light-dark(#756e64, #625b52);
+    --game-copy: light-dark(#22201b, #f2ede6);
+    --game-subtle: light-dark(#56504a, #c1b8ad);
+    --game-active: light-dark(#20462d, #cdeed6);
+    --game-active-bg: light-dark(#d1e8d5, #284835);
+    --game-off-bg: light-dark(#e4e1dc, #57514d);
+    --game-button: light-dark(#f4f1eb, #2c2926);
+    --game-gold: light-dark(#755001, #ffd36b);
+    box-sizing: border-box;
+    width: min(100%, 450px);
+    margin: 14px auto 4px;
+    padding: 14px clamp(9px, 3vw, 20px) 8px;
+    background: light-dark(#fcfaf6, #1f1c19);
+    color: var(--game-copy);
+    border: 1px solid var(--game-edge);
+    font-family: "Atkinson Hyperlegible Next", "Yu Gothic UI", system-ui, sans-serif;
+  }
+  #cf-toggle-preview .game-title { text-align: center; margin-bottom: 10px; font-weight: 500; }
+  #cf-toggle-preview .setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+    border-top: 1px solid var(--game-edge);
+  }
+  #cf-toggle-preview .setting-name { overflow-wrap: anywhere; }
+  #cf-toggle-preview [data-changed="true"] .setting-name::after { content: " ◆"; color: var(--game-gold); }
+  #cf-toggle-preview .segments { display: flex; border: 1px solid var(--game-edge); flex: none; }
+  #cf-toggle-preview .game button {
+    font: inherit;
+    color: var(--game-subtle);
+    min-height: 32px;
+    background: var(--game-button);
+  }
+  #cf-toggle-preview .segments button { border: 0; min-width: 58px; padding: 0 4px; white-space: nowrap; }
+  #cf-toggle-preview .segments button + button { border-left: 1px solid var(--game-edge); }
+  #cf-toggle-preview .segments button[aria-pressed="true"] { color: var(--game-copy); background: var(--game-off-bg); }
+  #cf-toggle-preview .segments button[data-value="true"][aria-pressed="true"] { color: var(--game-active); background: var(--game-active-bg); }
+  #cf-toggle-preview .switch { display: flex; align-items: center; gap: 8px; border: 0; padding: 3px 4px; flex: none; }
+  #cf-toggle-preview .track { position: relative; width: 33px; height: 18px; background: var(--game-off-bg); border: 1px solid var(--game-edge); border-radius: 12px; }
+  #cf-toggle-preview .track::before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--game-copy); }
+  #cf-toggle-preview [data-on="true"] .track { background: var(--game-active-bg); }
+  #cf-toggle-preview [data-on="true"] .track::before { left: 17px; background: var(--game-active); }
+  #cf-toggle-preview [data-on="true"] .current { color: var(--game-active); }
+  #cf-toggle-preview .current { color: var(--game-subtle); white-space: nowrap; }
+  #cf-toggle-preview .check-row { justify-content: flex-start; }
+  #cf-toggle-preview .check-row input { width: 17px; height: 17px; flex: none; margin: 0 4px; accent-color: var(--game-active-bg); }
+  #cf-toggle-preview .check-row .current { margin-left: auto; padding-right: 4px; }
+  #cf-toggle-preview .draft { min-height: 1.5em; color: var(--game-gold); text-align: right; padding-top: 4px; }
+  @media (pointer: coarse) { #cf-toggle-preview .game button { min-height: 44px; } }
+</style>
+<script>
+  (() => {
+    const root = document.getElementById('cf-toggle-preview');
+    const render = (row, on) => {
+      row.dataset.on = String(on);
+      row.dataset.changed = String(row.dataset.on !== row.dataset.initial);
+      for (const option of row.querySelectorAll('[data-value]')) {
+        const selected = option.dataset.value === row.dataset.on;
+        option.setAttribute('aria-pressed', String(selected));
+        option.textContent = option.dataset.value === 'true' ? '有効' : '無効';
+        if (selected) {
+          const check = document.createElement('span');
+          check.setAttribute('aria-hidden', 'true');
+          check.textContent = '✓ ';
+          option.prepend(check);
+        }
+      }
+      const toggle = row.querySelector('[role="switch"]');
+      if (toggle) toggle.setAttribute('aria-checked', String(on));
+      const current = row.querySelector('.current');
+      if (current) current.textContent = on ? '有効' : '無効';
+      const panel = row.closest('.game');
+      const count = panel.querySelectorAll('[data-changed="true"]').length;
+      panel.querySelector('.draft').textContent = count ? '◆ 未保存' : '';
+    };
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      const row = button?.closest('.setting');
+      if (row) render(row, button.dataset.value ? button.dataset.value === 'true' : row.dataset.on !== 'true');
+    });
+    root.addEventListener('change', (event) => {
+      if (event.target.matches('input[type="checkbox"]')) render(event.target.closest('.setting'), event.target.checked);
+    });
+  })();
+</script>
