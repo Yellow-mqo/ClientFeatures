@@ -60,6 +60,15 @@ OpenGLのテストでは、Cameraの被写界深度の合成とギャラリー�
 - ページを増やしたら、スクリプトの`PAGES`に加えます。目次にないページや行き先のないリンクがあると、作成が止まります。
 - 対応しているMarkdownは、見出し・段落・箇条書き・番号付きの手順・表・リンク・太字・`コード`だけです。
 
+### 公開する
+
+サイトは、公開リポジトリ`Yellow-mqo/hagiya_denso`の`client-features`フォルダーに置き、GitHub Pagesの https://yellow-mqo.github.io/hagiya_denso/client-features/ で公開しています。GitHubのReleasesに載せるときに、一緒に更新します。
+
+1. リリースする版の文書から、サイトを作り直します。
+2. `hagiya_denso`を作業用の場所へ取得し、`client-features`の中身を`build/site/`の内容に入れ替えます。なくなったページも消します。
+3. `client-features`だけを記録して送ります。ほかのフォルダーは変えず、ホームページからのリンクも付けません。コミットには匿名用のメールアドレスを使います。
+4. 公開されたページが作ったものと一致し、対応バージョンがリリースした版になっていることを確かめます。
+
 ## 機能の追加
 
 `Feature`を実装して`FeatureRegistry.register`で登録すると、共通一覧に有効・無効ボタンと詳細設定ボタンが追加されます。
