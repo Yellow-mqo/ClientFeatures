@@ -1,6 +1,6 @@
 # 仕様: Xaero Tools
 
-画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[USAGE.md](../../USAGE.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
+画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[Xaero Tools](../usage/xaero-tools.md)・[Rail Map](../usage/rail-map.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
 
 Xaeroの地図への追加機能をまとめます。共通一覧の有効・無効で全体を、詳細設定の「Cave Layers」「Japanese Support」「Rail Map」の各タブで個別に切り替えます。全体とCave Layersの既定値は有効、Japanese SupportとRail Mapの既定値は無効です。全体を無効にしても個別の設定は保持します。
 

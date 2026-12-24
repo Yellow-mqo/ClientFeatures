@@ -1,6 +1,6 @@
 # 仕様: Mini F3
 
-画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[USAGE.md](../../USAGE.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
+画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[使い方](../usage/mini-f3.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
 
 FrameScopeとWorld Infoの2タブです。F8でも開けます。ゲーム内の「配置を編集」でFPSとWorld Infoを個別にドラッグし、文字サイズも個別に設定できます。
 

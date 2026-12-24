@@ -1,6 +1,6 @@
 # 仕様: TitleCanvas
 
-画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[USAGE.md](../../USAGE.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
+画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[使い方](../usage/titlecanvas.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
 
 詳細設定の「スキン表示」「パノラマ」タブで設定し、タブの下のボタンで各機能の有効・無効を切り替えます。共通一覧のTitleCanvasは全体のスイッチで、無効にしても個別の有効状態を保持します。全体の状態は`titlecanvas.enabled`（未設定なら無効）に保存します。旧`skinpreview.*`と`titlebackground.*`の設定を引き継ぎます。
 

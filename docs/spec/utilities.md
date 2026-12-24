@@ -1,6 +1,6 @@
 # 仕様: Utilities
 
-画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[USAGE.md](../../USAGE.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
+画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[使い方](../usage/utilities.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
 
 - 便利な道具をまとめる分類です。共通一覧の「Utilities」で全体を、詳細設定で個別の道具を切り替えます。全体とSaved Hotbars・Search Focusの初期値は有効、Brightness BoostとCalculatorの初期値は無効です。全体を無効にしても個別の選択は保持します。
 - 詳細設定は「General」「Brightness Boost」「Calculator」の3つのタブです。「General」には、有効・無効の切り替えだけの道具（Saved Hotbars・Search Focus）を名前順に1段に1つずつ並べます。配置はMinecraft Fixesの「General」と同じで、左に機能名、右端に幅80 pxの「有効」「無効」のボタンを置き、カーソルを合わせると「未保存」の表示のすぐ上の枠に3行の説明を表示します。Utilities全体が無効のときは、カーソルを合わせていない間、同じ枠に注意書きを表示します。

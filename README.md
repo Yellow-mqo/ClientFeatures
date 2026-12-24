@@ -1,8 +1,10 @@
 # Client Features
 
+![Client Features](docs/images/client-features.jpg)
+
 Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです。FPS表示・明るさ補正・フリーカメラ・起動画面やタイトル画面の装飾・チャットの補助・RTMの運転席の操作・地下地図・不具合の補正などを、共通の設定画面と設定ファイルにまとめています。
 
-- [使い方: 初めて使う方へ・詳しい使い方](USAGE.md)
+- [使い方](USAGE.md)
 - [更新履歴](CHANGELOG.md)
 - [詳しい仕様](docs/spec/)
 - [修正・再発防止の記録](FIX_NOTES.md)
@@ -16,24 +18,24 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 ## 設定を開く
 
-「設定」→「リソースパック...」の下にある「Client Features」から開きます。共通一覧で各機能の有効・無効を切り替え、「詳細設定...」で細かい設定を開きます。Mini F3、Brightness Boost、Camera、Notch Wheelのキーは「操作設定」の「Client Features」にあります。操作の詳細は[USAGE.md](USAGE.md)、画面の仕様は[設定画面の仕様](docs/spec/settings-screen.md)を参照してください。
+「設定」→「リソースパック...」の下にある「Client Features」から開きます。共通一覧で各機能の有効・無効を切り替え、「詳細設定...」で細かい設定を開きます。Mini F3、Brightness Boost、Camera、Notch Wheelのキーは「操作設定」の「Client Features」にあります。操作の詳細は[設定画面の使い方](docs/usage/settings.md)、画面の仕様は[設定画面の仕様](docs/spec/settings-screen.md)を参照してください。
 
 ## 機能の一覧
 
 共通一覧と同じ名前順です。初期値は共通一覧の有効・無効です。
 
-| 機能 | できること | 初期値 | 必要なもの | 仕様 |
+| 機能 | できること | 初期値 | 必要なもの | 説明 |
 | --- | --- | --- | --- | --- |
-| Camera | アイテムを追加しないフリーカメラで写真を撮る。レンズ・露出・ブルーム・被写界深度・シャッターブレ・連写・インターバル撮影・プリセット・撮った写真を見るギャラリー(初期値は無効)など | 無効 | シェーダー併用はOptiFineまたはAngelica、Spout出力は64ビット版のWindows | [仕様](docs/spec/camera.md) |
-| Chat Layout | チャットに送信者の顔を出す・チャット欄を上へ動かす | 無効 | | [仕様](docs/spec/chat-layout.md) |
-| DawnCanvas | Forgeの起動画面の配色・ロゴ・文字色を変える | 無効 | | [仕様](docs/spec/dawncanvas.md) |
-| Keyboard | 操作設定にキーボード図を出し、割り当て済み・未使用・重複を色で示す | 無効 | | [仕様](docs/spec/keyboard.md) |
-| Mini F3 | FPS(FrameScope)と座標・時刻など(World Info)を表示する | 無効 | | [仕様](docs/spec/mini-f3.md) |
-| Minecraft Fixes | スキン取得・セッションの復旧・認証の再試行・マントの揺れ・効果音の同時再生数・クロスヘアの位置を補正する | 有効(Sound Channelsは無効) | | [仕様](docs/spec/minecraft-fixes.md) |
-| RTM Tools | RTMの運転席でのクリエイティブインベントリ・ホイールでのマスコン操作・画面の補正 | 無効 | RTM | [仕様](docs/spec/rtm-tools.md) |
-| TitleCanvas | タイトル画面に自分のスキンや公式パノラマ・好きな背景を表示する | 無効 | | [仕様](docs/spec/titlecanvas.md) |
-| Utilities | キーを押すたびに明るさ補正(ガンマ補正・暗視)を切り替える(Brightness Boost)・チャット中に計算機を出す(Calculator)・クリエイティブ画面でアイテムを保存する(Saved Hotbars)・検索欄をクリックしたときだけ入力する(Search Focus) | 有効(Brightness BoostとCalculatorは無効) | | [仕様](docs/spec/utilities.md) |
-| Xaero Tools | Xaeroの全画面地図で地下を表示する(Cave Layers)・ミニマップと全画面地図を日本語で表示し、ウェイポイントで日本語と自由な色を使えるようにする(Japanese Support)・RTMの線路と路線図を地図に表示する(Rail Map) | 有効(Japanese SupportとRail Mapは無効) | Cave LayersはXaero’s World Map 1.14.1.33、Japanese SupportはXaero’s Minimap 21.10.44(全画面地図の日本語表示はWorld Map 1.14.1.33)、Rail MapはXaero’s World Map 1.14.1.33とRTM | [仕様](docs/spec/xaero-tools.md) |
+| Camera | アイテムを追加しないフリーカメラで写真を撮る。レンズ・露出・ブルーム・被写界深度・シャッターブレ・連写・インターバル撮影・プリセット・撮った写真を見るギャラリー(初期値は無効)など | 無効 | シェーダー併用はOptiFineまたはAngelica、Spout出力は64ビット版のWindows | [使い方](docs/usage/camera.md)・[仕様](docs/spec/camera.md) |
+| Chat Layout | チャットに送信者の顔を出す・チャット欄を上へ動かす | 無効 | | [使い方](docs/usage/chat-layout.md)・[仕様](docs/spec/chat-layout.md) |
+| DawnCanvas | Forgeの起動画面の配色・ロゴ・文字色を変える | 無効 | | [使い方](docs/usage/dawncanvas.md)・[仕様](docs/spec/dawncanvas.md) |
+| Keyboard | 操作設定にキーボード図を出し、割り当て済み・未使用・重複を色で示す | 無効 | | [使い方](docs/usage/keyboard.md)・[仕様](docs/spec/keyboard.md) |
+| Mini F3 | FPS(FrameScope)と座標・時刻など(World Info)を表示する | 無効 | | [使い方](docs/usage/mini-f3.md)・[仕様](docs/spec/mini-f3.md) |
+| Minecraft Fixes | スキン取得・セッションの復旧・認証の再試行・マントの揺れ・効果音の同時再生数・クロスヘアの位置を補正する | 有効(Sound Channelsは無効) | | [使い方](docs/usage/minecraft-fixes.md)・[仕様](docs/spec/minecraft-fixes.md) |
+| RTM Tools | RTMの運転席でのクリエイティブインベントリ・ホイールでのマスコン操作・画面の補正 | 無効 | RTM | [使い方](docs/usage/rtm-tools.md)・[仕様](docs/spec/rtm-tools.md) |
+| TitleCanvas | タイトル画面に自分のスキンや公式パノラマ・好きな背景を表示する | 無効 | | [使い方](docs/usage/titlecanvas.md)・[仕様](docs/spec/titlecanvas.md) |
+| Utilities | キーを押すたびに明るさ補正(ガンマ補正・暗視)を切り替える(Brightness Boost)・チャット中に計算機を出す(Calculator)・クリエイティブ画面でアイテムを保存する(Saved Hotbars)・検索欄をクリックしたときだけ入力する(Search Focus) | 有効(Brightness BoostとCalculatorは無効) | | [使い方](docs/usage/utilities.md)・[仕様](docs/spec/utilities.md) |
+| Xaero Tools | Xaeroの全画面地図で地下を表示する(Cave Layers)・ミニマップと全画面地図を日本語で表示し、ウェイポイントで日本語と自由な色を使えるようにする(Japanese Support)・RTMの線路と路線図を地図に表示する(Rail Map) | 有効(Japanese SupportとRail Mapは無効) | Cave LayersはXaero’s World Map 1.14.1.33、Japanese SupportはXaero’s Minimap 21.10.44(全画面地図の日本語表示はWorld Map 1.14.1.33)、Rail MapはXaero’s World Map 1.14.1.33とRTM | [使い方](docs/usage/xaero-tools.md)・[Rail Map](docs/usage/rail-map.md)・[仕様](docs/spec/xaero-tools.md) |
 
 ## 設定ファイル
 

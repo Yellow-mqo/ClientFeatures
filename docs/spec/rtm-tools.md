@@ -1,6 +1,6 @@
 # 仕様: RTM Tools
 
-画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[USAGE.md](../../USAGE.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
+画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[使い方](../usage/rtm-tools.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
 
 「Creative Inventory」「Notch Wheel」「GUI Fixes」のタブがあります。各機能はRTM Tools全体の有効化も必要です。長いタブ名が収まるよう2列に並べ（3つ目の「GUI Fixes」は2段目の全幅）、有効・無効はタブの下に置きます。チャットの顔表示・表示位置は[Chat Layout](chat-layout.md)で設定します。タブ群と設定行（復元・数値調整ボタンを含む）の左右端は揃えています。「適用」または「完了」で全タブを確定します。
 

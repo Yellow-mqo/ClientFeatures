@@ -1,6 +1,6 @@
 # 仕様: 設定画面
 
-画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[USAGE.md](../../USAGE.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
+画面の配置・既定値・内部の動きまで含めた詳しい仕様です。利用者向けの説明は[設定画面の使い方](../usage/settings.md)、修正の記録は[FIX_NOTES.md](../../FIX_NOTES.md)を参照してください。
 
 「設定」→「リソースパック...」の下にある「Client Features」から開きます。Mini F3、Brightness Boost、Camera、Notch Wheelのキーは「操作設定」の「Client Features」にあり、既存の割り当てを引き継ぎます。
 
