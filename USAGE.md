@@ -28,7 +28,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 1. ランチャーでMinecraft 1.7.10 / Forge 10.13.4.1614のプロファイルを用意します。
 2. そのプロファイルのゲームフォルダーを開きます。
-3. `mods`フォルダーに`ClientFeatures-1.7.10-0.32.2.jar`を入れます。このプロジェクトでビルドした場合は`build/libs/`にあります。
+3. `mods`フォルダーに`ClientFeatures-1.7.10-1.0.0.jar`を入れます。このプロジェクトでビルドした場合は`build/libs/`にあります。
 4. ゲームを起動します。
 
 更新時は古いClient FeaturesのJARを外してから新しいJARを入れます。単体版のFrameScope・ChatShift・XaeroCaveLayersを入れている場合は、それも外してください。

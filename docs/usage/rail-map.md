@@ -2,7 +2,7 @@
 
 [使い方の目次へ戻る](../../USAGE.md)
 
-RTMと、Xaero’s World Map 1.14.1.33かJourneyMap 6.0.10を導入して使います。共通一覧でRail Mapを有効にし、保存して再起動してください。
+RTMと、Xaero’s World Map 1.14.1.33かJourneyMap 6.0.10(試験中)を導入して使います。共通一覧でRail Mapを有効にし、保存して再起動してください。
 
 XaeroとJourneyMapの両方を導入していれば、どちらの全画面地図でも使えます。登録した路線は共通です。このページの操作はXaeroの全画面地図で説明しています。
 

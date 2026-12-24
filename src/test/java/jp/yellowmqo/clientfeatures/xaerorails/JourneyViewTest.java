@@ -129,7 +129,7 @@ public class JourneyViewTest {
     @Test public void thePluginUsesOnlyTheOfficialApi() throws Exception {
         assertEquals("2.0.0", JourneyPlugin.class.getAnnotation(journeymap.api.v2.common.JourneyMapPlugin.class).apiVersion());
         assertNotNull(JourneyPlugin.class.getConstructor());
-        for (String name : new String[] {"JourneyPlugin", "JourneyView", "JourneyCheck", "JourneyLink"}) try (java.io.InputStream input = JourneyViewTest.class.getResourceAsStream(name + ".class")) {
+        for (String name : new String[] {"JourneyPlugin", "JourneyView", "JourneyMinimap", "JourneyLink"}) try (java.io.InputStream input = JourneyViewTest.class.getResourceAsStream(name + ".class")) {
             org.objectweb.asm.ClassReader reader = new org.objectweb.asm.ClassReader(input);
             char[] buffer = new char[reader.getMaxStringLength()];
             for (int i = 1; i < reader.getItemCount(); i++) {

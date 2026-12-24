@@ -31,7 +31,6 @@ public final class JourneyPlugin implements IClientPlugin {
         FullscreenEventRegistry.FULLSCREEN_RENDER_EVENT.subscribe(ID, event -> new JourneyView(event.getFullscreen()).draw());
         FullscreenEventRegistry.ADDON_BUTTON_DISPLAY_EVENT.subscribe(ID, JourneyPlugin::buttons);
         FullscreenEventRegistry.FULLSCREEN_MAP_CLICK_EVENT.subscribe(ID, JourneyPlugin::clicked);
-        FullscreenEventRegistry.FULLSCREEN_MAP_MOVE_EVENT.subscribe(ID, JourneyCheck::moved);
         FullscreenEventRegistry.FULLSCREEN_POPUP_MENU_EVENT.subscribe(ID, JourneyPlugin::menu);
         FullscreenEventRegistry.WAYPOINT_POPUP_MENU_EVENT.subscribe(ID, JourneyPlugin::waypointMenu);
         MinecraftForge.EVENT_BUS.register(this);
