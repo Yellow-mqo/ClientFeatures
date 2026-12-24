@@ -8,6 +8,7 @@ import json
 import pathlib
 import re
 import shutil
+import struct
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'build' / 'site'
@@ -88,11 +89,33 @@ def listing(lines, i):
     return ''.join(out) + '</%s>' % tag, i
 
 
+def size(path):
+    """PNGかJPEGの幅と高さを読みます。読み込み中に文章の位置がずれないよう、HTMLに書いておくためです。"""
+    data = path.read_bytes()
+    if data[:8] == b'\x89PNG\r\n\x1a\n':
+        return struct.unpack('>II', data[16:24])
+    at = 2
+    while data[at] == 0xFF:
+        if data[at + 1] in (0xC0, 0xC1, 0xC2):
+            height, width = struct.unpack('>HH', data[at + 5:at + 9])
+            return width, height
+        at += 2 + struct.unpack('>H', data[at + 2:at + 4])[0]
+    raise SystemExit('大きさを読めない画像です: %s' % path)
+
+
+def figure(alt, path):
+    """画像1枚の行をHTMLにします。押すと元の大きさで開きます。"""
+    width, height = size(path)
+    url = 'images/' + path.name
+    return '<figure><a href="%s"><img src="%s" width="%d" height="%d" alt="%s" loading="lazy"></a><figcaption>%s</figcaption></figure>' % (
+        url, url, width, height, html.escape(alt), inline(alt))
+
+
 def cells(line):
     return [c.strip() for c in line.strip().strip('|').split('|')]
 
 
-def convert(source):
+def convert(source, folder, images):
     """Markdownを、題・本文のHTML・見出しの一覧・検索用の文章にします。対応するのは、この文書で使う書き方だけです。"""
     lines, out, heads, index = source.split('\n'), [], [], []
     title, i = '', 0
@@ -113,6 +136,13 @@ def convert(source):
             heads.append((level, anchor, text))
             index.append([anchor, text, ''])
             out.append('<h%d id="%s">%s<a class="anchor" href="#%s" aria-label="この見出しへのリンク">#</a></h%d>' % (level, anchor, inline(text), anchor, level))
+            continue
+        if image := re.fullmatch(r'!\[([^\]]+)\]\(([^)\s]+)\)', line):
+            path = (folder / image[2]).resolve()
+            images.add(path)
+            out.append(figure(image[1], path))
+            index[-1][2] += image[1] + ' '
+            i += 1
             continue
         if line.startswith('|'):
             while i < len(lines) and lines[i].startswith('|'):
@@ -187,14 +217,14 @@ def page(name, title, body, heads, version):
 
 def main():
     version = re.search(r"^version = '([^']+)'", (ROOT / 'build.gradle').read_text(encoding='utf-8'), re.M)[1]
-    built, index = {}, []
+    built, index, images = {}, [], set()
     for name, label in PAGES:
         path = ROOT / 'USAGE.md' if name == 'index' else ROOT / 'docs' / 'usage' / (name + '.md')
         source = path.read_text(encoding='utf-8')
         if name == 'index':
             # 左の目次と同じ表は、サイトでは省きます。
             source = re.sub(r'## 目次\n.*?(?=\n## )', '', source, flags=re.S)
-        title, body, heads, texts = convert(source)
+        title, body, heads, texts = convert(source, path.parent, images)
         built[name] = (title, body, heads)
         index += [[name, label, a, h, re.sub(r'\s+', ' ', t).strip()] for a, h, t in texts]
     missing = [p.stem for p in (ROOT / 'docs' / 'usage').glob('*.md') if p.stem not in NAMES]
@@ -203,13 +233,15 @@ def main():
     anchors = {name: {a for _, a, _ in heads} for name, (_, _, heads) in built.items()}
     for name, (_, body, _) in built.items():
         for link in re.findall(r'href="([^"]+)"', body):
-            if link.startswith('http'):
+            if link.startswith(('http', 'images/')):
                 continue
             to, _, anchor = link.partition('#')
             if anchor and anchor not in anchors[to[:-5] if to else name]:
                 raise SystemExit('%s: 行き先のないリンクです: %s' % (name, link))
     shutil.rmtree(OUT, ignore_errors=True)
-    OUT.mkdir(parents=True)
+    (OUT / 'images').mkdir(parents=True)
+    for image in images:
+        shutil.copyfile(image, OUT / 'images' / image.name)
     for name, (title, body, heads) in built.items():
         (OUT / (name + '.html')).write_text(page(name, title, body, heads, version), encoding='utf-8', newline='\n')
     (OUT / 'search.js').write_text('window.PAGES=' + json.dumps(index, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8', newline='\n')
