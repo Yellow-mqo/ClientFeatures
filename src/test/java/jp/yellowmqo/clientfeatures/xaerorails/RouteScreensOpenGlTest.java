@@ -676,6 +676,16 @@ public class RouteScreensOpenGlTest {
                     mini(atX, atZ, zoom, turn); assertEquals("交互に描いても名前が変わりません", before, RouteMap.stamp(scene));
                 }
                 assertNull("全画面地図の配置には触れません", RouteMap.layout);
+                // 動いても、名前は地図の同じ場所に残ります。見えている範囲には寄せません。
+                Map<String, String> places = places(scene);
+                for (int step = 1; step <= 4; step++) {
+                    double movedX = atX + step * 40 / zoom;
+                    for (int still = 0; still < 3; Thread.sleep(20)) { mini(movedX, atZ, zoom, turn); still = RouteMap.settled(scene) ? still + 1 : 0; }
+                    int same = 0;
+                    for (Map.Entry<String, String> place : places(scene).entrySet()) if (places.containsKey(place.getKey())) { assertEquals(place.getValue(), places.get(place.getKey())); same++; }
+                    assertTrue(same > 0);
+                }
+                for (int still = 0; still < 3; Thread.sleep(20)) { mini(atX, atZ, zoom, turn); still = RouteMap.settled(scene) ? still + 1 : 0; }
                 BufferedImage image = capture(() -> mini(atX, atZ, zoom, turn), "minimap-" + (int) turn + "-" + zoom);
                 int coloured = 0;
                 for (int py = HEIGHT / 2 - 120; py < HEIGHT / 2 + 120; py++) for (int px = WIDTH / 2 - 120; px < WIDTH / 2 + 120; px++) if ((image.getRGB(px, py) & 0xFFFFFF) != (image.getRGB(0, 0) & 0xFFFFFF)) coloured++;
@@ -703,6 +713,15 @@ public class RouteScreensOpenGlTest {
                 if (!terrain) for (int i = 0; i < area.size; i++) for (int j = 0; j < area.size; j++) assertEquals("縁や文字の周りも透けません", 255, image.getRGB(i, j) >>> 24);
             }
         } finally { field(XaeroRails.class, "settings").set(null, null); XaeroRails.routes = null; XaeroRails.store = null; field(JourneyMinimap.class, "target").set(null, null); }
+    }
+    /** 区画と路線ごとの、名前を置いた地図の上の場所です。 */
+    private static Map<String, String> places(RouteMap.Scene scene) throws Exception {
+        Map<String, String> result = new HashMap<String, String>();
+        for (RouteLabels.Label label : ((StationNames.State) field(RouteMap.Scene.class, "names").get(scene)).labels) {
+            double x = label.line.x[label.point] * label.scale(), z = label.line.z[label.point] * label.scale();
+            result.put(label.name.caption.name + "/" + label.line.route.source.name + "/" + StationNames.tile(x) + "/" + StationNames.tile(z), label.point + "/" + label.dx + "/" + label.dy);
+        }
+        return result;
     }
     private static void mini(double x, double z, double zoom, double turn) {
         GL11.glPushMatrix(); GL11.glScaled(1.0 / SCALE, 1.0 / SCALE, 1); GL11.glTranslated(WIDTH / 2, HEIGHT / 2, 0);

@@ -66,6 +66,7 @@ public class ExampleSettingsTest {
             for (RailMap.Target target : RailMap.Target.values()) {
                 check(example, target.prefix() + "railWidth", RailMapOptions.DEFAULT_WIDTH);
                 check(example, target.prefix() + "minimap", RailMapOptions.DEFAULT_MINIMAP);
+                for (RailMapOptions.Item item : RailMapOptions.Item.values()) check(example, target.prefix() + item.key, item.initial);
                 check(example, target.prefix() + "theme", BaseTheme.key(RailMapOptions.DEFAULT.choice));
             }
             check(example, Utilities.ENABLED_KEY, Utilities.enabled());

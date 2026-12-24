@@ -43,6 +43,20 @@ public final class RailMapOptions {
             return fallback;
         }
     }
+    /** ミニマップの表示項目です。SYNCが有効な間は、ほかの項目の代わりに全画面地図で選んでいる内容を使います。 */
+    public enum Item {
+        SYNC("全画面地図と同期", "sync", true), TERRAIN("地形", "terrain", true), RAILS("線路", "rails", false), ROUTES("路線図", "routes", false),
+        STATION_NAMES("駅名", "stationNames", false), ROUTE_NAMES("路線名", "routeNames", false);
+        public final String label, key;
+        public final boolean initial;
+        Item(String label, String key, boolean initial) { this.label = label; this.key = "minimap." + key; this.initial = initial; }
+    }
+    public static final Set<Item> DEFAULT_ITEMS;
+    static {
+        EnumSet<Item> items = EnumSet.noneOf(Item.class);
+        for (Item item : Item.values()) if (item.initial) items.add(item);
+        DEFAULT_ITEMS = Collections.unmodifiableSet(items);
+    }
     public static final int MIN_WIDTH = 1, MAX_WIDTH = 8, DEFAULT_WIDTH = 2;
     public static final boolean DEFAULT_MINIMAP = false;
     public static final RailMapOptions DEFAULT = new RailMapOptions(BaseTheme.AUTO, DEFAULT_WIDTH, Collections.<String, Boolean>emptyMap());
@@ -59,15 +73,19 @@ public final class RailMapOptions {
     /** 実際に使うテーマです。自動なら、この設定を読んだ時点の本体設定のテーマです。 */
     public final Tone theme;
     public final int width;
-    /** 全画面地図で選んでいる内容を、ミニマップにも表示するかどうかです。 */
+    /** ミニマップにも表示するかどうかです。 */
     public final boolean minimap;
+    /** 有効にしている、ミニマップの表示項目です。 */
+    public final Set<Item> items;
     /** 表示・非表示を自分で選んだモデルです。 */
     public final Map<String, Boolean> models;
 
     public RailMapOptions(Tone theme, int width, Map<String, Boolean> models) { this(theme.ordinal(), width, models); }
     public RailMapOptions(int choice, int width, Map<String, Boolean> models) { this(choice, width, DEFAULT_MINIMAP, models); }
-    public RailMapOptions(int choice, int width, boolean minimap, Map<String, Boolean> models) {
+    public RailMapOptions(int choice, int width, boolean minimap, Map<String, Boolean> models) { this(choice, width, minimap, DEFAULT_ITEMS, models); }
+    public RailMapOptions(int choice, int width, boolean minimap, Set<Item> items, Map<String, Boolean> models) {
         this.minimap = minimap;
+        EnumSet<Item> copy = EnumSet.noneOf(Item.class); copy.addAll(items); this.items = Collections.unmodifiableSet(copy);
         this.choice = choice; this.theme = Tone.shade(BaseTheme.resolve(choice)); this.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
         this.models = Collections.unmodifiableMap(new TreeMap<String, Boolean>(models));
     }
@@ -81,7 +99,12 @@ public final class RailMapOptions {
     /** モデルの選択は共通のcommonから、ほかは地図ごとのprefixから読みます。 */
     static RailMapOptions read(Properties values, String common, String prefix) {
         return new RailMapOptions(shade(values.getProperty(prefix + "theme"), BaseTheme.AUTO), width(values.getProperty(prefix + "railWidth")),
-            Boolean.parseBoolean(values.getProperty(prefix + "minimap", Boolean.toString(DEFAULT_MINIMAP))), models(values, common));
+            Boolean.parseBoolean(values.getProperty(prefix + "minimap", Boolean.toString(DEFAULT_MINIMAP))), items(values, prefix), models(values, common));
+    }
+    private static Set<Item> items(Properties values, String prefix) {
+        EnumSet<Item> items = EnumSet.noneOf(Item.class);
+        for (Item item : Item.values()) if (Boolean.parseBoolean(values.getProperty(prefix + item.key, Boolean.toString(item.initial)))) items.add(item);
+        return items;
     }
     private static Map<String, Boolean> models(Properties values, String prefix) {
         Map<String, Boolean> models = new TreeMap<String, Boolean>();
@@ -98,6 +121,7 @@ public final class RailMapOptions {
         values.setProperty(prefix + "theme", BaseTheme.key(choice));
         values.setProperty(prefix + "railWidth", Integer.toString(width));
         values.setProperty(prefix + "minimap", Boolean.toString(minimap));
+        for (Item item : Item.values()) values.setProperty(prefix + item.key, Boolean.toString(items.contains(item)));
     }
     /** 0.31.7以前の、地図の上で変えていた設定(config/xaero-rail-map.properties)を読みます。 */
     static RailMapOptions old(Properties values) {
@@ -109,7 +133,7 @@ public final class RailMapOptions {
     @Override public boolean equals(Object value) {
         if (!(value instanceof RailMapOptions)) return false;
         RailMapOptions other = (RailMapOptions) value;
-        return choice == other.choice && theme == other.theme && width == other.width && minimap == other.minimap && models.equals(other.models);
+        return choice == other.choice && theme == other.theme && width == other.width && minimap == other.minimap && items.equals(other.items) && models.equals(other.models);
     }
-    @Override public int hashCode() { return Objects.hash(choice, theme, width, minimap, models); }
+    @Override public int hashCode() { return Objects.hash(choice, theme, width, minimap, items, models); }
 }

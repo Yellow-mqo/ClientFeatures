@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 import org.apache.logging.log4j.LogManager;
 import org.lwjgl.opengl.GL11;
 
-/** 全画面地図で選んでいる線路と路線図を、ミニマップへ描きます。Xaeroのミニマップには直接、JourneyMapには画像(JourneyMinimap)で重ねます。 */
+/** 線路と路線図を、ミニマップへ描きます。Xaeroのミニマップには直接、JourneyMapには画像(JourneyMinimap)で重ねます。 */
 public final class RailMinimap {
     /** Xaeroのミニマップで、描く基準の位置を変える間隔(ピクセル)です。動くたびに路線名を置き直さないようにします。 */
     static final int CELL = 64;

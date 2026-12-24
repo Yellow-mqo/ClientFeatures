@@ -129,8 +129,16 @@ public class RailMinimapOpenGlTest extends RailMapCanvas {
         assertEquals(255, overlay.getImage().getImage().getRGB(3, 3) >>> 24);
         settings.show(RailMapSettings.Layer.TERRAIN, true); settings.show(RailMapSettings.Layer.RAILS, false); tick(minimap, 1); assertTrue("選んでいる項目がなければ消します", shown.isEmpty());
         settings.show(RailMapSettings.Layer.RAILS, true); tick(minimap, 1); assertFalse(shown.isEmpty());
+        // 同期しなければ、全画面地図の選択と関係なく、ミニマップの項目で決めます。
+        items(RailMapOptions.Item.TERRAIN); tick(minimap, 1); assertTrue(shown.isEmpty());
+        settings.show(RailMapSettings.Layer.RAILS, false); items(RailMapOptions.Item.RAILS, RailMapOptions.Item.TERRAIN); tick(minimap, 1); assertFalse(shown.isEmpty());
+        assertFalse("全画面地図の選択は変えません", settings.shown(RailMapSettings.Layer.RAILS)); settings.show(RailMapSettings.Layer.RAILS, true);
         choose(false); tick(minimap, 1); assertTrue(shown.isEmpty());
         choose(true); tick(minimap, 1); minecraft.theWorld = null; tick(minimap, 1); assertTrue("ワールドを出たら消します", shown.isEmpty());
+    }
+    private static void items(RailMapOptions.Item... items) {
+        RailMapOptions options = new RailMapOptions(BaseTheme.AUTO, 2, true, new HashSet<RailMapOptions.Item>(Arrays.asList(items)), Collections.<String, Boolean>emptyMap());
+        RailMap.setOptions(options, options);
     }
     private static void choose(boolean value) {
         // journeyMapSettingsがない間は、Xaeroの設定を使います。

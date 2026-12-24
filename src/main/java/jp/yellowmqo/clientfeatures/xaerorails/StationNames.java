@@ -130,12 +130,19 @@ final class StationNames {
     private static void drawRouteNames(FontRenderer font, RouteLayout current, double[] camera, double width, int text, double size, double reachX, double reachZ, boolean unbuilt, RailMapOptions.Tone tone, boolean stations) {
         if (labelJob != null && labelJob.isDone()) { List<RouteLabels.Label> next = RouteMap.result(labelJob); labelJob = null; if (next != null) { labels = next; labelLayout = current; } }
         double height = Math.round((font.FONT_HEIGHT + 3) * size);
-        String key = RouteMap.layoutNumber + "/" + camera[0] + "/" + camera[1] + "/" + camera[2] + "/" + width + "/" + size + "/" + reachX + "/" + reachZ + "/" + unbuilt + "/" + (stations && names != null ? names.key : "") + "/" + RouteMap.waypointMarks.size() + "/" + RouteMap.waypointsVersion;
+        // 固定するときは、区画をまたぐまで計算し直しません。名前は区画の中に収まるため、範囲にかかる区画だけで足ります。
+        int left = tile(camera[0] * camera[2] - reachX), right = tile(camera[0] * camera[2] + reachX), up = tile(camera[1] * camera[2] - reachZ), down = tile(camera[1] * camera[2] + reachZ);
+        String key = RouteMap.layoutNumber + "/" + (fixed ? left + "/" + right + "/" + up + "/" + down : camera[0] + "/" + camera[1]) + "/" + camera[2] + "/" + width + "/" + size + "/" + reachX + "/" + reachZ + "/" + unbuilt + "/" + (stations && names != null ? names.key : "") + "/" + RouteMap.waypointMarks.size() + "/" + RouteMap.waypointsVersion;
         if (labelJob == null && !key.equals(labelKey)) {
             labelKey = key;
-            RouteLabels.View view = new RouteLabels.View(camera[0], camera[1], camera[2], width, reachX, reachZ, unbuilt);
-            block(view, RouteMap.shown, stations && names != null ? names : null);
-            for (RouteWaypoints.Mark mark : RouteMap.waypointMarks) {
+            List<RouteLabels.View> views = new ArrayList<RouteLabels.View>();
+            if (!fixed) views.add(new RouteLabels.View(camera[0], camera[1], camera[2], width, reachX, reachZ, unbuilt));
+            else for (int tileZ = up; tileZ <= down; tileZ++) for (int tileX = left; tileX <= right; tileX++)
+                views.add(new RouteLabels.View((tileX + 0.5) * TILE / camera[2], (tileZ + 0.5) * TILE / camera[2], camera[2], width, TILE / 2.0, TILE / 2.0, unbuilt));
+            for (RouteLabels.View view : views) view.spread = fixed;
+            for (RouteLabels.View view : views) block(view, RouteMap.shown, stations && names != null ? names : null);
+            // ミニマップの印は地図のMODが描くため、避けるのは1つの範囲で置くときだけです。
+            for (RouteLabels.View view : views) for (RouteWaypoints.Mark mark : RouteMap.waypointMarks) {
                 view.blocked.add(new double[] {mark.x - mark.radius, mark.y - mark.radius, mark.x + mark.radius, mark.y + mark.radius});
                 if (mark.named) view.blocked.add(new double[] {mark.left, mark.top, mark.left + mark.width, mark.top + mark.height});
             }
@@ -144,8 +151,13 @@ final class StationNames {
                 double badge = RouteBadge.symbol(line.route).isEmpty() ? 0 : height, name = caption.name.isEmpty() ? 0 : (font.getStringWidth(caption.name) + 2) * size;
                 if (badge + name > 0) wanted.add(new RouteLabels.Name(line, caption, badge + name));
             }
-            List<RouteLabels.Label> previous = labels;
-            labelJob = LABELER.submit(() -> RouteLabels.place(view, current, wanted, height, width / 2 + text * 2, previous));
+            // 固定するときは、どこから来ても同じ場所になるよう、前の場所を使いません。
+            List<RouteLabels.Label> previous = fixed ? Collections.<RouteLabels.Label>emptyList() : labels;
+            labelJob = LABELER.submit(() -> {
+                List<RouteLabels.Label> placed = new ArrayList<RouteLabels.Label>();
+                for (RouteLabels.View view : views) placed.addAll(RouteLabels.place(view, current, wanted, height, width / 2 + text * 2, previous));
+                return placed;
+            });
         }
         for (RouteLabels.Label label : labels) {
             RouteLayout.Line line = label.line;
@@ -163,6 +175,7 @@ final class StationNames {
         }
         RoutePainter.opacity = 1;
     }
+    static int tile(double at) { return (int) Math.floor(at / TILE); }
     private static boolean overlaps(List<double[]> drawn, double x, double y, double width, double height) {
         for (double[] each : drawn) if (x < each[2] && each[0] < x + width && y < each[3] && each[1] < y + height) return true;
         drawn.add(new double[] {x, y, x + width, y + height});
@@ -230,6 +243,13 @@ final class StationNames {
      * Angelicaは文字を描くとき重ね方を自分の設定に変え、滑らかな縁の半透明で描く先の濃さを上書きするため、後で重ねるゲームの画面が縁から透けます。
      */
     static boolean solid;
+    /**
+     * 路線名を、見えている範囲に寄せず、地図の決まった場所に置くかどうかです。
+     * 狭いミニマップで寄せると、通る路線すべての名前が集まって線を隠すため、はみ出した名前は端で切ります。
+     */
+    static boolean fixed;
+    /** 路線名の場所を決める区画の大きさ(ピクセル)です。各路線の名前を、1つの区画に1つずつ置きます。 */
+    static final int TILE = 512;
     /** 文字の幅はクライアントスレッドで測ります。 */
     static Names collect(ToIntFunction<String> font, int height, Collection<RouteLayout.Station> stations, double scale, double width, int text, double size) {
         Names result = new Names();

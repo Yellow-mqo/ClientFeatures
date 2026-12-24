@@ -202,7 +202,7 @@ final class RouteMap {
         try {
             GL11.glScaled(1 / camera[2], 1 / camera[2], 1);
             GlyphPages.check(mc.getTextureManager());
-            RoutePainter.layered = map.mini(); StationNames.solid = map.solid(); RoutePainter.turn = map.turn(); StationNames.scale = map.names();
+            RoutePainter.layered = map.mini(); StationNames.solid = map.solid(); StationNames.fixed = map.mini(); RoutePainter.turn = map.turn(); StationNames.scale = map.names();
             RoutePainter.begin();
             if (!terrain && !map.mini()) RoutePainter.box(-reachX - 1, -reachZ - 1, reachX * 2 + 2, reachZ * 2 + 2, settings.theme().map, 1);
             // 登録の目印になるよう、登録中と、まだ路線がないときは、隠している線路も細く描きます。
@@ -237,7 +237,7 @@ final class RouteMap {
             drawWaypoints(mc.fontRenderer, map, text, camera, nameSize, settings.theme());
             if (editing) RouteEditPainter.drawEditing(camera, RouteEditPoints.pointer(map, camera), width, text, reachX, reachZ);
             else if (hovered != null) highlight(mc.fontRenderer, hovered, settings.shown(RailMapSettings.Text.STATIONS) ? StationNames.names : null, camera, width, text, StationNames.textSize(text, settings.size(RailMapSettings.Text.STATIONS)), settings.theme());
-        } finally { RoutePainter.opacity = 1; RoutePainter.layered = false; StationNames.solid = false; RoutePainter.turn = 0; StationNames.scale = 1; RoutePainter.end(); GL11.glPopMatrix(); GL11.glPopAttrib(); }
+        } finally { RoutePainter.opacity = 1; RoutePainter.layered = false; StationNames.solid = false; StationNames.fixed = false; RoutePainter.turn = 0; StationNames.scale = 1; RoutePainter.end(); GL11.glPopMatrix(); GL11.glPopAttrib(); }
     }
     /** 描く内容が変わると変わる値です。計算は別のスレッドで進むため、画像に写したものを作り直すかどうかの判断に使います。 */
     static String stamp(Scene scene) { return scene.names == null ? "" : scene.number + "/" + scene.shownKey + "/" + System.identityHashCode(scene.names.names) + "/" + System.identityHashCode(scene.names.labels); }

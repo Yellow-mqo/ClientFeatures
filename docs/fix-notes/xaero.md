@@ -11,6 +11,14 @@
 - 設定の独立(0.32.2.3): Rail MapをXaero Toolsから取り出し、`features.properties`のキーを`xaerotools.railMap*`から`railmap.*`へ移した(`core/RailMap`)。それより前の節にあるXaero Toolsの「Rail Map」タブは、今はRail Mapの詳細設定。
 - 0.31.7以前の設定の取り込みは、`railmap`の項目が有効・無効しかなく、`xaero-rail-map.properties`があるだけで働く作りだと、今の版が書いたファイルを以前の設定と読み違えてテーマをライトに変える。以前の項目があるときだけ読む(`RailStoreTest.theMapSettingsFileIsNotImportedAsOldOptions`)。
 
+## ミニマップが路線名であふれる: Rail Map (0.32.2.6)
+
+- 症状: ミニマップに路線名が集まり、線や地形が見にくい。
+- 原因: `RouteLabels`は、見えている範囲を通る路線すべての名前を、範囲の内側へ寄せて置く。全画面地図のための動きで、狭いミニマップでは名前が範囲を埋める。
+- 修正: ミニマップでは範囲へ寄せず、512ピクセル四方の区画ごとに決まった場所へ置く。区画の中央に名前が集まらないよう、並んで走る路線の名前は線に沿って散らす。
+- 影響: Xaeroのミニマップと、JourneyMapの画像に効く。全画面地図の置き方は変えていない。区画をまたぐまで計算し直さないため、動いている間の計算も減る。
+- 確認: `RouteScreensOpenGlTest.drawsTheRouteMapOnTheMinimaps`で、動いても同じ区画の名前の場所が変わらないことを見る。実ゲームでは未確認。
+
 ## ミニマップの路線名の縁取りが透ける: Rail Map (0.32.2.5)
 
 - 症状: Xaeroのミニマップだけ、路線名の縁取りからゲームの画面が透ける。0.32.2.4の実ゲームの画像で確認した。

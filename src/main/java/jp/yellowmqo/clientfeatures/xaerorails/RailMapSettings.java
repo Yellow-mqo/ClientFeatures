@@ -70,9 +70,14 @@ final class RailMapSettings {
         try { unbuilt = Unbuilt.valueOf(values.getProperty("unbuiltStyle", unbuilt.name())); } catch (IllegalArgumentException ignored) { }
     }
 
-    boolean shown(Layer layer) { return layers.contains(layer); }
+    /** ミニマップを描いている間は、同期していなければミニマップの表示項目で決めます。 */
+    boolean shown(Layer layer) {
+        if (!apart() || layer == Layer.WAYPOINTS) return layers.contains(layer);
+        return options().items.contains(layer == Layer.TERRAIN ? RailMapOptions.Item.TERRAIN : layer == Layer.RAILS ? RailMapOptions.Item.RAILS : RailMapOptions.Item.ROUTES);
+    }
+    private boolean apart() { return XaeroRails.minimap && !options().items.contains(RailMapOptions.Item.SYNC); }
     void show(Layer layer, boolean value) { if (value) layers.add(layer); else layers.remove(layer); }
-    boolean shown(Text text) { return texts.contains(text); }
+    boolean shown(Text text) { return apart() ? options().items.contains(text == Text.STATIONS ? RailMapOptions.Item.STATION_NAMES : RailMapOptions.Item.ROUTE_NAMES) : texts.contains(text); }
     void show(Text text, boolean value) { if (value) texts.add(text); else texts.remove(text); }
     /** 名前の大きさ(%)です。 */
     int size(Text text) { return sizes[text.ordinal()]; }
@@ -83,10 +88,15 @@ final class RailMapSettings {
     /** 地図の背景・駅名・駅のメニューの色です。 */
     RailMapOptions.Tone theme() { return options().theme; }
     int width() { return options().width; }
-    /** ミニマップにも同じ内容を表示するかどうかです。 */
+    /** ミニマップにも表示するかどうかです。 */
     boolean minimap() { return options().minimap; }
     /** 見た目を決める値をまとめたものです。変わったかどうかの判断に使います。 */
-    String stamp() { return layers + "/" + texts + "/" + Arrays.toString(sizes) + "/" + unbuilt + "/" + theme() + "/" + width(); }
+    String stamp() {
+        StringBuilder items = new StringBuilder();
+        for (Layer layer : Layer.values()) items.append(shown(layer) ? 1 : 0);
+        for (Text text : Text.values()) items.append(shown(text) ? 1 : 0);
+        return items + "/" + Arrays.toString(sizes) + "/" + unbuilt + "/" + theme() + "/" + width();
+    }
     /** モデルの選択が変わるたびに増えます。 */
     int version() { return RailMap.version(); }
     /** 重ねて設置したモデルのうち1つでも表示するものがあれば、線路として扱います。 */

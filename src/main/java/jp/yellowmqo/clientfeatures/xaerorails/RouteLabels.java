@@ -14,6 +14,8 @@ final class RouteLabels {
         final double width;
         /** 最後に調べた、線を続けて描く区間です。 */
         private int runFrom = 1, runTo;
+        /** 場所を探し始める位置の、見えている部分の中での割合です。 */
+        private double start = 0.5;
         Name(RouteLayout.Line line, RouteLayout.Caption caption, double width) { this.line = line; this.caption = caption; this.width = width; }
         boolean same(Name other) { return line.route.source == other.line.route.source && line.part == other.line.part && caption.name.equals(other.caption.name); }
     }
@@ -25,6 +27,7 @@ final class RouteLabels {
         final double dx, dy, width;
         /** 置いたときの点と、拡大率・線の太さ・文字の高さ・線との間です。どれも同じ間は、置いた場所を変えません。 */
         private final double score, scale, lineWidth, height, gap;
+        double scale() { return scale; }
         Label(Name name, int point, int side, double dx, double dy, double score, View view, double height, double gap) {
             this.name = name; this.line = name.line; this.point = point; this.side = side; this.dx = dx; this.dy = dy; this.width = name.width;
             this.score = score; scale = view.scale; lineWidth = view.width; this.height = height; this.gap = gap;
@@ -34,6 +37,8 @@ final class RouteLabels {
     static final class View {
         final double cameraX, cameraZ, scale, width, reachX, reachZ;
         final boolean unbuilt;
+        /** 並んで走る路線の名前を1か所に集めず、線に沿って散らすかどうかです。 */
+        boolean spread;
         /** 駅名と駅の印の範囲(x0, y0, x1, y1)です。 */
         final List<double[]> blocked = new ArrayList<double[]>();
         View(double cameraX, double cameraZ, double scale, double width, double reachX, double reachZ, boolean unbuilt) {
@@ -144,6 +149,17 @@ final class RouteLabels {
         List<Name> order = new ArrayList<Name>(points.keySet());
         // 置ける場所の少ない路線から選びます。少しの移動で順番が変わらないよう、数は2倍ごとにまとめます。枝は、本線に置けなかったときだけ使います。
         order.sort(Comparator.<Name>comparingInt(name -> name.line.part == 0 ? 0 : 1).thenComparingInt(name -> 32 - Integer.numberOfLeadingZeros(points.get(name).length)));
+        if (view.spread) {
+            int count = 0, index = 0;
+            for (Name name : order) if (name.line.part == 0) count++;
+            for (Name name : order) {
+                int[] each = points.get(name);
+                int first = each[0], last = each[each.length - 1];
+                double start = (index++ % Math.max(1, count) + 0.5) / Math.max(1, count);
+                // 点の順は路線ごとに違うため、画面での向きを揃えて数えます。
+                name.start = view.x(name.line, first) + view.y(name.line, first) > view.x(name.line, last) + view.y(name.line, last) ? 1 - start : start;
+            }
+        }
         List<double[]> occupied = new ArrayList<double[]>(view.blocked);
         List<Label> result = new ArrayList<Label>();
         Map<Name, Label> kept = new IdentityHashMap<Name, Label>();
@@ -183,8 +199,8 @@ final class RouteLabels {
         for (int anchor = -1; anchor < count; anchor++) {
             boolean kept = anchor < 0;
             if (kept && (before == null || end(name, before.point, height) != ends || Arrays.binarySearch(points, before.point) < 0 && !near(line, before.point))) continue;
-            // 見えている部分の中央から、両端へ順に試します。
-            double at = points.length * (0.5 + ((anchor + 1) / 2 * 2.0 / count * (anchor % 2 == 0 ? 0.5 : -0.5)));
+            // 見えている部分の中央か、散らすときに割り当てた位置から、両側へ順に試します。
+            double share = name.start + (anchor + 1) / 2 * 2.0 / count * (anchor % 2 == 0 ? 0.5 : -0.5), at = points.length * (share - Math.floor(share));
             int point = kept ? before.point : points[(int) Math.max(0, Math.min(points.length - 1, at))];
             double x = view.x(line, point), y = view.y(line, point);
             for (int side = 0; side < SIDES.length; side++) {

@@ -77,12 +77,18 @@ public class RailMapScreenTest {
             assertEquals(route, SettingsNavigation.selection(page));
             most(page, RailMapScreen.THEME + index); most(page, RailMapScreen.WIDTH + index);
             page.actionPerformed(new GuiButton(RailMapScreen.MINIMAP + index, 0, 0, ""));
-            RailMapOptions wanted = new RailMapOptions(RailMapOptions.Tone.MIDNIGHT.ordinal(), RailMapOptions.MAX_WIDTH, true, RailMapOptions.DEFAULT.models);
+            // 同期している間は、個別の項目を変えられません。
+            press(page, RailMapOptions.Item.RAILS, index); assertEquals(RailMapOptions.DEFAULT_ITEMS, page.optionsDraft(target).items);
+            press(page, RailMapOptions.Item.SYNC, index); press(page, RailMapOptions.Item.STATION_NAMES, index);
+            assertFalse("路線図がなければ名前は選べません", page.optionsDraft(target).items.contains(RailMapOptions.Item.STATION_NAMES));
+            for (RailMapOptions.Item item : RailMapOptions.Item.values()) if (item != RailMapOptions.Item.SYNC) press(page, item, index);
+            RailMapOptions wanted = new RailMapOptions(RailMapOptions.Tone.MIDNIGHT.ordinal(), RailMapOptions.MAX_WIDTH, true,
+                EnumSet.of(RailMapOptions.Item.RAILS, RailMapOptions.Item.ROUTES, RailMapOptions.Item.STATION_NAMES, RailMapOptions.Item.ROUTE_NAMES), RailMapOptions.DEFAULT.models);
             assertEquals(wanted, page.optionsDraft(target)); assertEquals(RailMapOptions.DEFAULT, page.optionsDraft(other));
             SettingsScreen away = SettingsNavigation.navigate(page, "TitleCanvas/0");
             Set<String> labels = new TreeSet<String>();
             for (PendingChange change : SettingsSession.pendingChanges(away)) { labels.add(change.label); assertEquals(route, change.route); assertSame(page, change.destination(root)); }
-            assertEquals(new TreeSet<String>(Arrays.asList(tab + "テーマ", tab + "線の太さ", tab + "ミニマップに表示")), labels);
+            assertEquals(new TreeSet<String>(Arrays.asList(tab + "テーマ", tab + "線の太さ", tab + "ミニマップに表示", tab + "ミニマップを全画面地図と同期", tab + "ミニマップの地形", tab + "ミニマップの線路", tab + "ミニマップの路線図", tab + "ミニマップの駅名", tab + "ミニマップの路線名")), labels);
             assertArrayEquals(original, Files.readAllBytes(file.toPath()));
             SettingsSession.completePage(page); SettingsSession.applyChanges(root); UnifiedConfig.initialize(file);
             assertEquals(wanted, RailMap.options(target)); assertEquals(RailMapOptions.DEFAULT, RailMap.options(other));
@@ -90,6 +96,27 @@ public class RailMapScreenTest {
             again.resetSetting(SettingsScreen.ALL_SETTINGS); assertEquals(RailMapOptions.DEFAULT, again.optionsDraft(target));
             SettingsSession.cancelChanges(); assertEquals(wanted, RailMap.options(target));
             RailMap.setOptions(RailMapOptions.DEFAULT, RailMapOptions.DEFAULT);
+        }
+    }
+    private static void press(RailMapScreen page, RailMapOptions.Item item, int target) { page.actionPerformed(new GuiButton(RailMapScreen.id(item, target), 0, 0, "")); }
+    /** 小さい画面では並びを変えず、スクロールですべての行に届きます。未保存の警告から移動した行も見えます。 */
+    @Test public void everyRowIsReachedByScrollingOnASmallWindow() throws Exception {
+        for (int[] size : new int[][] {{320, 170}, {320, 216}, {427, 240}, {960, 540}}) {
+            RailMapScreen page = page(XAERO_ROUTE);
+            page.width = size[0]; page.height = size[1]; page.initGui();
+            Set<Integer> seen = new TreeSet<Integer>(), all = new TreeSet<Integer>();
+            for (int step = 0; step < 8; step++) {
+                for (GuiButton button : buttons(page)) if (RailMapScreen.rowY(button.id) >= 0) {
+                    all.add(button.id);
+                    if (button.visible) { seen.add(button.id); assertTrue(button.yPosition + button.height <= size[1] - 63); }
+                }
+                page.scrollBy(MinecraftFixesScreen.ROW); page.initGui();
+            }
+            assertEquals(9, all.size()); assertEquals(all, seen);
+            for (int id : all) {
+                page.focusSetting(id); page.initGui();
+                for (GuiButton button : buttons(page)) if (button.id == id) assertTrue(size[1] + " " + id, button.visible);
+            }
         }
     }
     @Test public void modelsAreSharedByBothMaps() throws Exception {

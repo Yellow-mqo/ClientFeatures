@@ -70,11 +70,14 @@ public final class XaeroRails {
     static RailMapSettings settings() { return target == RailMap.Target.JOURNEYMAP && journeyMapSettings != null ? journeyMapSettings : settings; }
     /** 今の地図の、設定画面で変える設定です。 */
     static RailMapOptions options() { return RailMap.options(target); }
+    /** ミニマップを描いている間かどうかです。表示する項目を、全画面地図と分けるために使います。 */
+    static boolean minimap;
     /** ミニマップを描く間だけ、その地図のMODの設定を使います。最後に開いた全画面地図の設定は変えません。 */
     static void during(RailMap.Target value, Runnable task) {
         RailMap.Target before = target;
-        target = value;
-        try { task.run(); } finally { target = before; }
+        boolean outer = minimap;
+        target = value; minimap = true;
+        try { task.run(); } finally { target = before; minimap = outer; }
     }
     /** 開く画面が全画面地図なら、その地図の設定へ切り替えます。ほかの画面では変えません。 */
     static void choose(GuiScreen screen) {
