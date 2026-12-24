@@ -1,12 +1,12 @@
-/* 色は、先頭の画像の草地・空・橙の線から取っています。 */
+/* 地と文字は無彩色です。色は、リンクの緑と、線・検索の印の橙だけに使います。 */
 :root {
-  --ground: #ffffff; --panel: #f1f5f1; --ink: #1c2620; --muted: #5a6a60; --line: #d5ded7;
-  --link: #1f6b3a; --accent: #c98f52; --code: #e8eee9; --mark: #ffe2b8;
+  --ground: #ffffff; --panel: #f4f4f4; --ink: #222222; --muted: #636363; --line: #dadada;
+  --link: #1f6b3a; --accent: #c98f52; --code: #ececec; --mark: #ffe2b8;
   --font: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #181818; --panel: #212121; --ink: #e2e9e4; --muted: #9aaba0; --line: #383838;
+    --ground: #181818; --panel: #212121; --ink: #e6e6e6; --muted: #a6a6a6; --line: #383838;
     --link: #8ccf9f; --accent: #d9a066; --code: #2b2b2b; --mark: #5c4320;
   }
 }
