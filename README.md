@@ -2,6 +2,8 @@
 
 ![Client Features](docs/images/client-features.jpg)
 
+**[説明書を見る](https://yellow-mqo.github.io/hagiya_denso/client-features/)**
+
 Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです。FPS表示・明るさ補正・フリーカメラ・起動画面やタイトル画面の装飾・チャットの補助・RTMの運転席の操作・地下地図・不具合の補正などを、共通の設定画面と設定ファイルにまとめています。
 
 - [使い方](USAGE.md)
