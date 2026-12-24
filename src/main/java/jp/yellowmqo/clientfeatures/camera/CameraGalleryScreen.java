@@ -45,7 +45,7 @@ public final class CameraGalleryScreen extends GuiScreen {
     private static final long THUMBNAIL_PIXELS = 32L << 20;
     /** 拡大したときに読み直す画像の一辺の上限と、その段階です。 */
     private static final int DETAIL_SIZE = 4096, DETAIL_LEVEL = 1 << 20;
-    private static final int BACKGROUND = 0xFF0D0F12, WORLD_SHADE = 0x60000000, EMPTY = 0x60000000, NEIGHBOR = 0xFF808080, SERIES_SHADE = 0xFFA0A0A0;
+    private static final int BACKGROUND = 0xFF0F0F0F, WORLD_SHADE = 0x60000000, EMPTY = 0x60000000, NEIGHBOR = 0xFF808080, SERIES_SHADE = 0xFFA0A0A0;
     /** 前後の写真を、表示中の写真の枠に収まる大きさから縮める割合です。 */
     private static final double NEIGHBOR_SCALE = 0.85;
     private static final int MIN_ROW = 32, DEFAULT_ROW = 84;
