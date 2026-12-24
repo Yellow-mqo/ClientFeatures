@@ -11,7 +11,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 | ページ | 内容 |
 | --- | --- |
 | [設定画面](docs/usage/settings.md) | 設定の保存と取り消し・未保存の警告・色の選び方 |
-| [Camera](docs/usage/camera.md) | 写真の撮り方・連写・OBSへの映像の出力・ギャラリー |
+| [Camera](docs/usage/camera.md) | 操作・撮影の設定・連写・OBSへの映像の出力・ギャラリー |
 | [Chat Layout](docs/usage/chat-layout.md) | チャットの顔の表示と位置の移動 |
 | [DawnCanvas](docs/usage/dawncanvas.md) | 起動画面の配色とロゴ |
 | [Keyboard](docs/usage/keyboard.md) | キーの割り当ての図 |
@@ -31,7 +31,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 3. `mods`フォルダーに`ClientFeatures-1.7.10-0.31.67.jar`を入れます。このプロジェクトでビルドした場合は`build/libs/`にあります。
 4. ゲームを起動します。
 
-更新時は古いClient FeaturesのJARを外してから新しいJARを入れます。単体版のFrameScope、ChatShift、XaeroCaveLayersも外してください。開発用の`-dev.jar`は入れません。
+更新時は古いClient FeaturesのJARを外してから新しいJARを入れます。単体版のFrameScope・ChatShift・XaeroCaveLayersを入れている場合は、それも外してください。
 
 以下の「ゲームフォルダー」は、起動するプロファイルの保存先です。場所はランチャーやプロファイルごとに異なります。
 

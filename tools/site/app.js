@@ -1,7 +1,7 @@
-// 目次の開閉、検索、今読んでいる見出しの表示です。
+// ページ一覧の開閉、検索、目次に戻るボタン、今読んでいる見出しの表示です。
 (() => {
   const menu = document.getElementById('menu'), root = document.documentElement;
-  const toggle = open => { root.classList.toggle('menu-open', open); menu.setAttribute('aria-expanded', open); menu.textContent = open ? '閉じる' : '目次'; };
+  const toggle = open => { root.classList.toggle('menu-open', open); menu.setAttribute('aria-expanded', open); menu.textContent = open ? '閉じる' : 'ページ一覧'; };
   menu.addEventListener('click', () => toggle(!root.classList.contains('menu-open')));
 
   const input = document.getElementById('q'), hits = document.getElementById('hits');
@@ -50,6 +50,10 @@
     }
     if (e.key === 'Enter' && e.target === input && !e.isComposing) hits.querySelector('a')?.click();
   });
+
+  // 目次が画面の上へ隠れている間だけ、目次に戻るボタンを出します。
+  const contents = document.getElementById('contents'), back = document.querySelector('.back');
+  if (contents) new IntersectionObserver(([e]) => back.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 60), { rootMargin: '-60px 0px 0px' }).observe(contents);
 
   const toc = new Map([...document.querySelectorAll('.toc a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
   const heads = [...document.querySelectorAll('main :is(h2, h3)[id]')];

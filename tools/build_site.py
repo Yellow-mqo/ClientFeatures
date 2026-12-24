@@ -138,6 +138,11 @@ def page(name, title, body, heads, version):
     nav = ''.join('<li%s><a href="%s.html"%s>%s</a></li>' % (' class="sub"' if n == 'rail-map' else '', n, ' aria-current="page"' if n == name else '', t) for n, t in PAGES)
     toc = ''.join('<li class="l%d"><a href="#%s">%s</a></li>' % (l, a, inline(t)) for l, a, t in heads)
     toc = '<nav class="toc" aria-label="このページの見出し"><p>このページ</p><ul>%s</ul></nav>' % toc if len(heads) > 1 else ''
+    if toc:
+        # 本文の先頭(最初の見出しの前)にも同じ目次を置き、画面の幅によらず使えるようにします。
+        contents = toc.replace('<nav class="toc" aria-label="このページの見出し"><p>このページ</p>', '<nav class="contents" id="contents" aria-label="このページの目次"><p>このページの目次</p>')
+        body = body.replace('<h2 ', contents + '\n<h2 ', 1)
+    back = '<a class="back" href="#contents">↑ 目次に戻る</a>' if toc else ''
     order = [n for n, _ in PAGES]
     at = order.index(name)
     turn = ''.join('<a class="%s" href="%s.html"><span>%s</span>%s</a>' % (c, order[k], label, NAMES[order[k]])
@@ -160,12 +165,12 @@ def page(name, title, body, heads, version):
 <body>
 <a class="skip" href="#main">本文へ移動</a>
 <header class="top">
-<button id="menu" type="button" aria-expanded="false" aria-controls="side">目次</button>
+<button id="menu" type="button" aria-expanded="false" aria-controls="side">ページ一覧</button>
 <a class="brand" href="index.html">Client Features</a>
 <div class="search" role="search"><input id="q" type="search" placeholder="説明書の中を検索" aria-label="説明書の中を検索" autocomplete="off"><ul id="hits" hidden></ul></div>
 </header>
 <div class="frame">
-<aside id="side"><nav aria-label="目次"><ul>{nav}</ul></nav><p class="version">{version}に対応</p></aside>
+<aside id="side"><nav aria-label="ページ一覧"><ul>{nav}</ul></nav><p class="version">{version}に対応</p></aside>
 <main id="main">
 {banner}
 <h1>{heading}</h1>
@@ -174,6 +179,7 @@ def page(name, title, body, heads, version):
 </main>
 {toc}
 </div>
+{back}
 </body>
 </html>
 '''

@@ -26,7 +26,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 | 機能 | できること | 初期値 | 必要なもの | 説明 |
 | --- | --- | --- | --- | --- |
-| Camera | アイテムを追加しないフリーカメラで写真を撮る。レンズ・露出・ブルーム・被写界深度・シャッターブレ・連写・インターバル撮影・プリセット・撮った写真を見るギャラリー(初期値は無効)など | 無効 | シェーダー併用はOptiFineまたはAngelica、Spout出力は64ビット版のWindows | [使い方](docs/usage/camera.md)・[仕様](docs/spec/camera.md) |
+| Camera | 自由に動かせるカメラで写真を撮る。レンズ・露出・ブルーム・被写界深度・シャッターブレ・連写・インターバル撮影・プリセット・撮った写真を見るギャラリー(初期値は無効)など | 無効 | シェーダー併用はOptiFineまたはAngelica、Spout出力は64ビット版のWindows | [使い方](docs/usage/camera.md)・[仕様](docs/spec/camera.md) |
 | Chat Layout | チャットに送信者の顔を出す・チャット欄を上へ動かす | 無効 | | [使い方](docs/usage/chat-layout.md)・[仕様](docs/spec/chat-layout.md) |
 | DawnCanvas | Forgeの起動画面の配色・ロゴ・文字色を変える | 無効 | | [使い方](docs/usage/dawncanvas.md)・[仕様](docs/spec/dawncanvas.md) |
 | Keyboard | 操作設定にキーボード図を出し、割り当て済み・未使用・重複を色で示す | 無効 | | [使い方](docs/usage/keyboard.md)・[仕様](docs/spec/keyboard.md) |
