@@ -17,7 +17,7 @@ public final class SplashTransformer implements IClassTransformer, Opcodes {
     private static final String THEME = "jp/yellowmqo/clientfeatures/core/Theme";
 
     @Override public byte[] transform(String name, String transformedName, byte[] bytes) {
-        if (bytes == null || !(SPLASH.equals(transformedName) || (SPLASH + "$3").equals(transformedName) || (SPLASH + "$SplashFontRenderer").equals(transformedName))) return bytes;
+        if (bytes == null || !(SPLASH.equals(transformedName) || (SPLASH + "$3").equals(transformedName) || (SPLASH + "$SplashFontRenderer").equals(transformedName) || (SPLASH + "$Texture").equals(transformedName))) return bytes;
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;
@@ -97,6 +97,19 @@ public final class SplashTransformer implements IClassTransformer, Opcodes {
                         changed = true;
                     }
                 }
+            }
+        } else if ((SPLASH + "$Texture").equals(transformedName)) {
+            // 画像を読み込んだ直後、テクスチャへ送る前の画像を受け取ります。読み込みの呼び出しは残し、戻り値だけを補正します。
+            for (MethodNode method : node.methods) if (method.name.equals("<init>")) for (AbstractInsnNode instruction : method.instructions.toArray()) {
+                if (!(instruction instanceof MethodInsnNode)) continue;
+                MethodInsnNode call = (MethodInsnNode) instruction;
+                if (!call.owner.equals("javax/imageio/ImageReader") || !call.name.equals("read") || !call.desc.equals("(I)Ljava/awt/image/BufferedImage;")) continue;
+                InsnList hook = new InsnList();
+                hook.add(new VarInsnNode(ALOAD, 1));
+                hook.add(new MethodInsnNode(INVOKESTATIC, "jp/yellowmqo/clientfeatures/render/SplashLogo", "load",
+                    "(Ljava/awt/image/BufferedImage;Ljava/lang/Object;)Ljava/awt/image/BufferedImage;", false));
+                method.instructions.insert(call, hook);
+                changed = true;
             }
         } else {
             // 専用フォント側で色を補正するため、他MODが追加した起動画面の文字にも反映されます。

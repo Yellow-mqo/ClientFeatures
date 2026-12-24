@@ -658,6 +658,7 @@ public final class CameraScreen extends GuiScreen {
     boolean fullResolutionFrame() { return requested || client.exposing(this) || burstView != null; }
 
     @Override public void drawScreen(int x, int y, float ticks) {
+        CameraStyle.refresh();
         releaseBurst();
         long now = System.nanoTime();
         if (burstView == null && burst.ready(now, requested || client.exposing(this)) && !panel && Display.isActive()) {
@@ -875,7 +876,7 @@ public final class CameraScreen extends GuiScreen {
             int span = fontRendererObj.getStringWidth(line) + 8;
             int left = profiles.info.panelOnLeft ? -span : 0;
             drawRect(left, y - 1, left + span, y + 10, CameraStyle.INFO_BACK);
-            fontRendererObj.drawString(line, left + 4, y, color == 0xFFFFFF ? CameraStyle.TEXT : color);
+            fontRendererObj.drawString(line, left + 4, y, color == 0xFFFFFF ? CameraStyle.ON_PHOTO : color);
             y += 11;
         }
         return y;

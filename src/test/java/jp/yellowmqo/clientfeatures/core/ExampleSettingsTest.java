@@ -47,6 +47,7 @@ public class ExampleSettingsTest {
         File empty = File.createTempFile("features", ".properties");
         try {
             UnifiedConfig.initialize(empty);
+            check(example, BaseTheme.KEY, BaseTheme.key(BaseTheme.current()));
             check(example, "minecraftfixes.enabled", MinecraftFixes.enabled());
             check(example, "minecraftfixes.authenticationRetry", MinecraftFixes.retryEnabled());
             check(example, "minecraftfixes.capeFix", MinecraftFixes.capesEnabled());
@@ -63,7 +64,7 @@ public class ExampleSettingsTest {
             check(example, XaeroTools.WAYPOINTS_KEY, XaeroTools.waypointsEnabled());
             check(example, XaeroTools.RAIL_MAP_KEY, XaeroTools.railMapEnabled());
             check(example, XaeroTools.RAIL_MAP_PREFIX + "railWidth", RailMapOptions.DEFAULT_WIDTH);
-            check(example, XaeroTools.RAIL_MAP_PREFIX + "theme", RailMapOptions.DEFAULT.theme.name().toLowerCase(java.util.Locale.ROOT));
+            check(example, XaeroTools.RAIL_MAP_PREFIX + "theme", BaseTheme.key(RailMapOptions.DEFAULT.choice));
             check(example, Utilities.ENABLED_KEY, Utilities.enabled());
             check(example, Utilities.SAVED_HOTBARS_KEY, Utilities.savedHotbarsEnabled());
             check(example, Utilities.SEARCH_FOCUS_KEY, Utilities.searchFocusEnabled());

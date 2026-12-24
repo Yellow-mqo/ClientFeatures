@@ -113,7 +113,8 @@ public class SettingsCompletionTest {
             }
         }
         StartupSettings parent = new StartupSettings(root); parent.width = 427; parent.height = 216; parent.initGui();
-        assertEquals(10, ((List<GuiButton>) buttons.get(parent)).stream().filter(button -> button instanceof SettingResetButton).count());
+        // テーマと10色です。
+        assertEquals(11, ((List<GuiButton>) buttons.get(parent)).stream().filter(button -> button instanceof SettingResetButton).count());
     }
 
     @Test public void notchWheelDraftSurvivesNavigationAndUsesNormalSettingsActions() throws Exception {

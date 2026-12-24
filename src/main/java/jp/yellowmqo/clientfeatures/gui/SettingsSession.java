@@ -32,6 +32,7 @@ public final class SettingsSession {
     private Properties runtimeProperties = UnifiedConfig.snapshot();
     private static Map<String, Object> runtimeValues() {
         Map<String, Object> values = new LinkedHashMap<String, Object>();
+        values.putAll(new GeneralSettingsScreen(null).draftValues());
         for (Feature feature : FeatureRegistry.all()) {
             values.put("enabled:" + feature.title(), feature.enabled());
             for (SettingsScreen screen : runtimePages(feature)) values.putAll(screen.draftValues());
@@ -160,6 +161,8 @@ public final class SettingsSession {
     static void discardRetained(SettingsScreen page) {
         if (active != null) active.drafts.values().removeIf(value -> descendsFrom(value, page));
     }
+    /** 保持している画面の編集中の値を捨てます。同じ設定を親の画面で選び直したときに使います。 */
+    public static void discardDraft(String key) { if (active != null) active.drafts.remove(key); }
     static void discardWorldInfoColors(WorldInfoScreen parent) {
         if (active != null) active.drafts.values().removeIf(value -> value.settingsParent() == parent
             && SettingsNavigation.selection(value).startsWith(WorldInfoScreen.ROUTE + "/color/"));
@@ -181,6 +184,8 @@ public final class SettingsSession {
                     && route.equals(KeyboardSettingsScreen.COLOR_ROUTE + KeyboardSettingsScreen.colorIndexOf(control))
                 || parent instanceof UtilitiesScreen && UtilitiesScreen.themeOfColor(control) >= 0
                     && route.equals(UtilitiesScreen.COLOR_ROUTE + UtilitiesScreen.colorIndexOf(control))
+                || parent instanceof jp.yellowmqo.clientfeatures.camera.CameraPresetScreen && control == jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.HIGHLIGHT
+                    && route.equals(jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.HIGHLIGHT_ROUTE)
                 || parent instanceof WorldInfoScreen && control == WorldInfoScreen.BACKGROUND_COLOR && route.equals(WorldInfoScreen.ROUTE + "/appearance/color")
                 || parent instanceof WorldInfoScreen && control >= WorldInfoScreen.COLOR_FIRST && child instanceof ColorPicker
                     && child.draftValues().containsKey(WorldInfoScreen.class.getName() + ":" + control + ":0")
@@ -247,6 +252,7 @@ public final class SettingsSession {
             restore.put(change.key, active.confirmedValues.get(change.key));
         // 一覧の項目だけを最後に完了した値へ戻し、完了済みの変更と保存ファイルを維持します。
         List<SettingsScreen> runtimePages = new ArrayList<SettingsScreen>();
+        runtimePages.add(new GeneralSettingsScreen(null));
         for (Feature feature : FeatureRegistry.all()) {
             String enabled = "enabled:" + feature.title();
             if (restore.containsKey(enabled)) feature.setEnabled((Boolean) restore.get(enabled));
@@ -264,7 +270,7 @@ public final class SettingsSession {
         if (session != null) {
             UnifiedConfig.restoreEditing();
             try {
-                Theme.save(session.theme.enabled, session.theme.colors(), session.appearance);
+                Theme.save(session.theme, session.appearance);
                 FrameScopeConfig.load(); WorldInfoConfig.load(); BrightnessBoost.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); jp.yellowmqo.clientfeatures.calculator.CalculatorSettings.load(); RtmToolsSettings.load(); SkinSettings.load(); TitleSettings.load();
                 TitleBackground.retryFailedLoads();
                 if (IntegratedFeatures.frameScope != null) IntegratedFeatures.frameScope.applyConfigurationChanges();

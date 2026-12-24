@@ -1,6 +1,7 @@
 package jp.yellowmqo.clientfeatures.calculator;
 
 import java.util.Properties;
+import jp.yellowmqo.clientfeatures.core.BaseTheme;
 import jp.yellowmqo.clientfeatures.core.Theme;
 import jp.yellowmqo.clientfeatures.core.UnifiedConfig;
 import jp.yellowmqo.clientfeatures.utilities.Utilities;
@@ -14,8 +15,8 @@ public final class CalculatorSettings {
     public static boolean enabled = DEFAULT_ENABLED;
     /** テンキーで操作するかどうかです。 */
     public static boolean numpad = DEFAULT_NUMPAD;
-    /** テーマの番号は色の配列の並びで、設定のスライダーでは明るい順(THEME_ORDER)に並べます。 */
-    public static final int DARK = 0, LIGHT = 1, GRAY = 2, MIDNIGHT = 3, THEMES = 4, DEFAULT_THEME = GRAY;
+    /** テーマの番号は色の配列の並びで、設定のスライダーでは自動の後に明るい順(THEME_ORDER)に並べます。自動は本体設定のテーマに合わせます。 */
+    public static final int DARK = 0, LIGHT = 1, GRAY = 2, MIDNIGHT = 3, THEMES = 4, AUTO = -1, DEFAULT_THEME = AUTO;
     public static final String[] THEME_NAMES = {"ダーク", "ライト", "グレー", "ミッドナイト"};
     /** 設定ファイルに書くテーマの名前です。 */
     private static final String[] THEME_KEYS = {"dark", "light", "gray", "midnight"};
@@ -24,6 +25,7 @@ public final class CalculatorSettings {
     /** 四則演算と「=」のキーの色です(RGB)。テーマごとに記憶します。 */
     public static final int[] DEFAULT_OPERATOR_COLORS = {0x5D6B82, 0xC9D5EA, 0x6C7C96, 0x3F4A5C},
         DEFAULT_EQUALS_COLORS = {0x5F8A62, 0xBFE0C4, 0x6E9A71, 0x3F5E42};
+    /** 選んでいるテーマです。自動のこともあるため、色を引くときはshown()を使います。 */
     public static int theme = DEFAULT_THEME;
     /** 位置です。右端・上下中央からの移動量で、左へ0-1000 px、上へ-500-500 px(負の値は下へ)です。 */
     public static final int DEFAULT_LEFT = 0, DEFAULT_UP = 0, MAX_LEFT = 1000, MAX_UP = 500;
@@ -34,10 +36,12 @@ public final class CalculatorSettings {
 
     /** Utilities全体と計算機の両方が有効なときだけ表示します。 */
     public static boolean active() { return enabled && Utilities.enabled(); }
+    /** 実際に使うテーマです。 */
+    public static int shown() { return theme == AUTO ? THEME_ORDER[BaseTheme.current()] : theme; }
     /** 選んでいるテーマの四則演算のキーの色です。 */
-    public static int operatorColor() { return operatorColors[theme]; }
+    public static int operatorColor() { return operatorColors[shown()]; }
     /** 選んでいるテーマの「=」のキーの色です。 */
-    public static int equalsColor() { return equalsColors[theme]; }
+    public static int equalsColor() { return equalsColors[shown()]; }
 
     public static void load() {
         Properties properties = UnifiedConfig.snapshot();
@@ -68,7 +72,7 @@ public final class CalculatorSettings {
         properties.setProperty(SECTION + ".numpad", Boolean.toString(numpad));
         properties.setProperty(SECTION + ".left", Integer.toString(left));
         properties.setProperty(SECTION + ".up", Integer.toString(up));
-        properties.setProperty(SECTION + ".theme", THEME_KEYS[theme]);
+        properties.setProperty(SECTION + ".theme", theme == AUTO ? BaseTheme.key(BaseTheme.AUTO) : THEME_KEYS[theme]);
         for (int each = 0; each < THEMES; each++) {
             properties.setProperty(colorKey(each, "Operator"), "0x" + Theme.hex(operatorColors[each]));
             properties.setProperty(colorKey(each, "Equals"), "0x" + Theme.hex(equalsColors[each]));

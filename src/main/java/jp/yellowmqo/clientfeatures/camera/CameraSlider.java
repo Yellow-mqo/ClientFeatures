@@ -47,7 +47,7 @@ final class CameraSlider extends GuiButton {
         boolean hover = contains(x, y); int left = xPosition + 5, right = xPosition + width - 5;
         double fraction = (read.getAsDouble() - min) / (max - min);
         int knob = left + (int) ((right - left) * CameraSettings.clamp(fraction, 0, 1));
-        // 細い溝に琥珀色で量を示し、つまみは暗い縁取りの白にします。文字は「項目名: 値」の値を明るく描きます。
+        // 細い溝にハイライトカラーで量を示し、つまみは暗い縁取りの白にします。文字は「項目名: 値」の値を明るく描きます。
         CameraStyle.box(xPosition, yPosition, width, height, hover || dragging ? CameraStyle.BORDER_HOVER : CameraStyle.SLIDER_BORDER, CameraStyle.SLIDER_FILL);
         drawRect(left, yPosition + 15, right, yPosition + 17, CameraStyle.TRACK);
         drawRect(left, yPosition + 15, knob, yPosition + 17, enabled ? CameraStyle.ACCENT : CameraStyle.TEXT_DISABLED);

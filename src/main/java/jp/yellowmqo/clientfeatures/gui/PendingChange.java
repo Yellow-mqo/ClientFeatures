@@ -25,6 +25,7 @@ final class PendingChange {
     }
     int overviewControl() {
         if (route.equals("overview")) return control;
+        if (route.equals(GeneralSettingsScreen.ROUTE)) return FeatureScreen.GENERAL;
         int index = 0;
         for (Feature feature : FeatureRegistry.all()) {
             if (route.equals(feature.title()) || route.startsWith(feature.title() + "/")
@@ -52,6 +53,8 @@ final class PendingChange {
         int end = key.lastIndexOf(':'), start = key.lastIndexOf(':', end - 1);
         String type = key.substring(0, start); int id = Integer.parseInt(key.substring(start + 1, end));
         int index = Integer.parseInt(key.substring(end + 1));
+        if (type.equals(GeneralSettingsScreen.class.getName()))
+            return new PendingChange(key, GeneralSettingsScreen.ROUTE, GeneralSettingsScreen.TITLE + " > テーマ", id);
         if (type.equals(StartupSettings.class.getName())) return startup(key, id, index);
         if (type.equals(jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig.class.getName())) return frameScope(key, id);
         if (type.equals(MinecraftFixesScreen.class.getName())) return minecraftFixes(key, id);
@@ -67,6 +70,7 @@ final class PendingChange {
     }
     // 画面ごとの対応です。引数のidは、その画面の項目の番号です。
     private static PendingChange startup(String key, int id, int index) {
+        if (id == StartupSettings.THEME) return new PendingChange(key, "DawnCanvas", "DawnCanvas > テーマ", id);
         if (id == 4) return new PendingChange(key, index == 0 ? "DawnCanvas/rtm" : "DawnCanvas/rtm/color/" + (index - 1),
             "DawnCanvas > RTM設定 > " + (index == 0 ? "登録画面の配色" : index == 1 ? "上段のバー" : "下段のバー"), index == 0 ? StartupSettings.RTM_TOGGLE : -1);
         if (id == 3) return new PendingChange(key, "DawnCanvas/logo", "DawnCanvas > " + (index == 0 ? "Minecraftのロゴ" : "Forgeのロゴ"), -1);
@@ -168,7 +172,9 @@ final class PendingChange {
     private static PendingChange camera(String key, int id) {
         int section = jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.sectionForControl(id);
         return new PendingChange(key, jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.sectionRoute(section),
-            "Camera > " + jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.sectionLabel(section), id);
+            "Camera > " + jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.sectionLabel(section)
+                + (id == jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.PANEL_THEME ? " > テーマ"
+                : id == jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.HIGHLIGHT ? " > " + jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.HIGHLIGHT_LABEL : ""), id);
     }
     private static PendingChange keyboard(String key, int id) {
         String name = KeyboardSettings.TITLE;

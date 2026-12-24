@@ -113,7 +113,7 @@ public final class CameraGalleryScreen extends GuiScreen {
             int left = xPosition + (width - shapeWidth) / 2, top = yPosition + (height - shapeHeight) / 2;
             if (background != 0) drawRect(left, top, left + shapeWidth, top + shapeHeight, background);
             if (hover) drawRect(left, top, left + shapeWidth, top + shapeHeight, 0x38FFFFFF);
-            int color = id == INFO && showInfo ? CameraStyle.ACCENT : hover ? CameraStyle.TEXT_BRIGHT : CameraStyle.TEXT;
+            int color = id == INFO && showInfo ? CameraStyle.ACCENT_ON_PHOTO : hover ? CameraStyle.ON_PHOTO_BRIGHT : CameraStyle.ON_PHOTO;
             iconImages.draw(icon, xPosition + (width - iconSize) / 2, yPosition + (height - iconSize) / 2, iconSize, scaleFactor(), color);
         }
     }
@@ -466,6 +466,7 @@ public final class CameraGalleryScreen extends GuiScreen {
     // 描画 --------------------------------------------------------------------
 
     @Override public void drawScreen(int mouseX, int mouseY, float ticks) {
+        CameraStyle.refresh();
         receive();
         if (mc.theWorld != null) {
             drawDefaultBackground();
@@ -490,16 +491,16 @@ public final class CameraGalleryScreen extends GuiScreen {
     /** 見出し(左)と枚数(画面の中央)を描きます。 */
     private void drawHeader(FontRenderer font, String title, String count) {
         int countX = (width - font.getStringWidth(count)) / 2;
-        font.drawStringWithShadow(font.trimStringToWidth(title, Math.max(1, countX - MARGIN - 12)), MARGIN, 9, CameraStyle.TEXT_MUTED);
-        font.drawStringWithShadow(count, countX, 9, CameraStyle.TEXT_TITLE);
+        font.drawStringWithShadow(font.trimStringToWidth(title, Math.max(1, countX - MARGIN - 12)), MARGIN, 9, CameraStyle.ON_PHOTO_MUTED);
+        font.drawStringWithShadow(count, countX, 9, CameraStyle.ON_PHOTO_TITLE);
     }
 
     private void drawGrid(FontRenderer font, int mouseX, int mouseY) {
         drawHeader(font, group == null ? "ギャラリー" : group.name(), group == null ? countLabel(items) : group.photos.size() + "枚");
         if (scanError != null || count() == 0) {
             String message = scanError != null ? scanError : "写真がありません";
-            CameraStyle.centered(font, message, width / 2, height / 2 - 10, CameraStyle.TEXT);
-            CameraStyle.centered(font, font.trimStringToWidth(location(), width - 20), width / 2, height / 2 + 4, CameraStyle.TEXT_MUTED);
+            CameraStyle.centered(font, message, width / 2, height / 2 - 10, CameraStyle.ON_PHOTO);
+            CameraStyle.centered(font, font.trimStringToWidth(location(), width - 20), width / 2, height / 2 + 4, CameraStyle.ON_PHOTO_MUTED);
             return;
         }
         scrollTo(scroll);
@@ -548,15 +549,15 @@ public final class CameraGalleryScreen extends GuiScreen {
         else {
             drawRect(x, y, x + cell.width, y + cell.height, EMPTY);
             if (slot != null && slot.error != null)
-                CameraStyle.centered(font, font.trimStringToWidth(slot.error, cell.width), x + cell.width / 2, y + cell.height / 2 - 4, CameraStyle.TEXT_MUTED);
+                CameraStyle.centered(font, font.trimStringToWidth(slot.error, cell.width), x + cell.width / 2, y + cell.height / 2 - 4, CameraStyle.ON_PHOTO_MUTED);
         }
         if (hover) drawRect(x, y, x + cell.width, y + cell.height, 0x28FFFFFF);
         if (series) {
             // 連写のまとまりは、右上に枚数と重なった2枚のアイコンを出します。
             String count = "" + items.get(index).photos.size();
             int iconX = x + cell.width - 15;
-            iconImages.draw(Icon.SERIES, iconX, y + 3, 12, factor, CameraStyle.TEXT_BRIGHT);
-            font.drawStringWithShadow(count, iconX - 3 - font.getStringWidth(count), y + 5, CameraStyle.TEXT_BRIGHT);
+            iconImages.draw(Icon.SERIES, iconX, y + 3, 12, factor, CameraStyle.ON_PHOTO_BRIGHT);
+            font.drawStringWithShadow(count, iconX - 3 - font.getStringWidth(count), y + 5, CameraStyle.ON_PHOTO_BRIGHT);
         }
     }
 
@@ -604,7 +605,7 @@ public final class CameraGalleryScreen extends GuiScreen {
             double w = size[0] * zoom.scale, h = size[1] * zoom.scale;
             boolean drawn = drawPhoto(photo, middleX + zoom.x - w / 2, middleY + zoom.y - h / 2, w, h, 0xFFFFFFFF);
             if (!drawn) CameraStyle.centered(font, slot.error != null ? slot.error : "読み込み中...", areaWidth / 2, (int) middleY - 4,
-                slot.error != null ? CameraStyle.ERROR_TEXT : CameraStyle.TEXT);
+                slot.error != null ? CameraStyle.ON_PHOTO_ERROR : CameraStyle.ON_PHOTO);
         } finally { GL11.glDisable(GL11.GL_SCISSOR_TEST); }
         if (showInfo) drawInfo(font, photo, slot, width - MARGIN - infoWidth(), TOP, infoWidth(), areaHeight);
     }

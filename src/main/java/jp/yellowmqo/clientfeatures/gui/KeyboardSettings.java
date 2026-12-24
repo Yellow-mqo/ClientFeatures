@@ -3,6 +3,7 @@ package jp.yellowmqo.clientfeatures.gui;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Properties;
+import jp.yellowmqo.clientfeatures.core.BaseTheme;
 import jp.yellowmqo.clientfeatures.core.UnifiedConfig;
 import net.minecraft.client.resources.I18n;
 
@@ -30,8 +31,8 @@ final class KeyboardSettings {
     static final Tone[] CUSTOM = {Tone.ASSIGNED, Tone.CONFLICT};
     static final String[] CUSTOM_LABELS = {"割り当て済みの色", "重複の色"};
 
-    /** テーマの番号です。設定のスライダーの左から右(明るい順)に並べます。 */
-    static final int LIGHT = 0, GRAY = 1, DARK = 2, MIDNIGHT = 3, THEMES = 4, DEFAULT_THEME = DARK;
+    /** テーマの番号です。BaseThemeと同じ番号で、設定のスライダーでは自動の右に明るい順に並べます。 */
+    static final int LIGHT = 0, GRAY = 1, DARK = 2, MIDNIGHT = 3, THEMES = 4, AUTO = BaseTheme.AUTO, DEFAULT_THEME = AUTO;
     static final String[] THEME_NAMES = {"ライト", "グレー", "ダーク", "ミッドナイト"};
     /** 設定ファイルに書くテーマの名前です。 */
     static final String[] THEME_KEYS = {"light", "gray", "dark", "midnight"};
@@ -56,6 +57,8 @@ final class KeyboardSettings {
     boolean enabled;
     boolean english;
     int theme = DEFAULT_THEME;
+    /** 自動のときに使うテーマです。設定画面では、編集中の本体設定のテーマに置き換えます。 */
+    int base = BaseTheme.current();
     final int[] assigned = DEFAULT_ASSIGNED.clone(), conflict = DEFAULT_CONFLICT.clone();
 
     KeyboardSettings(Properties properties) {
@@ -94,15 +97,17 @@ final class KeyboardSettings {
         }
     }
 
-    /** 選んでいるテーマでの不透明な色です。 */
-    int color(Tone tone) { return 0xFF000000 | rgb(theme, tone); }
-    boolean textShadow() { return TEXT_SHADOW[theme]; }
+    /** 実際に使うテーマです。 */
+    int shown() { return theme == AUTO ? base : theme; }
+    /** 実際に使うテーマでの不透明な色です。 */
+    int color(Tone tone) { return 0xFF000000 | rgb(shown(), tone); }
+    boolean textShadow() { return TEXT_SHADOW[shown()]; }
 
     void save() throws IOException {
         Properties values = new Properties();
         values.setProperty("keyboard.enabled", Boolean.toString(enabled));
         values.setProperty("keyboard.layout", english ? "us" : "jis");
-        values.setProperty("keyboard.theme", THEME_KEYS[theme]);
+        values.setProperty("keyboard.theme", BaseTheme.key(theme));
         for (int each = 0; each < THEMES; each++) {
             values.setProperty(colorKey(each, Tone.ASSIGNED), String.format(Locale.ROOT, "%06X", assigned[each]));
             values.setProperty(colorKey(each, Tone.CONFLICT), String.format(Locale.ROOT, "%06X", conflict[each]));

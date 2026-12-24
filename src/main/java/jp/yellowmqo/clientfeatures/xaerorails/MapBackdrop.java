@@ -30,7 +30,7 @@ public final class MapBackdrop {
     static void draw(MapScreen screen) { draw(screen, screen.map()); }
     static void draw(GuiScreen screen, GuiScreen map) {
         RailMapSettings settings = XaeroRails.settings();
-        draw(screen, map, settings == null ? darkness(RailMapOptions.DEFAULT.theme) : settings.shown(RailMapSettings.Layer.TERRAIN) && settings.theme() != RailMapOptions.Tone.LIGHT ? TERRAIN : darkness(settings.theme()));
+        draw(screen, map, settings == null ? darkness(jp.yellowmqo.clientfeatures.core.XaeroTools.railMapOptions().theme) : settings.shown(RailMapSettings.Layer.TERRAIN) && settings.theme() != RailMapOptions.Tone.LIGHT ? TERRAIN : darkness(settings.theme()));
     }
     /** 明るい背景ほど、文字が読めるように強く暗くします。 */
     static float darkness(RailMapOptions.Tone tone) {

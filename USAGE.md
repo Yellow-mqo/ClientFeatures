@@ -2,7 +2,7 @@
 
 Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです。起動画面やタイトル画面の見た目、情報表示、撮影、RTMの操作などを、共通の設定画面から調整できます。
 
-このガイドは0.31.67に対応しています。[README](README.md) / [更新履歴](CHANGELOG.md)
+このガイドは0.32.0に対応しています。[README](README.md) / [更新履歴](CHANGELOG.md)
 
 ## 目次
 
@@ -28,7 +28,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 1. ランチャーでMinecraft 1.7.10 / Forge 10.13.4.1614のプロファイルを用意します。
 2. そのプロファイルのゲームフォルダーを開きます。
-3. `mods`フォルダーに`ClientFeatures-1.7.10-0.31.67.jar`を入れます。このプロジェクトでビルドした場合は`build/libs/`にあります。
+3. `mods`フォルダーに`ClientFeatures-1.7.10-0.32.0.jar`を入れます。このプロジェクトでビルドした場合は`build/libs/`にあります。
 4. ゲームを起動します。
 
 更新時は古いClient FeaturesのJARを外してから新しいJARを入れます。単体版のFrameScope・ChatShift・XaeroCaveLayersを入れている場合は、それも外してください。
@@ -47,6 +47,8 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 共通一覧の「破棄」と右下の赤い×は、設定を開く前の状態へ戻して閉じます。
 
+一覧の上の「本体設定...」では、各機能に共通の[テーマ](docs/usage/settings.md#テーマを選ぶ)を選びます。
+
 一覧の機能は名前のアルファベット順に並びます。有効・無効ボタンにマウスを重ねると機能の説明が出ます。小さい画面では「前へ」「次へ」で一覧を切り替えます。「詳細設定...」がグレーの機能は、有効・無効ボタンだけで操作します。
 
 ## 使いたい機能を選ぶ
@@ -56,6 +58,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 | FPSや座標、時刻を表示する | [Mini F3](docs/usage/mini-f3.md) | 有効にして、詳細設定でFrameScopeやWorld Infoを調整する |
 | 暗い場所を見やすくする | [Utilities](docs/usage/utilities.md) | 全体が有効なことを確認し、詳細設定の「Brightness Boost」タブで有効にして、操作設定で切替キーを割り当てる |
 | 自由な位置から写真を撮る | [Camera](docs/usage/camera.md) | 有効にして、ワールド内でF9を押す |
+| 計算機・キーボード図・地図・カメラなどの色をまとめて変える | [本体設定](docs/usage/settings.md#テーマを選ぶ) | 共通一覧の上の「本体設定...」でテーマを選ぶ |
 | 起動画面の色やロゴを変える | [DawnCanvas](docs/usage/dawncanvas.md) | 有効にして配色やロゴを設定し、再起動する |
 | タイトル画面にスキンや好きな背景を表示する | [TitleCanvas](docs/usage/titlecanvas.md) | 全体を有効にして、「スキン表示」「パノラマ」を設定する |
 | RTMの運転席で持ち物やマスコンを操作する | [RTM Tools](docs/usage/rtm-tools.md) | 全体と、使いたいタブの機能を有効にする |

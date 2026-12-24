@@ -43,7 +43,7 @@ public class ColorPicker extends jp.yellowmqo.clientfeatures.gui.SettingsScreen 
     public final ColorPicker navigationKey(String key) { navigationKey = key; inheritSavedValues(); return this; }
     /** 親画面の設定と対応させる値の名前です。経路だけでは決まらない(テーマごとに記憶する色など)ときに指定します。 */
     private String draftKey;
-    final ColorPicker draftKey(String key) { draftKey = key; return this; }
+    public final ColorPicker draftKey(String key) { draftKey = key; return this; }
 
     private int color;
     private int initialColor;

@@ -41,7 +41,7 @@ public class KeyboardThemeTest {
         old.setProperty("keyboard.color.assigned", "123456"); old.setProperty("keyboard.color.background", "654321");
         KeyboardSettings settings = new KeyboardSettings(old);
         assertEquals(KeyboardSettings.DEFAULT_THEME, settings.theme);
-        assertEquals(KeyboardSettings.DEFAULT_ASSIGNED[settings.theme], settings.color(ASSIGNED) & 0xFFFFFF);
+        assertEquals(KeyboardSettings.DEFAULT_ASSIGNED[KeyboardSettings.DARK], settings.color(ASSIGNED) & 0xFFFFFF);
         settings.theme = KeyboardSettings.LIGHT; settings.conflict[KeyboardSettings.MIDNIGHT] = 0xABCDEF;
         settings.save();
         Properties saved = UnifiedConfig.snapshot();
@@ -116,11 +116,11 @@ public class KeyboardThemeTest {
         screen.width = 427; screen.height = 240; screen.initGui();
         ColorPicker picker = screen.colorSettings(1);
         assertEquals(KeyboardSettingsScreen.COLOR_ROUTE + "1", picker.navigationKey());
-        String key = KeyboardSettingsScreen.class.getName() + ":" + KeyboardSettingsScreen.colorId(KeyboardSettings.DEFAULT_THEME, 1) + ":0";
+        String key = KeyboardSettingsScreen.class.getName() + ":" + KeyboardSettingsScreen.colorId(KeyboardSettings.DARK, 1) + ":0";
         assertEquals(Collections.singleton(key), picker.draftValues().keySet());
         field(ColorPicker.class, "color").setInt(picker, 0x445566);
         SettingsSession.completePage(picker);
-        assertEquals(0x445566, KeyboardSettings.current().conflict[KeyboardSettings.DEFAULT_THEME]);
+        assertEquals(0x445566, KeyboardSettings.current().conflict[KeyboardSettings.DARK]);
     }
 
     /** WCAGの相対輝度によるコントラスト比です。 */

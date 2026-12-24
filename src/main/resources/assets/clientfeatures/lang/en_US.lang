@@ -22,6 +22,7 @@ clientfeatures.keyboard.english=English keyboard (US)
 clientfeatures.keyboard.layout=Layout %s
 clientfeatures.keyboard.settings=Keyboard display settings
 clientfeatures.keyboard.theme=Theme: %s
+clientfeatures.keyboard.theme.auto=Auto
 clientfeatures.keyboard.theme.light=Light
 clientfeatures.keyboard.theme.gray=Gray
 clientfeatures.keyboard.theme.dark=Dark

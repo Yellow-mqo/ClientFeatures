@@ -122,11 +122,25 @@ public class StartupSettingsTest {
     @Test public void colorControlsAndFooterFitAtSmallAndLargeSizes() throws Exception {
         Theme.initialize(new File(folder.getRoot(), "clientfeatures.properties"));
         for (int width : new int[] {320, 427, 640}) for (int height : new int[] {216, 240, 270, 280, 320, 480, 720}) {
-            List<GuiButton> buttons = buttons(screen(width, height));
+            StartupSettings screen = screen(width, height);
+            java.util.Set<Integer> shown = new java.util.HashSet<Integer>();
+            // 収まらない画面では、同じ並びのままスクロールしてすべての色へ届きます。
+            for (int offset = 0; offset <= screen.maxScroll(); offset += StartupSettings.ROW) {
+                screen.scrollBy(-10000); screen.scrollBy(offset); screen.initGui();
+                for (GuiButton button : buttons(screen)) if (button.visible && (button instanceof ColorButton || button.id == StartupSettings.THEME)) {
+                    shown.add(button.id);
+                    assertTrue(button.yPosition >= StartupSettings.AREA_TOP && button.yPosition + button.height <= screen.areaBottom());
+                    assertEquals(20, button.height);
+                }
+            }
+            assertEquals(11, shown.size());
+            assertEquals(height < 284, screen.maxScroll() > 0);
+            List<GuiButton> buttons = new java.util.ArrayList<GuiButton>(buttons(screen));
             int colorCount = 0, footerCount = 0;
             int previousBarBottom = 0;
             for (GuiButton a : buttons) {
                 if (a instanceof ColorButton) colorCount++;
+                if (!a.visible) continue;
                 if (a.id >= 14 && a.id <= 16) {
                     assertEquals(SettingsViewport.panelLeft(width) + 10, a.xPosition);
                     assertTrue(a.yPosition >= previousBarBottom);
@@ -136,7 +150,7 @@ public class StartupSettingsTest {
                 if (a.displayString.equals("ロゴ")) { assertEquals(8, a.yPosition); assertEquals(20, a.height); }
                 assertTrue(a.xPosition >= 0 && a.xPosition + a.width <= width);
                 assertTrue(a.yPosition >= 0 && a.yPosition + a.height <= height);
-                for (GuiButton b : buttons) if (a != b) assertFalse("操作ボタンが重なっています",
+                for (GuiButton b : buttons) if (a != b && b.visible) assertFalse("操作ボタンが重なっています",
                     a.xPosition < b.xPosition + b.width && a.xPosition + a.width > b.xPosition
                     && a.yPosition < b.yPosition + b.height && a.yPosition + a.height > b.yPosition);
             }
@@ -163,8 +177,8 @@ public class StartupSettingsTest {
         StartupSettings screen = screen(320, 216); int count = 0;
         for (GuiButton button : buttons(screen)) if (button instanceof SettingResetButton) {
             int id = ((SettingResetButton) button).setting;
-            assertTrue(id >= 10 && id <= 16 || id >= 20 && id < 23); count++;
+            assertTrue(id == StartupSettings.THEME || id >= 10 && id <= 16 || id >= 20 && id < 23); count++;
         }
-        assertEquals(10, count);
+        assertEquals(11, count);
     }
 }

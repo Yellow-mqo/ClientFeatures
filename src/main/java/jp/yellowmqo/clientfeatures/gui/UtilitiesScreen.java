@@ -2,6 +2,7 @@ package jp.yellowmqo.clientfeatures.gui;
 
 import cpw.mods.fml.client.config.GuiButtonExt;
 import cpw.mods.fml.client.config.GuiSlider;
+import jp.yellowmqo.clientfeatures.core.BaseTheme;
 import java.util.Arrays;
 import java.util.List;
 import jp.yellowmqo.clientfeatures.calculator.CalculatorSettings;
@@ -101,16 +102,16 @@ public final class UtilitiesScreen extends SettingsScreen {
         return -1;
     }
     public static int colorIndexOf(int id) { int theme = themeOfColor(id); return theme < 0 ? -1 : id - FIRST_COLOR_IDS[theme]; }
-    /** テーマのスライダー上の位置(0: ライト - 3: ミッドナイト)です。 */
+    /** テーマのスライダー上の位置(-1: 自動、0: ライト - 3: ミッドナイト)です。 */
     static int themePosition(int theme) {
         for (int position = 0; position < CalculatorSettings.THEME_ORDER.length; position++) if (CalculatorSettings.THEME_ORDER[position] == theme) return position;
-        return 0;
+        return BaseTheme.AUTO;
     }
 
     /** 選んでいるテーマのキーの色を選ぶ画面です。0は四則演算、1は「=」です。 */
     public ColorPicker colorSettings(int index) {
         selectSection(CALCULATOR_SECTION);
-        final int current = theme;
+        final int current = theme();
         String route = COLOR_ROUTE + index;
         ColorPicker retained = SettingsSession.retainedColor(route, this);
         if (retained != null && retained.title().equals(colorTitle(current, index))) return retained;
@@ -124,9 +125,10 @@ public final class UtilitiesScreen extends SettingsScreen {
     static int unpackUp(int packed) { return Math.floorMod(packed, 2048) - 1024; }
     int positionLeft() { return positionLeft; }
     int positionUp() { return positionUp; }
-    int theme() { return theme; }
-    int operatorColor() { return operatorColors[theme]; }
-    int equalsColor() { return equalsColors[theme]; }
+    /** 実際に使うテーマです。自動なら、編集中の本体設定のテーマです。 */
+    int theme() { return theme == CalculatorSettings.AUTO ? CalculatorSettings.THEME_ORDER[GeneralSettingsScreen.editing()] : theme; }
+    int operatorColor() { return operatorColors[theme()]; }
+    int equalsColor() { return equalsColors[theme()]; }
     void movePosition(int left, int up) {
         positionLeft = Math.max(0, Math.min(CalculatorSettings.MAX_LEFT, left));
         positionUp = Math.max(-CalculatorSettings.MAX_UP, Math.min(CalculatorSettings.MAX_UP, up));
@@ -136,7 +138,6 @@ public final class UtilitiesScreen extends SettingsScreen {
         selectSection(CALCULATOR_SECTION);
         return new CalculatorPositionScreen(this);
     }
-    static String themeLabel(int theme) { return "テーマ: " + CalculatorSettings.THEME_NAMES[theme]; }
     static String colorTitle(int theme, int index) { return COLOR_LABELS[index] + "(" + CalculatorSettings.THEME_NAMES[theme] + ")"; }
 
     @Override public void applyDraft() {
@@ -191,18 +192,13 @@ public final class UtilitiesScreen extends SettingsScreen {
     @SuppressWarnings("unchecked") private void addCalculatorRows() {
         int left = settingsLeft(), span = settingsWidth();
         buttonList.add(new ToggleButton(NUMPAD, left, ROW_Y, span, "テンキー入力: ", numpad));
-        // テーマは明るい順の4段階のスライダーで選びます。段階が少ないため±ボタンは付けません。
-        GuiSlider themes = new GuiSlider(THEME, left, ROW_Y + 23, span, 20, "", "", 0, CalculatorSettings.THEME_ORDER.length - 1,
-            themePosition(theme), false, false, slider -> {
-                int next = CalculatorSettings.THEME_ORDER[Math.max(0, Math.min(CalculatorSettings.THEME_ORDER.length - 1, slider.getValueInt()))];
-                slider.displayString = themeLabel(next);
-                if (next != theme) { theme = next; themeChanged = true; }
-            });
-        themes.displayString = themeLabel(theme);
-        buttonList.add(themes);
+        buttonList.add(ThemeSlider.create(THEME, left, ROW_Y + 23, span, BaseTheme.AUTO, BaseTheme.MIDNIGHT, themePosition(theme), position -> {
+            int next = position == BaseTheme.AUTO ? CalculatorSettings.AUTO : CalculatorSettings.THEME_ORDER[position];
+            if (next != theme) { theme = next; themeChanged = true; }
+        }));
         // 四則演算と「=」のキーの色を2列に並べます。
-        buttonList.add(new ColorButton(colorId(theme, 0), settingsLeft(), ROW_Y + 46, settingsColumnWidth(), COLOR_LABELS[0], operatorColors[theme]));
-        buttonList.add(new ColorButton(colorId(theme, 1), settingsRightColumn(), ROW_Y + 46, settingsColumnWidth(), COLOR_LABELS[1], equalsColors[theme]));
+        buttonList.add(new ColorButton(colorId(theme(), 0), settingsLeft(), ROW_Y + 46, settingsColumnWidth(), COLOR_LABELS[0], operatorColor()));
+        buttonList.add(new ColorButton(colorId(theme(), 1), settingsRightColumn(), ROW_Y + 46, settingsColumnWidth(), COLOR_LABELS[1], equalsColor()));
         // 位置はプレビューを見ながらドラッグで動かす画面で調整します。
         buttonList.add(new GuiButtonExt(POSITION, left, ROW_Y + 69, span, 20, "位置を調整..."));
     }

@@ -1,6 +1,7 @@
 package jp.yellowmqo.clientfeatures.gui;
 
 import java.io.IOException;
+import jp.yellowmqo.clientfeatures.core.BaseTheme;
 import jp.yellowmqo.clientfeatures.core.Theme;
 import jp.yellowmqo.clientfeatures.core.Appearance;
 import jp.yellowmqo.clientfeatures.core.RtmCompatibility;
@@ -9,10 +10,18 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.SettingsScreen {
     private static final String[] LABELS = {"背景", "文字", "バー背景", "バー枠", "バー: 1段目", "バー: 2段目", "バー: 3段目"};
     private static final String[] MEMORY_LABELS = {"メモリ: 通常", "メモリ: 警告", "メモリ: 危険"};
+    /** 配色タブの、テーマと色の行を置くスクロールする領域の上端と、行の高さです。 */
+    static final int THEME = 5, AREA_TOP = 44, ROW = 22;
+    private int scroll;
+    /** 選んでいるテーマ(BaseThemeの番号)です。色の設定は、カスタムのときだけ使います。 */
+    private int theme = Theme.snapshot().theme;
+    /** スライダーでテーマを変えた後、ドラッグを終えたら色のボタンを作り直します。 */
+    private boolean themeChanged;
     private final GuiScreen parent;
     private final int[] draft = Theme.snapshot().colors();
     private static final int FIRST_TAB = 40, LOGO_TAB = 1, RTM_TAB = 2;
@@ -43,6 +52,7 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
                 settingStates.track(4, () -> rtmBars[index], value -> rtmBars[index] = value, Theme.defaults()[4]);
             }
         }
+        settingStates.track(THEME, () -> theme, value -> theme = value, Theme.DEFAULT_THEME);
         settingStates.manualResets(3, 4);
         settingStates.track(15, () -> lower, value -> lower = value, Theme.defaults()[4]);
         settingStates.track(16, () -> third, value -> third = value, Theme.defaults()[4]);
@@ -59,7 +69,7 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
     @Override protected String[] pageRoutes() { return new String[] {"DawnCanvas", "DawnCanvas/logo", "DawnCanvas/rtm"}; }
     void selectSection(int next) {
         if (section == next || next == RTM_TAB && !rtmAvailable) return;
-        section = next;
+        section = next; scroll = 0;
         if (fontRendererObj != null) initGui();
     }
 
@@ -68,29 +78,65 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
         buttonList.clear();
         String[] tabs = rtmAvailable ? new String[] {"配色", "ロゴ", "RTM設定"} : new String[] {"配色", "ロゴ"};
         addSettingTabs(FIRST_TAB, section, 0, tab -> tab == LOGO_TAB ? hasPendingSettings(3) : tab == RTM_TAB ? hasPendingSettings(4)
-            : hasPendingSettings(10, 11, 12, 13, 14, 15, 16, 20, 21, 22), tabs);
+            : hasPendingSettings(THEME, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22), tabs);
         if (section == LOGO_TAB) buildLogo();
         else if (section == RTM_TAB) buildRtm();
         else buildColors();
         buttonList.add(new GuiButton(0, settingsLeft(), height - 28, 100, 20, "完了"));
         buttonList.add(new GuiButton(1, width / 2 + 55, height - 28, 100, 20, "破棄"));
         installSettings(0, 1, false);
+        // スクロールする行は、領域に収まるものだけを表示します。復元ボタンも行に合わせます。
+        if (section == 0) for (Object value : buttonList) {
+            GuiButton button = (GuiButton) value;
+            if (scrolls(button instanceof SettingResetButton ? ((SettingResetButton) button).setting : button.id))
+                button.visible = button.yPosition >= AREA_TOP && button.yPosition + button.height <= areaBottom();
+        }
     }
+    private static boolean scrolls(int id) { return id == THEME || id >= 10 && id <= 22; }
+    int areaBottom() { return height - 66; }
+    int maxScroll() {
+        int overflow = section != 0 ? 0 : AREA_TOP + (LABELS.length + 1) * ROW - 2 - areaBottom();
+        return overflow <= 0 ? 0 : (overflow + ROW - 1) / ROW * ROW;
+    }
+    int scrollOffset() { return scroll; }
+    void scrollBy(int delta) {
+        int next = Math.max(0, Math.min(maxScroll(), scroll + delta));
+        if (next == scroll) return;
+        scroll = next;
+        if (fontRendererObj != null) initGui();
+    }
+    @Override protected void revealSetting(int control) { if (control == THEME) scrollBy(-scroll); }
+    @Override public void handleMouseInput() {
+        super.handleMouseInput();
+        if (mc == null || mc.currentScreen != this || isNavigationPointer() || Mouse.isButtonDown(0)) return;
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) scrollBy(wheel > 0 ? -ROW : ROW);
+    }
+    private boolean custom() { return theme == BaseTheme.CUSTOM; }
+    /** テーマを反映した、背景・文字・バー背景・バー枠・バーの色です。 */
+    private int[] shownColors() { return custom() ? draft : Theme.shade(shade()); }
+    private int[] shownMemory() { return custom() ? memory : Theme.shadeMemory(shade()); }
+    private int[] shownRtmBars() { int bar = shownColors()[4]; return custom() ? rtmBars : new int[] {bar, bar}; }
+    private int shownColor(int index) { return custom() ? forgeColor(index) : shownColors()[Math.min(index, 4)]; }
+    private int shade() { return theme == BaseTheme.AUTO ? GeneralSettingsScreen.editing() : theme; }
 
     @SuppressWarnings("unchecked") private void buildColors() {
-        boolean compact = height < 280;
-        int colorTop = compact ? 46 : 58;
-        int footerTop = height - (compact ? 63 : 76);
-        int colorGap = Math.max(14, Math.min(compact ? 20 : 22, (footerTop - colorTop) / LABELS.length));
-        int colorHeight = Math.min(20, colorGap);
+        scroll = Math.max(0, Math.min(maxScroll(), scroll));
+        int top = AREA_TOP - scroll;
+        buttonList.add(ThemeSlider.create(THEME, settingsLeft(), top, settingsWidth(), BaseTheme.AUTO, BaseTheme.CUSTOM, theme, value -> {
+            if (value != theme) { theme = value; themeChanged = true; }
+        }));
+        // カスタム以外では、テーマの色を見せるだけにします。
+        int colorTop = top + ROW, colorGap = ROW;
+        int[] memory = shownMemory();
         for (int i = 0; i < LABELS.length; i++) {
-            ColorButton button = new ColorButton(10 + i, settingsLeft(), colorTop + i * colorGap, settingsColumnWidth(), LABELS[i], forgeColor(i));
-            button.height = colorHeight;
+            ColorButton button = new ColorButton(10 + i, settingsLeft(), colorTop + i * colorGap, settingsColumnWidth(), LABELS[i], shownColor(i));
+            button.enabled = custom();
             buttonList.add(button);
         }
         for (int i = 0; i < memory.length; i++) {
             ColorButton button = new ColorButton(20 + i, settingsRightColumn(), colorTop + i * colorGap, settingsColumnWidth(), MEMORY_LABELS[i], memory[i]);
-            button.height = colorHeight;
+            button.enabled = custom();
             buttonList.add(button);
         }
     }
@@ -113,13 +159,15 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
         for (int i = 0; i < rtmBars.length; i++) {
             int x = i == 0 ? left : left + firstColumn + 10;
             int columnWidth = i == 0 ? firstColumn : span - firstColumn - 10;
-            buttonList.add(new ColorButton(RTM_UPPER + i, x, 61, columnWidth - 24,
-                i == 0 ? "上段のバー" : "下段のバー", rtmBars[i]));
+            ColorButton button = new ColorButton(RTM_UPPER + i, x, 61, columnWidth - 24, i == 0 ? "上段のバー" : "下段のバー", shownRtmBars()[i]);
+            button.enabled = custom();
+            buttonList.add(button);
             addSettingReset(RTM_UPPER + i, x + columnWidth - 20, 61, 20);
         }
     }
 
     @Override public boolean canResetSetting(int id) {
+        if (!custom() && (id >= 10 && id <= 22 || id == RTM_UPPER || id == RTM_UPPER + 1)) return false;
         if (id == RTM_UPPER || id == RTM_UPPER + 1) return rtmBars[id - RTM_UPPER] != Theme.defaults()[4];
         // RTMのタブでは、上段・下段のバーの色もタブの項目として扱います。
         if (id == ALL_SETTINGS && section == 2 && (rtmBars[0] != Theme.defaults()[4] || rtmBars[1] != Theme.defaults()[4])) return true;
@@ -190,9 +238,11 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
         String key = "DawnCanvas/" + (memoryColor ? "memory/" : "color/") + index;
         ColorPicker retained = SettingsSession.retainedColor(key, this);
         if (retained != null) return retained;
+        // 設定のツリーからは、テーマを選んでいる間も開けます。
+        String suffix = custom() ? "" : " (カスタムで使用)";
         ColorPicker picker = memoryColor
-            ? new ColorPicker(this, MEMORY_LABELS[index], memory[index], Appearance.defaults().memory()[index], color -> memory[index] = color)
-            : new ColorPicker(this, LABELS[index], forgeColor(index), Theme.defaults()[Math.min(index, 4)],
+            ? new ColorPicker(this, MEMORY_LABELS[index] + suffix, memory[index], Appearance.defaults().memory()[index], color -> memory[index] = color)
+            : new ColorPicker(this, LABELS[index] + suffix, forgeColor(index), Theme.defaults()[Math.min(index, 4)],
                 color -> {
                     if (index == 5) lower = color;
                     else if (index == 6) third = color;
@@ -205,7 +255,7 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
         if (index == 6) return third;
         return draft[index];
     }
-    @Override public void applyDraft() throws IOException { Theme.save(Theme.snapshot().enabled, draft, draftAppearance(), rtmLoading, lower, third, rtmBars); }
+    @Override public void applyDraft() throws IOException { Theme.save(Theme.snapshot().enabled, draft, draftAppearance(), rtmLoading, lower, third, rtmBars, theme); }
     @Override protected void keyTyped(char character, int key) {
         if (key == Keyboard.KEY_ESCAPE) { mc.displayGuiScreen(parent); return; }
         if (section == LOGO_TAB) {
@@ -220,12 +270,18 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
                 return;
             }
         }
+        if (section == 0 && (key == Keyboard.KEY_UP || key == Keyboard.KEY_DOWN)) { scrollBy(key == Keyboard.KEY_UP ? -ROW : ROW); return; }
         super.keyTyped(character, key);
     }
+    private boolean themeDragging() {
+        for (Object value : buttonList) if (value instanceof SettingsSlider && ((SettingsSlider) value).dragging) return true;
+        return false;
+    }
     @Override protected void drawSettingsScreen(int mouseX, int mouseY, float partialTicks) {
+        if (themeChanged && !themeDragging()) { themeChanged = false; initGui(); }
         drawDefaultBackground();
         if (section == LOGO_TAB) drawLogo(mouseX, mouseY);
-        else if (section == RTM_TAB) drawRtmPreview(draft, rtmBars, rtmLoading, 89);
+        else if (section == RTM_TAB) drawRtmPreview(shownColors(), shownRtmBars(), rtmLoading, 89);
         else drawColorPreview();
         super.drawSettingsScreen(mouseX, mouseY, partialTicks);
     }
@@ -244,8 +300,12 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
     }
     private void drawColorPreview() {
         drawCenteredString(fontRendererObj, "起動画面に次回起動時から反映", width / 2, 33, 0xAAAAAA);
+        drawSettingScrollBar(AREA_TOP, areaBottom(), scroll, maxScroll());
+        // 行がすべて収まる高さがあるときだけ、右の列の空きへプレビューを出します。
+        if (maxScroll() > 0) return;
+        int[] draft = shownColors(), memory = shownMemory();
         int x = settingsRightColumn();
-        int previewTop = 188, previewHeight = Math.min(146, height - 280);
+        int previewTop = AREA_TOP + 4 * ROW + 4, previewHeight = Math.min(146, areaBottom() - 2 - previewTop);
         if (previewHeight >= 36) {
             drawRect(x, previewTop, x + settingsColumnWidth(), previewTop + previewHeight, 0xFF000000 | draft[0]);
             fontRendererObj.drawString("Memory Used / Total", x + 6, previewTop + 4, draft[1]);
@@ -257,15 +317,15 @@ public final class StartupSettings extends jp.yellowmqo.clientfeatures.gui.Setti
         }
         if (previewHeight >= 118) {
             fontRendererObj.drawString("Initialization", x + 6, previewTop + 80, draft[1]);
-            drawPreviewBar(x + 6, previewTop + 92, settingsColumnWidth() - 12, 0.5F, "2/4", lower);
+            drawPreviewBar(x + 6, previewTop + 92, settingsColumnWidth() - 12, 0.5F, "2/4", shownColor(5));
         }
         if (previewHeight >= 140) {
             fontRendererObj.drawString("Loading resources", x + 6, previewTop + 112, draft[1]);
-            drawPreviewBar(x + 6, previewTop + 124, settingsColumnWidth() - 12, 0.25F, "1/4", third);
+            drawPreviewBar(x + 6, previewTop + 124, settingsColumnWidth() - 12, 0.25F, "1/4", shownColor(6));
         }
     }
     private void drawPreviewBar(int x, int y, int width, float progress, String text, int... fillColors) {
-        drawPreviewBar(draft, x, y, width, progress, text, fillColors);
+        drawPreviewBar(shownColors(), x, y, width, progress, text, fillColors);
     }
     private void drawPreviewBar(int[] palette, int x, int y, int width, float progress, String text, int... fillColors) {
         drawRect(x, y, x + width, y + 14, 0xFF000000 | palette[3]);

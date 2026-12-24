@@ -36,13 +36,15 @@ public final class RailMapOptions {
         }
         private static double luminance(int rgb) { return 0.2126 * linear(rgb >> 16 & 255) + 0.7152 * linear(rgb >> 8 & 255) + 0.0722 * linear(rgb & 255); }
         private static double linear(int part) { return Math.pow(part / 255.0, 2.2); }
+        /** テーマの番号(BaseTheme)のうち、明るい順の4段階から求めます。 */
+        static Tone shade(int theme) { return values()[theme]; }
         static Tone of(String name, Tone fallback) {
             for (Tone tone : values()) if (tone.name().equalsIgnoreCase(name)) return tone;
             return fallback;
         }
     }
     public static final int MIN_WIDTH = 1, MAX_WIDTH = 8, DEFAULT_WIDTH = 2;
-    public static final RailMapOptions DEFAULT = new RailMapOptions(Tone.LIGHT, DEFAULT_WIDTH, Collections.<String, Boolean>emptyMap());
+    public static final RailMapOptions DEFAULT = new RailMapOptions(BaseTheme.AUTO, DEFAULT_WIDTH, Collections.<String, Boolean>emptyMap());
     /**
      * 線路の設置の仕組みで作られた、ホーム・屋根・道路などのモデル名です。選んでいないモデルの初期の表示だけに使います。
      * 壁や高架が付いた線路(wallL、overpassなど)は走る線路なので含めません。
@@ -51,13 +53,17 @@ public final class RailMapOptions {
         + "_pier\\d|expressrailway_wall|_third_[lr]$|^(tk_)?g_tunnel|^p_[brt]\\d*_|(^|_)pf\\d*(_|$)", Pattern.CASE_INSENSITIVE);
     static final String MODEL = "model.";
 
+    /** 選んでいるテーマ(BaseThemeの番号)です。 */
+    public final int choice;
+    /** 実際に使うテーマです。自動なら、この設定を読んだ時点の本体設定のテーマです。 */
     public final Tone theme;
     public final int width;
     /** 表示・非表示を自分で選んだモデルです。 */
     public final Map<String, Boolean> models;
 
-    public RailMapOptions(Tone theme, int width, Map<String, Boolean> models) {
-        this.theme = theme; this.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
+    public RailMapOptions(Tone theme, int width, Map<String, Boolean> models) { this(theme.ordinal(), width, models); }
+    public RailMapOptions(int choice, int width, Map<String, Boolean> models) {
+        this.choice = choice; this.theme = Tone.shade(BaseTheme.resolve(choice)); this.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
         this.models = Collections.unmodifiableMap(new TreeMap<String, Boolean>(models));
     }
     public static boolean looksLikeStructure(String model) { return STRUCTURE.matcher(model).find(); }
@@ -72,11 +78,15 @@ public final class RailMapOptions {
         for (String key : values.stringPropertyNames()) if (key.startsWith(prefix + MODEL))
             models.put(key.substring(prefix.length() + MODEL.length()), Boolean.parseBoolean(values.getProperty(key)));
         // 0.31.36以前は、地図の背景と駅名の背景を別々に保存していました。画面で広い、地図の背景のほうを引き継ぎます。
-        Tone old = Tone.of(values.getProperty(prefix + "mapBackground"), DEFAULT.theme);
-        return new RailMapOptions(Tone.of(values.getProperty(prefix + "theme"), old), width(values.getProperty(prefix + "railWidth")), models);
+        int old = shade(values.getProperty(prefix + "mapBackground"), BaseTheme.AUTO);
+        return new RailMapOptions(shade(values.getProperty(prefix + "theme"), old), width(values.getProperty(prefix + "railWidth")), models);
+    }
+    private static int shade(String key, int fallback) {
+        int theme = BaseTheme.parse(key, fallback);
+        return theme == BaseTheme.CUSTOM ? fallback : theme;
     }
     void write(Properties values, String prefix) {
-        values.setProperty(prefix + "theme", theme.name().toLowerCase(Locale.ROOT));
+        values.setProperty(prefix + "theme", BaseTheme.key(choice));
         values.setProperty(prefix + "railWidth", Integer.toString(width));
         for (Map.Entry<String, Boolean> model : models.entrySet()) values.setProperty(prefix + MODEL + model.getKey(), model.getValue().toString());
     }
@@ -90,7 +100,7 @@ public final class RailMapOptions {
     @Override public boolean equals(Object value) {
         if (!(value instanceof RailMapOptions)) return false;
         RailMapOptions other = (RailMapOptions) value;
-        return theme == other.theme && width == other.width && models.equals(other.models);
+        return choice == other.choice && theme == other.theme && width == other.width && models.equals(other.models);
     }
-    @Override public int hashCode() { return Objects.hash(theme, width, models); }
+    @Override public int hashCode() { return Objects.hash(choice, theme, width, models); }
 }

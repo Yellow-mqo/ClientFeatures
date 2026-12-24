@@ -12,8 +12,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import jp.yellowmqo.clientfeatures.camera.CameraRecordTransfer.Kind;
+import jp.yellowmqo.clientfeatures.core.BaseTheme;
+import jp.yellowmqo.clientfeatures.gui.ColorButton;
+import jp.yellowmqo.clientfeatures.gui.ColorPicker;
+import jp.yellowmqo.clientfeatures.gui.GeneralSettingsScreen;
 import jp.yellowmqo.clientfeatures.gui.SettingStates;
 import jp.yellowmqo.clientfeatures.gui.SettingsScreen;
+import jp.yellowmqo.clientfeatures.gui.SettingsSession;
+import jp.yellowmqo.clientfeatures.gui.ThemeSlider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -27,13 +33,18 @@ public final class CameraPresetScreen extends SettingsScreen {
     private static final String[] ROUTES = {"info", "positions", "presets", "storage", "other"};
     private static final int INFO_TAB = 0, POSITIONS_TAB = 1, PRESETS_TAB = 2, STORAGE_TAB = 3, OTHER_TAB = 4;
     private static final int PRESETS = 20, STORAGE = 21, INFO = 22, POSITIONS = 23, STARTUP = 24, PANEL = 25, POSITION_SCOPE = 26, GALLERY = 32, NOTIFICATION = 33;
+    public static final int PANEL_THEME = 36, HIGHLIGHT = 37;
+    /** ハイライトカラーを自由に選ぶ画面の経路です。 */
+    public static final String HIGHLIGHT_ROUTE = "Camera/other/highlight", HIGHLIGHT_LABEL = "ハイライトカラー";
+    /** 並べた色のボタンの番号の先頭です。 */
+    static final int HIGHLIGHT_FIRST = 80;
     private static final int[] SECTION_CONTROLS = {INFO, POSITIONS, PRESETS, STORAGE, STARTUP};
     private static final int FIRST_TAB = 100, INFO_SCALE_STEP = 10, INFO_TOP = 37, INFO_ROW_PITCH = 21;
     // 各ページの最初の行は、タブ(下端28)の下に9 pxの余白を空けたTOP_ROWから置きます。
     private static final int TOP_ROW = 37;
     // 「その他」の各段の高さです。まとまりごとに、先頭の段の12 px上へ題を置き、前のまとまりから10 px離します。
     private static final int HEADING = 12, GROUP_GAP = 10, RESET_FOV_ROW = TOP_ROW + HEADING, STARTUP_ROW = RESET_FOV_ROW + 24,
-        PANEL_ROW = STARTUP_ROW + 28, GALLERY_ROW = PANEL_ROW + 20 + GROUP_GAP + HEADING, NOTIFICATION_ROW = GALLERY_ROW + 24,
+        THEME_ROW = STARTUP_ROW + 24, HIGHLIGHT_ROW = THEME_ROW + 24, PREVIEW_ROW = HIGHLIGHT_ROW + 26, PANEL_ROW = PREVIEW_ROW + CameraPanelPreview.HEIGHT + 8, GALLERY_ROW = PANEL_ROW + 20 + GROUP_GAP + HEADING, NOTIFICATION_ROW = GALLERY_ROW + 24,
         SPOUT_ROW = NOTIFICATION_ROW + 20 + GROUP_GAP + HEADING, WIDE_LENS_ROW = SPOUT_ROW + 20 + GROUP_GAP + HEADING;
     static final String[] OTHER_HEADINGS = {"撮影パネル", "ギャラリー・通知", "映像出力", "実験的機能 (通常はOFFを推奨)"};
     static final int[] OTHER_HEADING_ROWS = {RESET_FOV_ROW - HEADING, GALLERY_ROW - HEADING, SPOUT_ROW - HEADING, WIDE_LENS_ROW - HEADING};
@@ -55,6 +66,7 @@ public final class CameraPresetScreen extends SettingsScreen {
     private GuiSlider infoScale;
     private GuiButton startupUnit;
     private int noticeRow;
+    private CameraPanelPreview preview;
     // スクロールする項目と、スクロールしていないときの高さです。タブと下部のボタンは含めません。
     private final Map<GuiButton, Integer> rows = new LinkedHashMap<GuiButton, Integer>();
     private final Map<GuiTextField, Integer> fieldRows = new LinkedHashMap<GuiTextField, Integer>();
@@ -91,6 +103,8 @@ public final class CameraPresetScreen extends SettingsScreen {
             draft.video = CameraVideo.read(p);
             draft.info.panelOnLeft = CameraInfo.read(p).panelOnLeft;
         }, panel(defaults));
+        settingStates.track(PANEL_THEME, () -> draft.appearance.theme, value -> draft.appearance.theme = value, CameraAppearance.DEFAULT_THEME);
+        settingStates.track(HIGHLIGHT, () -> draft.appearance.highlight, value -> draft.appearance.highlight = value, CameraAppearance.DEFAULT_HIGHLIGHT);
         settingStates.manualResets(PANEL);
     }
 
@@ -132,7 +146,7 @@ public final class CameraPresetScreen extends SettingsScreen {
     public static String sectionRoute(int section) { return "Camera/" + ROUTES[section]; }
     public static int sectionForControl(int control) {
         if (control == POSITION_SCOPE) return POSITIONS_TAB;
-        if (control == PANEL || control == GALLERY || control == NOTIFICATION) return OTHER_TAB;
+        if (control == PANEL || control == GALLERY || control == NOTIFICATION || control == PANEL_THEME || control == HIGHLIGHT) return OTHER_TAB;
         for (int i = 0; i < SECTION_CONTROLS.length; i++) if (SECTION_CONTROLS[i] == control) return i;
         return INFO_TAB;
     }
@@ -185,11 +199,12 @@ public final class CameraPresetScreen extends SettingsScreen {
         name = folder = prefix = resetFov = null;
         worlds = records = notification = null;
         infoScale = null;
+        preview = null;
         startupUnit = null;
         int firstRow = buttonList.size() + LABELS.length;
         addSettingTabs(FIRST_TAB, page, 0, tab -> hasPendingSettings(SECTION_CONTROLS[tab])
             || tab == POSITIONS_TAB && hasPendingSettings(POSITION_SCOPE)
-            || tab == OTHER_TAB && hasPendingSettings(PANEL, GALLERY, NOTIFICATION), LABELS);
+            || tab == OTHER_TAB && hasPendingSettings(PANEL, GALLERY, NOTIFICATION, PANEL_THEME, HIGHLIGHT), LABELS);
         int left = settingsTabsLeft(), span = settingsTabsWidth();
         if (editingScope) buildScope(left, span);
         else if (page == PRESETS_TAB || page == POSITIONS_TAB) buildRecords(left, span, page == POSITIONS_TAB);
@@ -398,11 +413,25 @@ public final class CameraPresetScreen extends SettingsScreen {
         toggle.vanillaStyle = true;
         buttonList.add(toggle);
         // 見出しを左に置く2つの段は、入力欄と選択欄の左端を揃えます。
-        int labelWidth = Math.max(fontRendererObj.getStringWidth(startupLabel()), fontRendererObj.getStringWidth(NOTIFICATION_LABEL)) + 8;
+        int labelWidth = Math.max(fontRendererObj.getStringWidth(startupLabel()), Math.max(fontRendererObj.getStringWidth(NOTIFICATION_LABEL), fontRendererObj.getStringWidth(HIGHLIGHT_LABEL))) + 8;
         resetFov = field(left + labelWidth, STARTUP_ROW + 1, span - labelWidth - 70, 32, draft.startup.value);
         startupUnit = new GuiButton(STARTUP_UNIT, left + span - 64, STARTUP_ROW, 64, 20, draft.startup.millimeters ? "mm" : "°");
         buttonList.add(startupUnit);
         updateStartup();
+        // 未保存マークを左外側へ出す分は、共通処理が左端を詰めます。
+        buttonList.add(ThemeSlider.create(PANEL_THEME, left - SettingStates.STATUS_INSET, THEME_ROW, span + SettingStates.STATUS_INSET,
+            BaseTheme.AUTO, BaseTheme.MIDNIGHT, draft.appearance.theme, value -> draft.appearance.theme = value));
+        // よく使う色を並べ、右端のボタンから自由な色も選べるようにします。
+        int swatch = span < 300 ? 12 : 16, x = left + labelWidth;
+        for (int i = 0; i < CameraAppearance.HIGHLIGHTS.length; i++, x += swatch + 2) {
+            final int color = CameraAppearance.HIGHLIGHTS[i];
+            buttonList.add(new CameraHighlightButton(HIGHLIGHT_FIRST + i, x, HIGHLIGHT_ROW, swatch, color, () -> draft.appearance.highlight == color));
+        }
+        x += 4;
+        ColorButton free = new ColorButton(HIGHLIGHT, x - SettingStates.STATUS_INSET, HIGHLIGHT_ROW, left + span - x + SettingStates.STATUS_INSET, "", draft.appearance.highlight);
+        free.show(draft.appearance.highlight, null);
+        buttonList.add(free);
+        preview = new CameraPanelPreview(span);
         // 値を戻す操作なので、上の段から少し離します。未保存マークを左外側へ出す分は、共通処理が左端を詰めます。
         GuiButton reset = new GuiButtonExt(PANEL, left - SettingStates.STATUS_INSET, PANEL_ROW,
             span + SettingStates.STATUS_INSET, 20, "撮影中のパネル設定をリセット");
@@ -431,6 +460,14 @@ public final class CameraPresetScreen extends SettingsScreen {
         buttonList.add(wide);
     }
 
+    /** ハイライトカラーを自由に選ぶ画面です。 */
+    public ColorPicker highlightSettings() {
+        selectSection(OTHER_TAB);
+        ColorPicker retained = SettingsSession.retainedColor(HIGHLIGHT_ROUTE, this);
+        if (retained != null) return retained;
+        return new ColorPicker(this, HIGHLIGHT_LABEL, false, draft.appearance.highlight, CameraAppearance.DEFAULT_HIGHLIGHT, value -> draft.appearance.highlight = value)
+            .draftKey(CameraPresetScreen.class.getName() + ":" + HIGHLIGHT + ":0").navigationKey(HIGHLIGHT_ROUTE);
+    }
     private String startupLabel() { return "起動時の" + (draft.startup.millimeters ? "焦点距離" : "画角"); }
 
     /** 起動時にリセットしない間は、使わない画角の欄を操作不可にします。範囲外の値が残っているときは直せるよう操作可能にします。 */
@@ -461,7 +498,15 @@ public final class CameraPresetScreen extends SettingsScreen {
                 return;
             }
             if (button instanceof CameraDropdown) { ((CameraDropdown) button).toggle(); return; }
+            if (button instanceof CameraHighlightButton) {
+                // 自由に選ぶ画面に残る編集中の色が、ここで選んだ色を上書きしないようにします。
+                SettingsSession.discardDraft(HIGHLIGHT_ROUTE);
+                draft.appearance.highlight = CameraAppearance.HIGHLIGHTS[button.id - HIGHLIGHT_FIRST];
+                initGui();
+                return;
+            }
             switch (button.id) {
+                case HIGHLIGHT: mc.displayGuiScreen(highlightSettings()); break;
                 case SCOPE: editingScope = !editingScope; scroll = 0; confirmDelete = false; initGui(); break;
                 case STARTUP_UNIT: draft.startup.changeUnit(); initGui(); break;
                 case PANEL: resetSetting(PANEL); break;
@@ -655,6 +700,9 @@ public final class CameraPresetScreen extends SettingsScreen {
         } else if (resetFov != null) {
             updateStartup();
             drawAreaText(startupLabel(), left, STARTUP_ROW + 6, startupUnit.enabled ? 0xCCCCCC : 0x808080);
+            drawAreaText(HIGHLIGHT_LABEL, left, HIGHLIGHT_ROW + 6, 0xCCCCCC);
+            if (inArea(PREVIEW_ROW - scroll, CameraPanelPreview.HEIGHT)) preview.draw(mc, left, PREVIEW_ROW - scroll,
+                draft.appearance.theme == BaseTheme.AUTO ? GeneralSettingsScreen.editing() : draft.appearance.theme, draft.appearance.highlight);
             drawAreaText(NOTIFICATION_LABEL, left, NOTIFICATION_ROW + 6, 0xCCCCCC);
             for (int i = 0; i < OTHER_HEADINGS.length; i++) drawHeading(OTHER_HEADINGS[i], left, OTHER_HEADING_ROWS[i]);
             resetFov.setTextColor(draft.startup.validValue() ? 0xE0E0E0 : 0xFF7777);

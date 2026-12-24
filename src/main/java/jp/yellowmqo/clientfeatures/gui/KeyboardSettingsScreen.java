@@ -45,11 +45,14 @@ final class KeyboardSettingsScreen extends SettingsScreen {
     static int colorIndexOf(int id) { return themeOfColor(id) < 0 ? -1 : (id - FIRST_COLOR) % KeyboardSettings.CUSTOM.length; }
     static String themeName(int theme) { return I18n.format(LANG + "theme." + KeyboardSettings.THEME_KEYS[theme]); }
     static String colorTitle(int theme, int index) { return KeyboardSettings.CUSTOM_LABELS[index] + "(" + KeyboardSettings.THEME_NAMES[theme] + ")"; }
-    int theme() { return draft.theme; }
+    static String themeName(int theme, int base) { return theme == KeyboardSettings.AUTO ? I18n.format(LANG + "theme.auto") + " (" + themeName(base) + ")" : themeName(theme); }
+    /** 実際に使うテーマです。 */
+    int theme() { return draft.shown(); }
     int color(KeyboardSettings.Tone tone) { return draft.color(tone); }
 
     @Override @SuppressWarnings("unchecked") public void initGui() {
         buttonList.clear();
+        draft.base = GeneralSettingsScreen.editing();
         int left = settingsLeft(), panel = settingsWidth(), column = settingsColumnWidth();
         boolean compact = height < 260;
         int row = compact ? 18 : 20, pitch = row + 3;
@@ -57,22 +60,22 @@ final class KeyboardSettingsScreen extends SettingsScreen {
         buttonList.add(new GuiButtonExt(LAYOUT, left, top, panel, row,
             I18n.format(LANG + "layout", I18n.format(LANG + (draft.english ? "english" : "title")))));
         top += pitch;
-        // テーマは明るい順の4段階のスライダーで選びます。段階が少ないため±ボタンは付けません。
-        GuiSlider themes = new GuiSlider(THEME, left, top, panel, row, "", "", 0, KeyboardSettings.THEMES - 1,
-            draft.theme, false, false, slider -> {
-                int next = Math.max(0, Math.min(KeyboardSettings.THEMES - 1, slider.getValueInt()));
-                slider.displayString = I18n.format(LANG + "theme", themeName(next));
+        // テーマは自動と、明るい順の4段階のスライダーで選びます。段階が少ないため±ボタンは付けません。
+        SettingsSlider themes = new SettingsSlider(THEME, left, top, panel, KeyboardSettings.AUTO, KeyboardSettings.THEMES - 1, draft.theme, slider -> {
+                int next = Math.max(KeyboardSettings.AUTO, Math.min(KeyboardSettings.THEMES - 1, slider.getValueInt()));
+                slider.displayString = I18n.format(LANG + "theme", themeName(next, draft.base));
                 if (next != draft.theme) { draft.theme = next; themeChanged = true; }
             });
-        themes.displayString = I18n.format(LANG + "theme", themeName(draft.theme));
+        themes.displayString = I18n.format(LANG + "theme", themeName(draft.theme, draft.base));
+        themes.height = row;
         buttonList.add(themes);
         top += pitch;
         // 2色が1行に収まらない狭い画面では、それぞれを全幅の行に分けます。
         ColorButton[] colors = new ColorButton[KeyboardSettings.CUSTOM.length];
         boolean equalColumns = true;
         for (int index = 0; index < colors.length; index++) {
-            colors[index] = new ColorButton(colorId(draft.theme, index), left, top, column,
-                KeyboardSettings.CUSTOM[index].label(), draft.custom(index)[draft.theme]);
+            colors[index] = new ColorButton(colorId(draft.shown(), index), left, top, column,
+                KeyboardSettings.CUSTOM[index].label(), draft.custom(index)[draft.shown()]);
             colors[index].height = row;
             int text = fontRendererObj == null ? KeyboardSettings.CUSTOM_LABELS[index].length() * 9 + 50
                 : fontRendererObj.getStringWidth(colors[index].displayString);
@@ -93,7 +96,7 @@ final class KeyboardSettingsScreen extends SettingsScreen {
 
     /** 選んでいるテーマの色を選ぶ画面です。0は割り当て済み、1は重複です。 */
     ColorPicker colorSettings(int index) {
-        final int theme = draft.theme;
+        final int theme = draft.shown();
         String route = COLOR_ROUTE + index;
         ColorPicker retained = SettingsSession.retainedColor(route, this);
         if (retained != null && retained.title().equals(colorTitle(theme, index))) return retained;

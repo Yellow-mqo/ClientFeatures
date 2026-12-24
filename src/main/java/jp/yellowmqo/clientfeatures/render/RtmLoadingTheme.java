@@ -15,7 +15,7 @@ public final class RtmLoadingTheme {
     public static void setVisible(final JFrame frame, final boolean visible) {
         if (visible && Theme.snapshot().enabled && Theme.rtmLoading()) {
             Runnable update = () -> {
-                try { apply(frame.getContentPane(), Theme.snapshot()); }
+                try { apply(frame.getContentPane(), Theme.active()); }
                 catch (RuntimeException exception) {
                     Logger.getLogger("ClientFeatures").log(Level.WARNING, "RTMの登録画面の配色を変更できません", exception);
                 }
@@ -33,7 +33,7 @@ public final class RtmLoadingTheme {
     }
 
     public static void apply(Component component, final Theme.Snapshot colors) {
-        apply(component, colors, Theme.rtmBarColors(), new int[] {0});
+        apply(component, colors, Theme.activeRtmBars(), new int[] {0});
     }
     private static void apply(Component component, final Theme.Snapshot colors, int[] fills, int[] index) {
         component.setBackground(new Color(colors.color(0)));

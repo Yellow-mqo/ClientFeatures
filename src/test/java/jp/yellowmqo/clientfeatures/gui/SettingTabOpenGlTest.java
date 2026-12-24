@@ -185,6 +185,30 @@ public class SettingTabOpenGlTest {
             }
         } finally { locale.set(null, before); }
     }
+    /** 本体設定・一覧・DawnCanvasの配色・Cameraのその他を、テーマごとに書き出します。スライダーの文字は枠に収まります。 */
+    @Test public void drawsTheThemeSettings() throws Exception {
+        jp.yellowmqo.clientfeatures.core.Theme.initialize(new File(temporary.getRoot(), "features.properties"));
+        FeatureScreen root = new FeatureScreen(new GuiScreen());
+        for (int[] size : new int[][] {{854, 480}, {427, 240}, {320, 240}}) {
+            render(root, size[0], size[1], size[0] / 2, 46, "overview-" + size[0]);
+            render(new GeneralSettingsScreen(root), size[0], size[1], 0, size[1] - 1, "main-" + size[0]);
+            XaeroToolsScreen xaero = new XaeroToolsScreen(root); xaero.selectSection(XaeroToolsScreen.RAIL_MAP_SECTION);
+            render(xaero, size[0], size[1], 0, size[1] - 1, "rail-" + size[0]);
+            for (int theme = jp.yellowmqo.clientfeatures.core.BaseTheme.AUTO; theme <= jp.yellowmqo.clientfeatures.core.BaseTheme.CUSTOM; theme++) {
+                String key = jp.yellowmqo.clientfeatures.core.BaseTheme.key(theme) + "-" + size[0];
+                StartupSettings startup = new StartupSettings(root, true);
+                startup.writeDraftValues(Collections.<String, Object>singletonMap(StartupSettings.class.getName() + ":" + StartupSettings.THEME + ":0", theme));
+                render(startup, size[0], size[1], 0, size[1] - 1, "dawn-" + key);
+                startup.selectSection(2);
+                if (size[0] == 427) render(startup, size[0], size[1], 0, size[1] - 1, "dawnrtm-" + key);
+                if (theme == jp.yellowmqo.clientfeatures.core.BaseTheme.CUSTOM) continue;
+                jp.yellowmqo.clientfeatures.camera.CameraPresetScreen camera = new jp.yellowmqo.clientfeatures.camera.CameraPresetScreen(root);
+                ((SettingsScreen) camera).writeDraftValues(Collections.<String, Object>singletonMap(camera.getClass().getName() + ":" + jp.yellowmqo.clientfeatures.camera.CameraPresetScreen.PANEL_THEME + ":0", theme));
+                camera.selectSection(4);
+                render(camera, size[0], size[1], 0, size[1] - 1, "camera-" + key);
+            }
+        }
+    }
     /** 広い画面と狭い画面で、選択中の下線・左右へ伸びる底辺・ホバーを実際の描画で確かめます。 */
     @Test public void drawsTheUnderlinedTabs() throws Exception {
         jp.yellowmqo.clientfeatures.core.Theme.initialize(new File(temporary.getRoot(), "features.properties"));

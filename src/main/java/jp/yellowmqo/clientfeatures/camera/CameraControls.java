@@ -288,7 +288,7 @@ final class CameraControls {
         for (int i = 0; i < headingLabels.size(); i++) for (String note : headingNotes(i)) {
             int noteWidth = mc.fontRenderer.getStringWidth(note);
             if (mc.fontRenderer.getStringWidth(headingLabels.get(i)) + 8 + noteWidth > headingWidth) continue;
-            mc.fontRenderer.drawString(note, headingX + headingWidth - noteWidth, headingTops.get(i), CameraStyle.ACCENT);
+            mc.fontRenderer.drawString(note, headingX + headingWidth - noteWidth, headingTops.get(i), CameraStyle.ACCENT_TEXT);
             break;
         }
         for (int i = 0; i < headingLabels.size(); i++) mc.fontRenderer.drawString(headingLabels.get(i), headingX, headingTops.get(i), CameraStyle.TEXT_MUTED);
@@ -369,7 +369,7 @@ final class CameraControls {
         CameraStyle.field(stopField, invalid);
         if (invalid && stopField.getText().isEmpty() && !stopField.isFocused()) {
             Minecraft mc = Minecraft.getMinecraft();
-            mc.fontRenderer.drawString("1以上を入力してください", stopField.xPosition + 4, stopField.yPosition + (stopField.height - 8) / 2, CameraStyle.ERROR_TEXT);
+            mc.fontRenderer.drawString("1以上を入力してください", stopField.xPosition + 4, stopField.yPosition + (stopField.height - 8) / 2, CameraStyle.ON_PHOTO_ERROR);
         }
     }
     void drawPopups(int x, int y, int height) { for (CameraDropdown dropdown : dropdowns) dropdown.popup(x, y, height); }

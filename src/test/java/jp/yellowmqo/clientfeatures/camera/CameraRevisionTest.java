@@ -82,7 +82,7 @@ public class CameraRevisionTest {
         assertFalse(buttons.stream().anyMatch(button -> button.id == 15));
         // どの高さでも同じ並びで1段ずつ全幅に置き、題を付けたまとまりに分けます。収まらない画面ではスクロールします。
         int originalHeight = screen.height;
-        for (int height : new int[] {216, 240, 275, 300, 333, 334, 400}) {
+        for (int height : new int[] {216, 240, 275, 300, 334, 400, 435, 436}) {
             screen.height = height;
             screen.scrollBy(-1000);
             screen.initGui();
@@ -106,7 +106,7 @@ public class CameraRevisionTest {
                 assertEquals(12, first[i].yPosition - heading);
                 if (i == 0) assertEquals(37, heading); else assertTrue(heading >= above[i].yPosition + above[i].height + 8);
             }
-            assertEquals(height < 334, screen.maxScroll() > 0);
+            assertEquals(height < 436, screen.maxScroll() > 0);
             assertRowsScroll(screen, buttons, 15, 16, 17, 18, 25, 31, 34, 35);
         }
         // 未保存の警告などからの移動では、収まらない項目も見える位置までスクロールします。

@@ -101,9 +101,11 @@ public class SettingsNavigationTest {
     }
     @Test public void startupColorIsShownOnTheParentWhileBothDraftsStayDirty() throws Exception {
         FeatureScreen root = new FeatureScreen(null); SettingsSession.begin(root);
+        // 親の画面に個別の色が出るのは、テーマがカスタムのときです。
         ColorPicker picker = (ColorPicker) SettingsNavigation.navigate(root, entry("DawnCanvas/color/0"));
         java.lang.reflect.Field color = ColorPicker.class.getDeclaredField("color"); color.setAccessible(true); color.setInt(picker, 0x123456);
         StartupSettings parent = (StartupSettings) SettingsNavigation.navigate(picker, entry("DawnCanvas"));
+        parent.writeDraftValues(Collections.<String, Object>singletonMap(StartupSettings.class.getName() + ":" + StartupSettings.THEME + ":0", jp.yellowmqo.clientfeatures.core.BaseTheme.CUSTOM));
         assertSame(picker.settingsParent(), parent); assertTrue(parent.settingStates.dirty()); assertTrue(picker.settingStates.dirty());
         parent.width = 427; parent.height = 296; parent.initGui();
         java.lang.reflect.Field buttons = GuiScreen.class.getDeclaredField("buttonList"); buttons.setAccessible(true);
@@ -209,8 +211,8 @@ public class SettingsNavigationTest {
     }
     @Test public void overviewInitiallyShowsEveryFeatureWithoutArtificialColorCategory() {
         List<SettingsNavigation.Entry> entries = new SettingsNavigation().entries();
-        assertEquals(FeatureRegistry.all().size() + 1, entries.size());
-        for (int i = 0; i < FeatureRegistry.all().size(); i++) assertEquals(FeatureRegistry.all().get(i).title(), entries.get(i + 1).key);
+        assertEquals(FeatureRegistry.all().size() + 2, entries.size()); assertEquals(GeneralSettingsScreen.ROUTE, entries.get(1).key);
+        for (int i = 0; i < FeatureRegistry.all().size(); i++) assertEquals(FeatureRegistry.all().get(i).title(), entries.get(i + 2).key);
         for (SettingsNavigation.Entry item : new SettingsNavigation().allEntries()) assertFalse(item.key.equals("DawnCanvas/0"));
     }
     @Test public void routeFollowsActualParentsIncludingTheOverview() {
@@ -228,7 +230,7 @@ public class SettingsNavigationTest {
         assertTrue(keys(navigation).contains("DawnCanvas/logo/preview")); assertFalse(keys(navigation).contains("FrameScope/0"));
         navigation.focusSelection("RTM Tools");
         assertTrue(keys(navigation).containsAll(Arrays.asList("RTM Tools/0", "RTM Tools/1", "RTM Tools/2")));
-        assertEquals(FeatureRegistry.all().size() + 4, navigation.entries().size());
+        assertEquals(FeatureRegistry.all().size() + 5, navigation.entries().size());
     }
     @Test public void manuallyOpeningAnotherFeatureKeepsOnlyThatFeatureExpanded() {
         SettingsNavigation navigation = new SettingsNavigation(); navigation.focusSelection("FrameScope/0/text");

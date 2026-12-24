@@ -41,6 +41,7 @@ public final class SettingsNavigation extends Gui {
     List<Entry> allEntries() {
         List<Entry> result = new ArrayList<Entry>();
         result.add(new Entry("overview", "Client Features", "", null, -1, 0));
+        result.add(new Entry(GeneralSettingsScreen.ROUTE, GeneralSettingsScreen.TITLE, "overview", null, -1, 1));
         for (Feature feature : FeatureRegistry.all()) {
             String name = feature.title();
             result.add(new Entry(name, name, "overview", feature, -1, 1));
@@ -87,6 +88,8 @@ public final class SettingsNavigation extends Gui {
             } else if (name.equals("Camera")) {
                 for (int i = 0; i < CameraPresetScreen.sectionCount(); i++)
                     result.add(new Entry(CameraPresetScreen.sectionRoute(i), CameraPresetScreen.sectionLabel(i), name, feature, i, 2));
+                int other = CameraPresetScreen.sectionForControl(CameraPresetScreen.HIGHLIGHT);
+                result.add(new Entry(CameraPresetScreen.HIGHLIGHT_ROUTE, CameraPresetScreen.HIGHLIGHT_LABEL, CameraPresetScreen.sectionRoute(other), feature, other, 3));
             } else if (name.equals(KeyboardSettings.TITLE)) {
                 for (int i = 0; i < KeyboardSettings.CUSTOM_LABELS.length; i++)
                     result.add(new Entry(KeyboardSettingsScreen.COLOR_ROUTE + i, KeyboardSettings.CUSTOM_LABELS[i], name, feature, i, 2));
@@ -156,6 +159,7 @@ public final class SettingsNavigation extends Gui {
             int section = ((StartupSettings) screen).section();
             return section == 1 ? "DawnCanvas/logo" : section == 2 ? "DawnCanvas/rtm" : "DawnCanvas";
         }
+        if (screen instanceof GeneralSettingsScreen) return GeneralSettingsScreen.ROUTE;
         if (screen instanceof KeyboardSettingsScreen) return KeyboardSettings.TITLE;
         if (screen instanceof XaeroToolsScreen) return XaeroToolsScreen.ROUTES[((XaeroToolsScreen) screen).section()];
         if (screen instanceof GuiFrameScopeConfig) return "FrameScope/" + ((GuiFrameScopeConfig) screen).navigationSection();
@@ -369,6 +373,7 @@ public final class SettingsNavigation extends Gui {
             return current;
         }
         if (current instanceof CameraPresetScreen && entry.feature != null && entry.feature.title().equals("Camera")) {
+            if (entry.key.equals(CameraPresetScreen.HIGHLIGHT_ROUTE)) return ((CameraPresetScreen) current).highlightSettings();
             ((CameraPresetScreen) current).selectSection(Math.max(0, entry.page));
             return current;
         }
@@ -385,7 +390,7 @@ public final class SettingsNavigation extends Gui {
         while (parent instanceof SettingsScreen) parent = ((SettingsScreen) parent).settingsParent();
         FeatureScreen root = (FeatureScreen) SettingsSession.cached("overview");
         if (root == null) root = new FeatureScreen(parent);
-        if (entry.feature == null) return root;
+        if (entry.feature == null) return entry.key.equals(GeneralSettingsScreen.ROUTE) ? new GeneralSettingsScreen(root) : root;
         SettingsScreen feature = SettingsSession.cached(entry.feature.title());
         if (feature == null) feature = (SettingsScreen) entry.feature.settings(root);
         if (feature instanceof MiniF3Screen) {
@@ -425,6 +430,7 @@ public final class SettingsNavigation extends Gui {
             if (entry.key.startsWith("DawnCanvas/color/") || entry.key.startsWith("DawnCanvas/memory/"))
                 return startup.colorSettings(entry.page, entry.key.startsWith("DawnCanvas/memory/"));
         }
+        if (feature instanceof CameraPresetScreen && entry.key.equals(CameraPresetScreen.HIGHLIGHT_ROUTE)) return ((CameraPresetScreen) feature).highlightSettings();
         if (feature instanceof CameraPresetScreen) ((CameraPresetScreen) feature).selectSection(Math.max(0, entry.page));
         if (feature instanceof KeyboardSettingsScreen && entry.page >= 0)
             return ((KeyboardSettingsScreen) feature).colorSettings(entry.page);

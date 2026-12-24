@@ -88,6 +88,8 @@ public class SettingsSessionTest {
         startup.layoutGlobalActions();
         Field buttons = GuiScreen.class.getDeclaredField("buttonList"); buttons.setAccessible(true);
         @SuppressWarnings("unchecked") List<GuiButton> controls = (List<GuiButton>) buttons.get(startup);
+        // スクロールして隠れた行は、表示も操作もされません。
+        controls.removeIf(button -> !button.visible);
         for (GuiButton a : controls) {
             assertTrue(a.yPosition + a.height <= 216);
             if (a.yPosition + a.height > 192) assertTrue(a.xPosition + a.width <= 288);

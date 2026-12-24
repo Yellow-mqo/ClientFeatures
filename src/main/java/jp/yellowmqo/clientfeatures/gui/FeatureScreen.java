@@ -6,6 +6,9 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
 public final class FeatureScreen extends jp.yellowmqo.clientfeatures.gui.SettingsScreen {
+    /** 「本体設定...」のボタンの番号です。ページにかかわらず、機能の一覧の上に置きます。 */
+    static final int GENERAL = -9;
+    private static final int GENERAL_Y = 36, HEADING_Y = 61, ROW_TOP = 73;
     private final GuiScreen parent;
     private int page;
     private int pageSize;
@@ -25,13 +28,14 @@ public final class FeatureScreen extends jp.yellowmqo.clientfeatures.gui.Setting
         buttonList.clear();
         if (changeChoices != null) { initChanges(); return; }
         List<Feature> features = FeatureRegistry.all();
-        pageSize = Math.max(1, (height - 136) / 22);
+        pageSize = Math.max(1, (height - 86 - ROW_TOP) / 22);
         page = Math.min(page, Math.max(0, (features.size() - 1) / pageSize));
+        buttonList.add(new cpw.mods.fml.client.config.GuiButtonExt(GENERAL, settingsLeft(), GENERAL_Y, settingsWidth(), 20, GeneralSettingsScreen.TITLE + "..."));
         for (int row = 0; row < pageSize && page * pageSize + row < features.size(); row++) {
             Feature feature = features.get(page * pageSize + row);
-            buttonList.add(new ToggleButton((page * pageSize + row) * 2, settingsLeft(), 50 + row * 22, settingsColumnWidth(),
+            buttonList.add(new ToggleButton((page * pageSize + row) * 2, settingsLeft(), ROW_TOP + row * 22, settingsColumnWidth(),
                 feature.title() + ": ", feature.enabled()));
-            GuiButton detail = new GuiButton((page * pageSize + row) * 2 + 1, settingsRightColumn(), 50 + row * 22, settingsColumnWidth(), 20, "詳細設定...");
+            GuiButton detail = new GuiButton((page * pageSize + row) * 2 + 1, settingsRightColumn(), ROW_TOP + row * 22, settingsColumnWidth(), 20, "詳細設定...");
             detail.enabled = feature.hasSettings();
             buttonList.add(detail);
         }
@@ -98,6 +102,7 @@ public final class FeatureScreen extends jp.yellowmqo.clientfeatures.gui.Setting
             return;
         }
         if (button.id == -2 || button.id == -3) { page += button.id == -2 ? -1 : 1; initGui(); return; }
+        if (button.id == GENERAL) { mc.displayGuiScreen(new GeneralSettingsScreen(this)); return; }
         Feature feature = FeatureRegistry.all().get(button.id / 2);
         if (button.id % 2 == 1) {
             if (!feature.hasSettings()) return;
@@ -137,7 +142,8 @@ public final class FeatureScreen extends jp.yellowmqo.clientfeatures.gui.Setting
     }
     private void drawFeatureDescription(GuiButton button, int bottom) {
         int rows = Math.min(pageSize, FeatureRegistry.all().size() - page * pageSize);
-        drawDescriptionBox(FeatureRegistry.all().get(button.id / 2).description(), (width - settingsWidth()) / 2, settingsWidth(), bottom, 49 + rows * 22);
+        String description = button.id == GENERAL ? GeneralSettingsScreen.DESCRIPTION : FeatureRegistry.all().get(button.id / 2).description();
+        drawDescriptionBox(description, (width - settingsWidth()) / 2, settingsWidth(), bottom, ROW_TOP - 1 + rows * 22);
     }
     private boolean warningHit(List<String> lines, int x, int y) {
         int top = height - 34 - lines.size() * fontRendererObj.FONT_HEIGHT;
@@ -170,8 +176,8 @@ public final class FeatureScreen extends jp.yellowmqo.clientfeatures.gui.Setting
             super.drawSettingsScreen(mouseX, mouseY, partialTicks); return;
         }
         drawCenteredString(fontRendererObj, "Client Features", width / 2, 16, 0xFFFFFF);
-        drawCenteredString(fontRendererObj, "有効・無効", settingsLeft() + settingsColumnWidth() / 2, 36, 0xAAAAAA);
-        drawCenteredString(fontRendererObj, "詳細設定", width / 2 + 5 + settingsColumnWidth() / 2, 36, 0xAAAAAA);
+        drawCenteredString(fontRendererObj, "有効・無効", settingsLeft() + settingsColumnWidth() / 2, HEADING_Y, 0xAAAAAA);
+        drawCenteredString(fontRendererObj, "詳細設定", width / 2 + 5 + settingsColumnWidth() / 2, HEADING_Y, 0xAAAAAA);
         List<String> lines = warningLines();
         int top = height - 34 - lines.size() * fontRendererObj.FONT_HEIGHT;
         int descriptionBottom = Math.min(height - 48, top - 4);
@@ -189,7 +195,7 @@ public final class FeatureScreen extends jp.yellowmqo.clientfeatures.gui.Setting
         for (PendingChange change : displayedChanges()) pending.add(change.overviewControl());
         for (Object value : buttonList) {
             GuiButton button = (GuiButton) value;
-            if (button.visible && button.id >= 0 && button.id % 2 == 0 && button.func_146115_a()) {
+            if (button.visible && (button.id == GENERAL || button.id >= 0 && button.id % 2 == 0) && button.func_146115_a()) {
                 drawFeatureDescription(button, descriptionBottom);
             }
             if (pending.contains(button.id)) SettingStates.icon(button.xPosition + 4, button.yPosition + (button.height - 6) / 2, 2);

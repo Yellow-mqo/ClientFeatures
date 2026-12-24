@@ -719,7 +719,7 @@ public class RouteScreensOpenGlTest {
             BufferedImage image = capture(() -> panel.draw(minecraft.fontRenderer, panel.x + 40, panel.y + StationPanel.HEADER + StationPanel.BAND + StationPanel.CAPTION + 5, SCALE), "station-" + name);
             // 見出しの地の色が、決めた範囲の端まで塗られています。
             for (int[] corner : new int[][] {{panel.x, panel.y}, {panel.x + panel.width - 1, panel.y}, {panel.x, panel.y + StationPanel.HEADER - 1}})
-                assertEquals(jp.yellowmqo.clientfeatures.core.RailMapOptions.Tone.LIGHT.paper, image.getRGB(corner[0] * SCALE, corner[1] * SCALE) & 0xFFFFFF);
+                assertEquals(jp.yellowmqo.clientfeatures.core.RailMapOptions.Tone.DARK.paper, image.getRGB(corner[0] * SCALE, corner[1] * SCALE) & 0xFFFFFF);
         }
         assertTrue(drawn.toString(), drawn.size() >= 8);
         // 上下線分離の駅は、方面を大きく、路線名を下に小さく出します。
@@ -754,7 +754,7 @@ public class RouteScreensOpenGlTest {
                 try { draw.invoke(menu, 0, 0, GUI_HEIGHT); } catch (ReflectiveOperationException exception) { throw new IllegalStateException(exception); }
                 GL11.glPopMatrix();
             }, "station-menu-depth");
-            assertEquals("メニューが画面に出ます", jp.yellowmqo.clientfeatures.core.RailMapOptions.Tone.LIGHT.paper, image.getRGB(x * SCALE, y * SCALE) & 0xFFFFFF);
+            assertEquals("メニューが画面に出ます", jp.yellowmqo.clientfeatures.core.RailMapOptions.Tone.DARK.paper, image.getRGB(x * SCALE, y * SCALE) & 0xFFFFFF);
         }
     }
     @Test public void drawsTheWaypointColourPicker() throws Exception {

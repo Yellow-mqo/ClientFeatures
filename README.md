@@ -14,13 +14,13 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 ## 導入
 
-`build/libs/ClientFeatures-1.7.10-0.31.67.jar`を、使うプロファイルの`mods`フォルダーに入れます。サーバーへの導入は不要です。`-dev.jar`は開発用です。
+`build/libs/ClientFeatures-1.7.10-0.32.0.jar`を、使うプロファイルの`mods`フォルダーに入れます。サーバーへの導入は不要です。`-dev.jar`は開発用です。
 
 単体のFrameScope、ChatShift、XaeroCaveLayers、旧Client Featuresは外してください。二重に入れると描画やチャットの補正が重複します。
 
 ## 設定を開く
 
-「設定」→「リソースパック...」の下にある「Client Features」から開きます。共通一覧で各機能の有効・無効を切り替え、「詳細設定...」で細かい設定を開きます。Mini F3、Brightness Boost、Camera、Notch Wheelのキーは「操作設定」の「Client Features」にあります。操作の詳細は[設定画面の使い方](docs/usage/settings.md)、画面の仕様は[設定画面の仕様](docs/spec/settings-screen.md)を参照してください。
+「設定」→「リソースパック...」の下にある「Client Features」から開きます。共通一覧で各機能の有効・無効を切り替え、「詳細設定...」で細かい設定を開きます。一覧の上の「本体設定...」では、各機能に共通のテーマ(初期値はダーク)を選びます。Mini F3、Brightness Boost、Camera、Notch Wheelのキーは「操作設定」の「Client Features」にあります。操作の詳細は[設定画面の使い方](docs/usage/settings.md)、画面の仕様は[設定画面の仕様](docs/spec/settings-screen.md)を参照してください。
 
 ## 機能の一覧
 
@@ -41,7 +41,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 ## 設定ファイル
 
-- 共通設定はゲームフォルダーの`config/clientfeatures/features.properties`です。`dawncanvas.*`、`framescope.*`、`rtmtools.*`、`chatlayout.*`、`titlecanvas.skin.*`、`titlecanvas.background.*`などの区分ごとにコメント付きで保存し、ある機能を保存しても他の機能の設定は維持します。MOD全体専用の項目はありません。設定例は`examples/features.properties`です。
+- 共通設定はゲームフォルダーの`config/clientfeatures/features.properties`です。`dawncanvas.*`、`framescope.*`、`rtmtools.*`、`chatlayout.*`、`titlecanvas.skin.*`、`titlecanvas.background.*`などの区分ごとにコメント付きで保存し、ある機能を保存しても他の機能の設定は維持します。本体設定は`general.*`です。設定例は`examples/features.properties`です。
 - Xaero ToolsのRail Mapは、地図の上で切り替える表示を`config/xaero-rail-map.properties`に、記録した線路をゲームフォルダーの`XaeroRailMap/`に、登録した路線を`RailRoutes/`に保存します。
 - 初回は`config/clientfeatures/clientfeatures.properties`、`config/clientfeatures.properties`、`config/framescope.cfg`、`config/chatshift.cfg`から設定を引き継ぎます。共通設定に同じ機能の項目があればそちらを優先します。旧ファイルは参照用に残ります。
 

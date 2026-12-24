@@ -22,6 +22,7 @@ clientfeatures.keyboard.english=英語配列 (US)
 clientfeatures.keyboard.layout=配列 %s
 clientfeatures.keyboard.settings=キーボード表示設定
 clientfeatures.keyboard.theme=テーマ: %s
+clientfeatures.keyboard.theme.auto=自動
 clientfeatures.keyboard.theme.light=ライト
 clientfeatures.keyboard.theme.gray=グレー
 clientfeatures.keyboard.theme.dark=ダーク

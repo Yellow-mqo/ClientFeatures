@@ -12,6 +12,7 @@ public final class CameraProfiles {
     CameraVideo video = new CameraVideo();
     public CameraPositions positions = new CameraPositions();
     public CameraInfo info = new CameraInfo();
+    CameraAppearance appearance = new CameraAppearance();
     /** 初期設定で位置の記録に含める項目(レンズ・画角、被写界深度、ブルーム)です。 */
     public static final int DEFAULT_POSITION_SETTINGS = CameraPositionSettings.DEFAULT_SELECTION;
     int positionSettings = DEFAULT_POSITION_SETTINGS;
@@ -39,7 +40,7 @@ public final class CameraProfiles {
     }
     private boolean containsName(String name) { for (Preset p : presets) if (p.name.equals(name)) return true; return false; }
     public Properties properties() {
-        Properties p = new Properties(); current.write(p, "camera.current."); storage.write(p); navigation.write(p); video.write(p); positions.write(p); info.write(p);
+        Properties p = new Properties(); current.write(p, "camera.current."); storage.write(p); navigation.write(p); video.write(p); positions.write(p); info.write(p); appearance.write(p);
         CameraPositionSettings.writeSelection(p, positionSettings);
         p.putAll(startup.properties());
         writePresets(p);
@@ -55,7 +56,7 @@ public final class CameraProfiles {
     public static CameraProfiles read(Properties p) {
         CameraProfiles result = new CameraProfiles(); result.current = CameraSettings.read(p, "camera.current."); result.storage = CameraStorage.read(p);
         result.navigation = CameraNavigation.read(p); result.video = CameraVideo.read(p); result.positions = CameraPositions.read(p);
-        result.info = CameraInfo.read(p); result.positionSettings = CameraPositionSettings.readSelection(p); result.startup = CameraStartup.read(p);
+        result.info = CameraInfo.read(p); result.appearance = CameraAppearance.read(p); result.positionSettings = CameraPositionSettings.readSelection(p); result.startup = CameraStartup.read(p);
         if (!p.containsKey("camera.presets.count")) return result;
         result.presets.clear(); int count = CameraSettings.number(p, "camera.presets.count", 0, 0, LIMIT);
         for (int i = 0; i < count; i++) {

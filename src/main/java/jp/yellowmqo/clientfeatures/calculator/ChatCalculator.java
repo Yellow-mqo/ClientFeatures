@@ -71,7 +71,7 @@ public final class ChatCalculator {
         0xFF060809, 0xFF060809, 0x7A7A7A, 0xF0F0F0, 0x6F9A73, 0xE07070, 20, true);
     /** テーマの番号(CalculatorSettingsのDARK・LIGHT・GRAY・MIDNIGHT)の順に並べた配色です。 */
     private static final Palette[] PALETTES = {DARK, LIGHT, GRAY, MIDNIGHT};
-    static Palette palette() { return PALETTES[CalculatorSettings.theme]; }
+    static Palette palette() { return PALETTES[CalculatorSettings.shown()]; }
 
     static final Calculator state = new Calculator();
     private static boolean functions;

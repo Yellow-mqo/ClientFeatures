@@ -121,6 +121,35 @@ public class CameraGalleryOpenGlTest {
         Files.setLastModifiedTime(path, FileTime.fromMillis(2_000_000_000L - index * 60_000L));
     }
 
+    /** 撮影中のカメラパネルを、テーマとハイライトカラーごとに書き出します。 */
+    @Test public void drawsTheCameraPanelInEveryTheme() throws Exception {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        CameraScreen panel = new CameraScreen(new CameraClient());
+        field(CameraScreen.class, "original").set(panel, new CameraView(minecraft.gameSettings));
+        field(CameraScreen.class, "panel").setBoolean(panel, true);
+        Method frame = CameraScreen.class.getDeclaredMethod("drawPanelFrame"); frame.setAccessible(true);
+        CameraControls controls = (CameraControls) field(CameraScreen.class, "controls").get(panel);
+        for (int i = 0; i < 6; i++) {
+            int theme = i % 4, highlight = CameraAppearance.HIGHLIGHTS[i < 4 ? 0 : 4];
+            CameraStyle.apply(theme, highlight);
+            GL11.glClearColor(0.45F, 0.6F, 0.75F, 1); GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+            panel.setWorldAndResolution(minecraft, GUI_WIDTH, GUI_HEIGHT);
+            frame.invoke(panel);
+            for (Object button : (List<?>) field(GuiScreen.class, "buttonList").get(panel)) ((GuiButton) button).drawButton(minecraft, -1, -1);
+            controls.drawFields(); controls.drawHeadings();
+            ByteBuffer pixels = BufferUtils.createByteBuffer(WIDTH * HEIGHT * 4);
+            GL11.glReadPixels(0, 0, WIDTH, HEIGHT, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
+            BufferedImage image = new BufferedImage(WIDTH / 2, HEIGHT, BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < HEIGHT; y++) for (int x = WIDTH / 2; x < WIDTH; x++) {
+                int at = ((HEIGHT - 1 - y) * WIDTH + x) * 4;
+                image.setRGB(x - WIDTH / 2, y, (pixels.get(at) & 255) << 16 | (pixels.get(at + 1) & 255) << 8 | pixels.get(at + 2) & 255);
+            }
+            File output = new File("build/test-output/camera-panel-" + i + ".png"); output.getParentFile().mkdirs(); ImageIO.write(image, "png", output);
+            assertEquals(GL11.GL_NO_ERROR, GL11.glGetError());
+        }
+        CameraStyle.refresh();
+    }
+
     /** 頼んだ大きさの画像を、まだ受け取っていない写真があるかどうかです。 */
     private boolean loading() throws Exception {
         for (String name : new String[] {"thumbnails", "fulls"}) for (Object slot : ((Map<?, ?>) field(CameraGalleryScreen.class, name).get(screen)).values()) {

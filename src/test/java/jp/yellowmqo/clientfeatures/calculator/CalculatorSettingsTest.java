@@ -20,10 +20,10 @@ public class CalculatorSettingsTest {
         UnifiedConfig.initialize(file); ChatLayout.load(); CalculatorSettings.load();
         return file;
     }
-    @Test public void defaultsAreDisabledAndGray() throws Exception {
+    @Test public void defaultsAreDisabledAndFollowTheMainTheme() throws Exception {
         load("");
         assertFalse(CalculatorSettings.enabled); assertTrue(CalculatorSettings.numpad);
-        assertEquals(CalculatorSettings.GRAY, CalculatorSettings.theme);
+        assertEquals(CalculatorSettings.AUTO, CalculatorSettings.theme); assertEquals(CalculatorSettings.DARK, CalculatorSettings.shown());
         assertArrayEquals(CalculatorSettings.DEFAULT_OPERATOR_COLORS, CalculatorSettings.operatorColors);
         assertArrayEquals(CalculatorSettings.DEFAULT_EQUALS_COLORS, CalculatorSettings.equalsColors);
         // スライダーは明るい順に並べます。

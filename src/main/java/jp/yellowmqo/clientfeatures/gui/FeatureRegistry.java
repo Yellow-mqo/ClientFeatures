@@ -31,7 +31,7 @@ public final class FeatureRegistry {
                 return "Forgeの起動画面の配色やロゴを変更できます。\n変更は次回のゲーム起動時に反映されます。";
             }
             @Override public boolean enabled() { return Theme.snapshot().enabled; }
-            @Override public void setEnabled(boolean enabled) throws IOException { Theme.save(enabled, Theme.snapshot().colors()); }
+            @Override public void setEnabled(boolean enabled) throws IOException { Theme.setEnabled(enabled); }
             @Override public boolean hasSettings() { return true; }
             @Override public GuiScreen settings(GuiScreen parent) { return new StartupSettings(parent); }
         });

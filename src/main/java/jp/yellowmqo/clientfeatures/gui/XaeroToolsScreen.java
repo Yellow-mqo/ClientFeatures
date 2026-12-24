@@ -2,7 +2,7 @@ package jp.yellowmqo.clientfeatures.gui;
 
 import cpw.mods.fml.client.config.GuiButtonExt;
 import java.util.*;
-import java.util.function.Consumer;
+import jp.yellowmqo.clientfeatures.core.BaseTheme;
 import jp.yellowmqo.clientfeatures.core.RailMapOptions;
 import jp.yellowmqo.clientfeatures.core.XaeroTools;
 import net.minecraft.client.gui.GuiButton;
@@ -33,7 +33,8 @@ final class XaeroToolsScreen extends SettingsScreen {
     private static final int DONE = 1, DISCARD = 2, FIRST_TAB = 30;
     private final GuiScreen parent;
     private int section, scroll;
-    private RailMapOptions.Tone theme;
+    /** 選んでいるテーマ(BaseThemeの番号)です。 */
+    private int theme;
     private int railWidth;
     private Map<String, Boolean> models;
     private boolean caveLayers = XaeroTools.caveLayersEnabled(), waypoints = XaeroTools.waypointsEnabled(), railMap = XaeroTools.railMapEnabled();
@@ -45,8 +46,8 @@ final class XaeroToolsScreen extends SettingsScreen {
         settingStates.track(WAYPOINTS, () -> waypoints, value -> waypoints = value, XaeroTools.DEFAULT_WAYPOINTS);
         settingStates.track(RAIL_MAP, () -> railMap, value -> railMap = value, XaeroTools.DEFAULT_RAIL_MAP);
         RailMapOptions options = XaeroTools.railMapOptions(), defaults = RailMapOptions.DEFAULT;
-        theme = options.theme; railWidth = options.width; models = options.models;
-        settingStates.track(THEME, () -> theme, value -> theme = value, defaults.theme);
+        theme = options.choice; railWidth = options.width; models = options.models;
+        settingStates.track(THEME, () -> theme, value -> theme = value, defaults.choice);
         settingStates.track(RAIL_WIDTH, () -> railWidth, value -> railWidth = value, defaults.width);
         settingStates.track(RAIL_MODELS, () -> models, value -> models = value, defaults.models);
         settingStates.hideStatuses(CAVE_LAYERS, WAYPOINTS, RAIL_MAP);
@@ -98,23 +99,13 @@ final class XaeroToolsScreen extends SettingsScreen {
     @SuppressWarnings("unchecked") private void addRailRows() {
         int left = settingsLeft(), second = settingsRightColumn(), column = settingsColumnWidth();
         int row = rowsTop() - scroll;
-        buttonList.add(toneSlider(THEME, left, row, column, "テーマ: ", theme, tone -> theme = tone));
+        buttonList.add(ThemeSlider.create(THEME, left, row, column, BaseTheme.AUTO, BaseTheme.MIDNIGHT, theme, value -> theme = value));
         SettingsSlider width = new SettingsSlider(RAIL_WIDTH, second, row, column, RailMapOptions.MIN_WIDTH, RailMapOptions.MAX_WIDTH, railWidth,
             slider -> railWidth = slider.getValueInt());
         width.dispString = "線の太さ: "; width.updateSlider();
         buttonList.add(width);
         row += ROW;
         buttonList.add(new GuiButtonExt(RAIL_MODELS, left, row, settingsWidth(), 20, "表示する線路のモデル..."));
-    }
-    /** 明るい順の4段階のスライダーです。 */
-    private static SettingsSlider toneSlider(int id, int x, int y, int width, String label, RailMapOptions.Tone value, Consumer<RailMapOptions.Tone> change) {
-        RailMapOptions.Tone[] tones = RailMapOptions.Tone.values();
-        SettingsSlider result = new SettingsSlider(id, x, y, width, 0, tones.length - 1, value.ordinal(), slider -> {
-            RailMapOptions.Tone next = tones[Math.max(0, Math.min(tones.length - 1, slider.getValueInt()))];
-            slider.displayString = label + next.label; change.accept(next);
-        });
-        result.displayString = label + value.label;
-        return result;
     }
     private static boolean scrolls(int id) { return id >= THEME && id <= RAIL_MODELS; }
     /** スクロールする領域の下端です。「未保存」の表示より上に収めます。 */
@@ -166,7 +157,7 @@ final class XaeroToolsScreen extends SettingsScreen {
         drawSettingHelp(mouseX, mouseY, XaeroToolsScreen::help);
     }
     static List<String> help(int id) {
-        if (id == THEME) return Arrays.asList("地形を隠したときの地図の背景と、駅名・路線名の縁取り、", "駅を右クリックしたメニューの色です (初期値はライト)");
+        if (id == THEME) return Arrays.asList("地形を隠したときの地図の背景と、駅名・路線名の縁取り、", "駅を右クリックしたメニューの色です (初期値は自動)");
         if (id == RAIL_WIDTH) return Arrays.asList("全画面地図の線路と路線の太さです (1-8、初期値2)");
         if (id == RAIL_MODELS) return Arrays.asList("地図に表示する線路のモデルを選ぶ画面を開きます");
         return null;
