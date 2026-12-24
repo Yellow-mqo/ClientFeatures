@@ -31,7 +31,7 @@ final class StationMenu extends GuiDropDown {
     }
     /** メニューを開けたときにtrueを返します。座標は画面のピクセルです。 */
     static boolean open(GuiMap map, RouteLayout.Station station, int x, int y) {
-        StationPlaces places = StationPlaces.of(station, XaeroRails.routes, RailMapOverlay.visibleLines());
+        StationPlaces places = StationPlaces.of(station, XaeroRails.routes, RailLines.visible());
         if (places.places.isEmpty()) return false;
         Minecraft mc = Minecraft.getMinecraft();
         int scale = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight).getScaleFactor();
@@ -65,7 +65,7 @@ final class StationMenu extends GuiDropDown {
         if (closed || button != 0 || row == StationPanel.NONE || row >= 0 && !panel.teleport) return;
         setClosed(true);
         click(Minecraft.getMinecraft());
-        if (row == StationPanel.EDIT) { RailMapOverlay.openStation(places); return; }
+        if (row == StationPanel.EDIT) { RailLines.Opener.station(places); return; }
         StationPlaces.Place place = places.places.get(row);
         SupportMods.xaeroMinimap.teleportToCoordinates(map, place.blockX(), place.y(mapY), place.blockZ());
     }

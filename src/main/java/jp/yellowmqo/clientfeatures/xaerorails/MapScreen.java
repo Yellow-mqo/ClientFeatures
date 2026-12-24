@@ -21,10 +21,13 @@ abstract class MapScreen extends GuiScreen implements MapBackdrop.OnMap {
     GuiScreen origin() { return map(); }
     /** この画面を開いた、地図の左下のボタンです。ボタンから開く画面でなければnullです。 */
     MapIcon opener() { return MapIcon.ROUTES; }
+    /** 左下に残すボタンです。左下にアイコンを並べない地図から開いたときはnullです。 */
+    final MapIcon shownOpener() { MapView view = MapView.of(map()); return map() == null || view != null && !view.icons() ? null : opener(); }
     int panelWidth() { return Math.min(380, width - SIDE * 2) / 2 * 2; }
     int left() { return (width - panelWidth()) / 2; }
     private boolean overOpener(int x, int y) {
-        return map() != null && opener() != null && x >= 0 && x < MapIcon.BUTTON && y >= height - opener().bottom && y < height - opener().bottom + MapIcon.BUTTON;
+        MapIcon opener = shownOpener();
+        return opener != null && x >= 0 && x < MapIcon.BUTTON && y >= height - opener.bottom && y < height - opener.bottom + MapIcon.BUTTON;
     }
     /**
      * 標準の処理は、押した後に一覧を作り直しても残りのボタンを調べ続けるため、並びがずれると同じクリックを2度使います。
@@ -63,7 +66,7 @@ abstract class MapScreen extends GuiScreen implements MapBackdrop.OnMap {
     /** 地図を背景に描き、この画面を開いたボタンだけを明るく残します。 */
     final void background(int mouseX, int mouseY) {
         MapBackdrop.draw(this);
-        if (map() != null && opener() != null) opener().button(0, height - opener().bottom, overOpener(mouseX, mouseY));
+        if (shownOpener() != null) opener().button(0, height - opener().bottom, overOpener(mouseX, mouseY));
     }
     @Override public void drawScreen(int mouseX, int mouseY, float ticks) {
         super.drawScreen(mouseX, mouseY, ticks);

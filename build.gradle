@@ -3,7 +3,7 @@ plugins {
     id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
 }
 group = 'jp.yellowmqo.clientfeatures'
-version = '0.32.2'
+version = '0.32.2.1'
 java { toolchain { languageVersion = JavaLanguageVersion.of(8) } }
 minecraft { mcVersion = '1.7.10'; username = 'ClientFeaturesDev' }
 tasks.named('injectTags') {
@@ -17,10 +17,20 @@ def xaeroModsDir = providers.gradleProperty('xaeroModsDir').map { file(it) }.get
 dependencies {
     compileOnly files(new File(xaeroModsDir, 'XaerosWorldMap_1.14.1.33_Forge_1.7.10.jar'),
         new File(xaeroModsDir, 'Xaeros_Minimap_21.10.44_Forge_1.7.10.jar'))
+    // JourneyMapは、公開されている公式APIだけに対してコンパイルします。APIのクラスは配布用JARに入れません。
+    compileOnly('info.journeymap:journeymap-api-forge:1.7.10-2.0.0') { transitive = false }
+    testImplementation('info.journeymap:journeymap-api-forge:1.7.10-2.0.0') { transitive = false }
     testImplementation 'junit:junit:4.13.2'
     testRuntimeOnly 'org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209'
 }
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven {
+        name = 'JourneyMap API'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'info.journeymap' }
+    }
+}
 
 sourceSets {
     launcherAuth {}

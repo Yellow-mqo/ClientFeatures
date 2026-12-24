@@ -24,7 +24,7 @@ public class StationMenuTest {
             }
         };
     }
-    /** 地図の移動(MapCamera.move)と、右クリックできる範囲の判定(RailMapOverlay.reachable)で使うXaeroの項目です。GuiMapはゲームの外では初期化できないため、名前と型だけを確かめます。 */
+    /** 地図の移動(XaeroView.move)と、右クリックできる範囲の判定(XaeroView.reachable)で使うXaeroの項目です。GuiMapはゲームの外では初期化できないため、名前と型だけを確かめます。 */
     @Test public void theRealMapHasTheFieldsForMoving() throws Exception {
         try (URLClassLoader loader = loader()) {
             Class<?> type = loader.loadClass("xaero.map.gui.GuiMap");
@@ -48,11 +48,11 @@ public class StationMenuTest {
         }
         // ホイール1段の値は環境で違うため、こちらで割らずに地図の処理へ渡します。
         org.objectweb.asm.tree.ClassNode screen = new org.objectweb.asm.tree.ClassNode();
-        try (java.io.InputStream input = StationMenuTest.class.getResourceAsStream("MapEditScreen.class")) { new org.objectweb.asm.ClassReader(input).accept(screen, 0); }
+        try (java.io.InputStream input = StationMenuTest.class.getResourceAsStream("XaeroView.class")) { new org.objectweb.asm.ClassReader(input).accept(screen, 0); }
         boolean passed = false;
         for (Object value : screen.methods) {
             org.objectweb.asm.tree.MethodNode method = (org.objectweb.asm.tree.MethodNode) value;
-            if (method.name.equals("handleMouseInput")) for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray())
+            if (method.name.equals("wheel")) for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray())
                 passed |= insn instanceof org.objectweb.asm.tree.MethodInsnNode && ((org.objectweb.asm.tree.MethodInsnNode) insn).owner.equals("xaero/map/gui/GuiMap") && ((org.objectweb.asm.tree.MethodInsnNode) insn).name.equals("handleMouseInput");
         }
         assertTrue(passed);

@@ -14,6 +14,8 @@
 
 コンパイルにはXaero’s World Map 1.14.1.33とXaero’s Minimap 21.10.44のForge 1.7.10用JARを使います。既定ではModrinthのAK.rtmプロファイルの`mods`フォルダーを参照します。別の場所は`-PxaeroModsDir`で指定します。
 
+JourneyMapとの連携は、公開Mavenの公式API(`info.journeymap:journeymap-api-forge:1.7.10-2.0.0`)に対してコンパイルします。APIのクラスは配布用JARに入れません。JourneyMap本体は利用条件で改変と逆コンパイルが禁じられているため、書き換えや内部のクラスの利用はしません。
+
 ## テスト
 
 `./gradlew.bat build`で、共通設定の保存・再読み込み・移行、機能ごとの有効・無効、実際のMinecraftクラスへの補正、起動画面への変換、スキンの保存・更新などを検証します。`build/test-fixtures/IntelliInput.jar`があれば、その実クラスへの補正も検証します。

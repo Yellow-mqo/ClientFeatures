@@ -5,11 +5,8 @@ import java.util.*;
 import java.util.concurrent.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.util.EnumChatFormatting;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
-import xaero.map.gui.GuiMap;
-import xaero.map.mods.SupportMods;
 
 /** 全画面地図の路線図です。通り道の計算と駅名の配置は別のスレッドで行い、終わるまでは前の結果を描きます。 */
 final class RouteMap {
@@ -127,7 +124,7 @@ final class RouteMap {
         int visible = XaeroRails.settings().version();
         boolean rails = finder == null || catalog && !surveyed || storeVersion < 0 || visible != settingsVersion || store.version() != storeVersion && System.nanoTime() - lastRails > Math.max(RAIL_UPDATE_NANOS, workNanos * 10);
         if (!rails && book.version() == bookVersion) return;
-        final List<RailLine> lines = rails ? RailMapOverlay.visibleLines() : null;
+        final List<RailLine> lines = rails ? RailLines.visible() : null;
         final List<Route> routes = book.visibleCopies();
         if (RouteEditor.editingRoute()) for (Route route : routes) route.apart = route.source == RouteEditor.editing;
         final RouteFinder known = finder;
@@ -157,10 +154,10 @@ final class RouteMap {
     }
     private static double steadyScale;
     /** 地図を描いた後、ウェイポイントの前に描きます。原点は画面の中心、単位は画面のピクセルです。 */
-    static void draw(GuiMap map) {
+    static void draw(MapView map) {
         RailMapSettings settings = XaeroRails.settings();
         Minecraft mc = Minecraft.getMinecraft();
-        double[] real = MapCamera.camera(map), camera = MapCamera.steady(real, steadyScale);
+        double[] real = map.camera(), camera = MapCamera.steady(real, steadyScale);
         steadyScale = real[2];
         int text = MapCamera.textScale(mc);
         double width = lineWidth(settings, text, camera[2]);
@@ -184,21 +181,21 @@ final class RouteMap {
                 int originX = (int) Math.floor(real[0]), originZ = (int) Math.floor(real[1]);
                 GL11.glPushMatrix();
                 GL11.glScaled(camera[2], camera[2], 1); GL11.glTranslated(originX - real[0], originZ - real[1], 0);
-                RailPainter.ribbons(RailMapOverlay.visibleLines(), originX, originZ, camera[2], mc.displayWidth, mc.displayHeight, rails ? settings.width() : text, terrain ? RailPainter.COLOR : RAIL_COLOR);
+                RailPainter.ribbons(RailLines.visible(), originX, originZ, camera[2], mc.displayWidth, mc.displayHeight, rails ? settings.width() : text, terrain ? RailPainter.COLOR : RAIL_COLOR);
                 GL11.glPopMatrix();
             }
             double nameSize = StationNames.textSize(text, settings.size(RailMapSettings.Text.STATIONS)), waypointRadius = width * 0.8 + text;
-            boolean waypoints = settings.shown(RailMapSettings.Layer.WAYPOINTS) && !RouteEditor.choosingStation() && xaero.map.WorldMap.settings.waypoints;
+            boolean waypoints = settings.shown(RailMapSettings.Layer.WAYPOINTS) && !RouteEditor.choosingStation() && map.marksWaypoints();
             if (waypoints) {
                 List<double[]> blocked = new ArrayList<double[]>();
                 if (current != null) StationNames.block(blocked, shown, settings.shown(RailMapSettings.Text.STATIONS) ? StationNames.names : null, camera, width, reachX, reachZ);
-                waypointMarks = RouteWaypoints.place(independent(), camera, waypointRadius, text, nameSize, mc.fontRenderer.FONT_HEIGHT, mc.fontRenderer::getStringWidth, reachX, reachZ, blocked);
+                waypointMarks = RouteWaypoints.place(independent(map), camera, waypointRadius, text, nameSize, mc.fontRenderer.FONT_HEIGHT, mc.fontRenderer::getStringWidth, reachX, reachZ, blocked);
             }
             if (current == null) { drawWaypoints(mc.fontRenderer, map, text, camera, nameSize, settings.theme()); return; }
             drawLines(current, camera, width, reachX, reachZ, unbuilt, dashed);
             showStations(current, camera[2], width, text, unbuilt);
             // 右クリックと同じ判定を使い、メニューが開く駅だけを目立たせます。
-            if (!editing && RailMapOverlay.reachable(map)) hovered = station(map, Mouse.getX(), mc.displayHeight - Mouse.getY() - 1);
+            if (!editing && map.reachable()) hovered = station(map, Mouse.getX(), mc.displayHeight - Mouse.getY() - 1);
             for (RouteLayout.Station station : shown) {
                 if (!close(station, camera, width, reachX, reachZ)) continue;
                 RoutePainter.Mark mark = RoutePainter.mark(station, camera[0], camera[1], camera[2], width);
@@ -256,16 +253,16 @@ final class RouteMap {
     static List<RouteWaypoints.Mark> waypointMarks = Collections.emptyList();
     private static List<RouteWaypoints.Point> waypoints = Collections.emptyList();
     private static long waypointsRead;
+    /** 控えを読んだ地図の種類です。別の地図のウェイポイントを混ぜません。 */
+    private static Class<?> waypointsFrom;
     static int waypointsVersion;
     /** 駅と重ならないウェイポイントです。編集や路線の表示の変更は、0.5秒以内に反映します。 */
-    private static List<RouteWaypoints.Point> independent() {
+    static List<RouteWaypoints.Point> independent(MapView map) {
         long now = System.nanoTime();
-        if (waypointsRead != 0 && now - waypointsRead < 500_000_000L) return waypoints;
-        waypointsRead = now;
+        if (waypointsRead != 0 && waypointsFrom == map.getClass() && now - waypointsRead < 500_000_000L) return waypoints;
+        waypointsRead = now; waypointsFrom = map.getClass();
         List<RouteWaypoints.Point> found = new ArrayList<RouteWaypoints.Point>();
-        List<xaero.map.mods.gui.Waypoint> all = SupportMods.minimap() ? SupportMods.xaeroMinimap.getWaypointsFiltered() : null;
-        if (all != null) for (xaero.map.mods.gui.Waypoint each : all) if (SupportMods.xaeroMinimap.waypointIsGood(each))
-            found.add(new RouteWaypoints.Point(each, EnumChatFormatting.getTextWithoutFormattingCodes(each.getName()), each.getX() + 0.5, each.getZ() + 0.5, each.getRightClickTitleBackgroundColor() & 0xFFFFFF));
+        for (RouteWaypoints.Point each : map.waypoints()) if (each.shown) found.add(each);
         List<RouteWaypoints.Point> next = RouteWaypoints.independent(found, XaeroRails.routes == null ? Collections.<Route>emptyList() : XaeroRails.routes.visibleCopies());
         // 位置か名前が変わったときだけ、路線名の配置を計算し直します。
         boolean same = next.size() == waypoints.size();
@@ -273,10 +270,10 @@ final class RouteMap {
         if (!same) waypointsVersion++;
         return waypoints = next;
     }
-    private static void drawWaypoints(FontRenderer font, GuiMap map, int text, double[] camera, double size, RailMapOptions.Tone tone) {
+    private static void drawWaypoints(FontRenderer font, MapView map, int text, double[] camera, double size, RailMapOptions.Tone tone) {
         if (waypointMarks.isEmpty()) return;
         Minecraft mc = Minecraft.getMinecraft();
-        if (!RouteEditor.active() && RailMapOverlay.reachable(map)) hoveredWaypoint = waypoint(Mouse.getX(), mc.displayHeight - Mouse.getY() - 1, hovered != null);
+        if (!RouteEditor.active() && map.reachable()) hoveredWaypoint = waypoint(Mouse.getX(), mc.displayHeight - Mouse.getY() - 1, hovered != null);
         if (hoveredWaypoint != null) hovered = null;
         for (RouteWaypoints.Mark mark : waypointMarks) if (mark != hoveredWaypoint) waypoint(font, mark, text, camera[2], size, tone, false);
         if (hoveredWaypoint != null) waypoint(font, hoveredWaypoint, text, camera[2], size, tone, true);
@@ -356,11 +353,11 @@ final class RouteMap {
         return width * (station.routes > 1 || station.terminal ? 0.95 - 0.2 * far : 0.7) + 0.5 * (1 - far);
     }
     /** 地図の上の位置にある駅です。印か、表示している駅名の上でなければnullを返します。座標は画面のピクセルです。 */
-    static RouteLayout.Station station(GuiMap map, int mouseX, int mouseY) {
+    static RouteLayout.Station station(MapView map, int mouseX, int mouseY) {
         if (layout == null) return null;
         Minecraft mc = Minecraft.getMinecraft();
         RailMapSettings settings = XaeroRails.settings();
-        double[] camera = MapCamera.camera(map);
+        double[] camera = map.camera();
         int text = MapCamera.textScale(mc);
         double x = mouseX - mc.displayWidth / 2, y = mouseY - mc.displayHeight / 2, width = lineWidth(settings, text, camera[2]), best = Double.MAX_VALUE;
         RouteLayout.Station result = null;

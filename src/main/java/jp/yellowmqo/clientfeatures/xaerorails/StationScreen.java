@@ -81,7 +81,7 @@ final class StationScreen extends MapScreen {
             StationPlaces.Place place = station.places.get(index);
             place.stop.x = position[0]; place.stop.z = position[1]; place.stop.y = null; place.stop.edited = false;
             place.x = position[0]; place.z = position[1];
-            StationPlaces.locate(place, RailMapOverlay.visibleLines());
+            StationPlaces.locate(place, RailLines.visible());
             read(index); book.save(place.route);
         } else {
             set(index, 0, Integer.toString((int) Math.floor(mc.thePlayer.posX)));

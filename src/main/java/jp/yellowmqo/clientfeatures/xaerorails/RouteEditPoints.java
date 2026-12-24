@@ -3,10 +3,7 @@ package jp.yellowmqo.clientfeatures.xaerorails;
 import java.util.*;
 import java.util.concurrent.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.EnumChatFormatting;
 import org.lwjgl.input.Mouse;
-import xaero.map.gui.GuiMap;
-import xaero.map.mods.SupportMods;
 
 /** 路線の編集で、クリックやドラッグした位置から線路や点を探し、駅・経由点・区間の境を置いて動かします。 */
 final class RouteEditPoints {
@@ -18,24 +15,24 @@ final class RouteEditPoints {
     /** 区間の境や線の端の、このブロック数より近くでは区間を分けません。 */
     private static final double CUT_GAP = RouteLayout.STEP * 2;
     /** カーソルの下の、地図の位置です。ボタンや編集の画面に隠れていればnullを返します。 */
-    static double[] pointer(GuiMap map, double[] camera) {
+    static double[] pointer(MapView map, double[] camera) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.currentScreen == map ? !RailMapOverlay.reachable(map) : RouteEditor.covered == 0 || RouteEditor.masked || Mouse.getX() >= mc.displayWidth - RouteEditor.covered) return null;
+        if (mc.currentScreen == map.screen() ? !map.reachable() : RouteEditor.covered == 0 || RouteEditor.masked || Mouse.getX() >= mc.displayWidth - RouteEditor.covered) return null;
         return MapCamera.world(camera, Mouse.getX(), mc.displayHeight - Mouse.getY() - 1);
     }
     /** 編集中のクリックを受け取ります。座標は画面のピクセルです。 */
-    static void clicked(GuiMap map, int x, int y) {
-        double[] camera = MapCamera.camera(map), at = MapCamera.world(camera, x, y);
+    static void clicked(MapView map, int x, int y) {
+        double[] camera = map.camera(), at = MapCamera.world(camera, x, y);
         double reach = MapCamera.reach(PICK_PIXELS / 1.5, camera[2]);
-        if (RouteEditor.base == null) { click(RailMapOverlay.visibleLines(), at[0], at[1], reach, MapCamera.reach(LINE_PIXELS, camera[2])); return; }
-        Route.Stop stop = pick(stations(true), at[0], at[1], reach);
+        if (RouteEditor.base == null) { click(RailLines.visible(), at[0], at[1], reach, MapCamera.reach(LINE_PIXELS, camera[2])); return; }
+        Route.Stop stop = pick(stations(map), at[0], at[1], reach);
         RouteAlignment previous = XaeroRails.routes.alignment;
         XaeroRails.routes.alignment = RouteAlignment.at(RouteEditor.base.x, RouteEditor.base.z, stop.x, stop.z, 1);
         XaeroRails.routes.relocate(RouteCatalog.get(), previous, XaeroRails.routes.alignment);
         XaeroRails.routes.alignment.save(XaeroRails.routes.alignmentFile());
         // 選ぶ前の位置で始めた計算の結果は使いません。
         RouteMap.job = null; RouteMap.coverage = null; RouteMap.surveyed = false; RouteEditor.base = null;
-        RailMapOverlay.openCatalog();
+        RailLines.Opener.open(RailMapOverlay.CATALOG_ID);
     }
     /** 地図の位置をクリックしたときの編集です。railsは線路を、lineは路線の線を探す距離です。 */
     static void click(List<RailLine> lines, double x, double z, double rails, double line) {
@@ -91,7 +88,7 @@ final class RouteEditPoints {
         boolean beyond = best != null && best.part == 0 && !RouteEditor.editing.loop && (RouteLayout.length(best.x[0] - point[0], best.z[0] - point[1]) < 1 || RouteLayout.length(best.x[last] - point[0], best.z[last] - point[1]) < 1);
         if (best != null && !beyond) return new Spot(point, best);
         // 登録済みの駅の近くでは、その駅の横の線路に置きます。
-        Route.Stop near = pick(stations(false), x, z, rails);
+        Route.Stop near = pick(stations(null), x, z, rails);
         double[] rail = near.via ? null : snap(lines, near.x, near.z, RAIL_REACH);
         if (rail == null) rail = snap(lines, x, z, rails);
         if (rail == null) return null;
@@ -121,7 +118,7 @@ final class RouteEditPoints {
             index = slot(spot.line, list, stop);
         } else {
             // 登録済みの駅の近くでは、その駅の名前と読みを使います。
-            Route.Stop near = pick(stations(false), x, z, rails);
+            Route.Stop near = pick(stations(null), x, z, rails);
             if (!near.via) { stop.name = near.name; stop.kana = near.kana; stop.roman = near.roman; }
             index = spot.line != null ? slot(spot.line, list, stop) : list.size() > 1 && !RouteEditor.editing.loop && distance(list.get(0), stop) < distance(list.get(list.size() - 1), stop) ? 0 : list.size();
             for (int side = index - 1; side <= index; side++) if (side >= 0 && side < list.size() && !stop.name.isEmpty() && stop.sameStation(list.get(side))) { RouteEditor.notice = "同じ駅は続けて追加できません"; return; }
@@ -151,7 +148,7 @@ final class RouteEditPoints {
         for (Route.Stop each : RouteEditor.editing.stops) if (!each.via && !each.name.isEmpty()) own.add(each);
         // 200ブロック以内なら、同じ駅として名前の変更も揃います。
         Route.Stop near = pick(own, stop.x, stop.z, 200);
-        if (near.via) near = pick(stations(false), stop.x, stop.z, 32);
+        if (near.via) near = pick(stations(null), stop.x, stop.z, 32);
         if (!near.via) { stop.name = near.name; stop.kana = near.kana; stop.roman = near.roman; }
     }
     /** クリックすると点を置く位置です。置けない所ではnullを返します。描画では、この位置をカーソルに合わせて示します。 */
@@ -430,8 +427,8 @@ final class RouteEditPoints {
         return result;
     }
     /** 右クリックした点を消します。線路を直す2つの画面だけで使え、消したときにtrueを返します。 */
-    static boolean eraseAt(GuiMap map, int x, int y) {
-        double[] camera = MapCamera.camera(map), at = MapCamera.world(camera, x, y);
+    static boolean eraseAt(MapView map, int x, int y) {
+        double[] camera = map.camera(), at = MapCamera.world(camera, x, y);
         return erase(at[0], at[1], MapCamera.reach(GRAB_PIXELS, camera[2]));
     }
     static boolean erase(double x, double z, double reach) {
@@ -461,8 +458,8 @@ final class RouteEditPoints {
         return result;
     }
     /** 画面のピクセルの位置にある点をつかみます。点がなければfalseを返します。 */
-    static boolean press(GuiMap map, int x, int y) {
-        double[] camera = MapCamera.camera(map), at = MapCamera.world(camera, x, y);
+    static boolean press(MapView map, int x, int y) {
+        double[] camera = map.camera(), at = MapCamera.world(camera, x, y);
         return grab(at[0], at[1], MapCamera.reach(GRAB_PIXELS, camera[2]));
     }
     static boolean grab(double x, double z, double reach) {
@@ -544,14 +541,13 @@ final class RouteEditPoints {
         }
         return best == null ? new Route.Stop("", x, z, true) : best.copy();
     }
-    /** 登録済みの駅です。waypointsなら、Xaeroのウェイポイントも加えます。登録済みの駅を先に見て、同じ駅の位置を揃えます。 */
-    private static List<Route.Stop> stations(boolean waypoints) {
+    /** 登録済みの駅です。mapがあれば、その地図のウェイポイントも加えます。登録済みの駅を先に見て、同じ駅の位置を揃えます。 */
+    private static List<Route.Stop> stations(MapView map) {
         List<Route.Stop> result = new ArrayList<Route.Stop>();
         if (XaeroRails.routes != null) for (Route route : XaeroRails.routes.routes()) for (Route.Stop stop : route.allStops()) if (!stop.via && !stop.name.isEmpty()) result.add(stop);
-        if (waypoints && SupportMods.minimap()) {
-            List<xaero.map.mods.gui.Waypoint> all = SupportMods.xaeroMinimap.getWaypointsFiltered();
-            if (all != null) for (xaero.map.mods.gui.Waypoint waypoint : all) {
-                Route.Stop stop = new Route.Stop(EnumChatFormatting.getTextWithoutFormattingCodes(waypoint.getName()), waypoint.getX() + 0.5, waypoint.getZ() + 0.5, false);
+        if (map != null) {
+            for (RouteWaypoints.Point waypoint : map.waypoints()) {
+                Route.Stop stop = new Route.Stop(waypoint.name, waypoint.x, waypoint.z, false);
                 boolean known = false;
                 for (Route.Stop other : result) if (other.sameStation(stop)) { known = true; break; }
                 if (!known) result.add(stop);

@@ -25,8 +25,6 @@ public final class MapBackdrop {
     /** 全画面地図を背景にしている画面かどうかです。地図を開いているときと同じ表示を続けるために使います。 */
     public static boolean shows(GuiScreen screen) { return screen instanceof OnMap && ((OnMap) screen).map() != null; }
 
-    /** Xaeroの全画面地図かどうかです。Xaeroのクラスがない環境でも画面を開けるよう、名前で見分けます。 */
-    static boolean real(GuiScreen map) { return map != null && map.getClass().getName().equals("xaero.map.gui.GuiMap"); }
     static void draw(MapScreen screen) { draw(screen, screen.map()); }
     static void draw(GuiScreen screen, GuiScreen map) {
         RailMapSettings settings = XaeroRails.settings();
@@ -62,17 +60,19 @@ public final class MapBackdrop {
         map.width = screen.width; map.height = screen.height;
         // 地図と一緒に暗くすると明るいテーマで見えなくなるため、ボタンは描く間だけ外し、後で端のものだけを描きます。
         List<?> buttons = ReflectionHelper.getPrivateValue(GuiScreen.class, map, "buttonList", "field_146292_n");
-        boolean[] texts = XaeroRails.settings() == null || !real(map) ? null : Texts.hide();
+        MapView view = XaeroRails.settings() == null ? null : MapView.of(map);
+        if (view != null) view.quiet(true);
         try {
             ReflectionHelper.setPrivateValue(GuiScreen.class, map, new ArrayList<GuiButton>(), "buttonList", "field_146292_n");
             map.drawScreen(AWAY, AWAY, 0);
         } finally {
             ReflectionHelper.setPrivateValue(GuiScreen.class, map, buttons, "buttonList", "field_146292_n");
-            if (texts != null) Texts.restore(texts);
+            if (view != null) view.quiet(false);
         }
         // 地図は手前の奥行きまで使うため、この後の画面が隠れないように消します。
         GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
-        return buttons;
+        // こちらのアイコンを並べていない地図では、地図のMODのボタンをぼかした背景に任せます。
+        return view != null && !view.icons() ? new ArrayList<GuiButton>() : buttons;
     }
     /** 左右の端のボタンを、押せないと分かる暗さで描きます。色を自分で決めるボタンも暗くなるよう、黒い霧を重ねます。 */
     private static void dimmed(List<GuiButton> buttons) {
@@ -114,18 +114,5 @@ public final class MapBackdrop {
             if (button.width > 0 && (button.xPosition + button.width <= MapScreen.SIDE - 2 || button.xPosition >= width - MapScreen.SIDE + 2)) result.add(button);
         }
         return result;
-    }
-    /** 画面の題名と重なる、地図の座標と拡大率の文字です。Xaeroのクラスは、地図を使うときだけ読みます。 */
-    private static final class Texts {
-        static boolean[] hide() {
-            xaero.map.settings.ModSettings settings = xaero.map.WorldMap.settings;
-            boolean[] result = {settings.coordinates, settings.displayZoom};
-            settings.coordinates = settings.displayZoom = false;
-            return result;
-        }
-        static void restore(boolean[] values) {
-            xaero.map.settings.ModSettings settings = xaero.map.WorldMap.settings;
-            settings.coordinates = values[0]; settings.displayZoom = values[1];
-        }
     }
 }

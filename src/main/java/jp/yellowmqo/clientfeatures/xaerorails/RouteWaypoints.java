@@ -6,12 +6,15 @@ import java.util.function.ToIntFunction;
 /** 路線図に重ねる、どの駅とも重ならない独立したウェイポイントです。駅の円と見分けられるよう、ひし形の印にします。 */
 final class RouteWaypoints {
     static final class Point {
-        /** Xaeroのウェイポイントです。右クリックメニューを開くときに渡します。 */
+        /** 地図のMODのウェイポイントです。右クリックメニューを開くときに渡します。 */
         final Object source;
         final String name;
         final double x, z;
         final int rgb;
-        Point(Object source, String name, double x, double z, int rgb) { this.source = source; this.name = name; this.x = x; this.z = z; this.rgb = rgb; }
+        /** 地図に出しているかどうかです。基準の駅は、隠しているウェイポイントからも選べます。 */
+        final boolean shown;
+        Point(Object source, String name, double x, double z, int rgb) { this(source, name, x, z, rgb, true); }
+        Point(Object source, String name, double x, double z, int rgb, boolean shown) { this.shown = shown; this.source = source; this.name = name; this.x = x; this.z = z; this.rgb = rgb; }
     }
     /** 画面での印と名前の位置です。原点は画面の中心、単位は画面のピクセルです。 */
     static final class Mark {

@@ -7,6 +7,7 @@
 同じ問題を何度かに分けて直したものや、後で取り消した変更の要点。詳しくは各節を参照。
 
 - Rail Mapのソースの分割(0.31.61): `RouteMap`を役割ごとに分けた。0.31.60までの節のクラス名は当時のもの。路線図の計算と描画は`RouteMap`に残し、地図の位置と拡大率は`MapCamera`、編集の状態は`RouteEditor`、点の検索と移動は`RouteEditPoints`、編集の描画は`RouteEditPainter`、駅名と路線名は`StationNames`へ移した。
+- 地図ごとの窓口(0.32.2.1): JourneyMapでも使うため、Xaeroの地図の読み書きを`MapCamera`と`RailMapOverlay`から`XaeroView`(窓口は`MapView`)へ、ワールドの選択を`XaeroRails`から`XaeroWorld`へ、線路の一覧と画面を開く処理を`RailLines`へ移した。Xaeroの地図での動作は変えていない。
 
 ## 線路の描画が重い: Rail Map (0.31.60)
 

@@ -7,7 +7,7 @@ import jp.yellowmqo.clientfeatures.gui.OptionsEntry;
 import net.minecraftforge.common.MinecraftForge;
 
 @Mod(modid = "clientfeatures", name = "Client Features", version = BuildInfo.VERSION,
-        dependencies = "after:XaeroWorldMap;after:XaeroMinimap",
+        dependencies = "after:XaeroWorldMap;after:XaeroMinimap;after:journeymap",
         acceptedMinecraftVersions = "[1.7.10]", acceptableRemoteVersions = "*")
 public final class ClientFeatures {
     @Mod.EventHandler public void loaded(FMLLoadCompleteEvent event) {

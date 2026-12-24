@@ -13,7 +13,7 @@ final class RouteEditPainter {
      */
     static void drawEditing(double[] camera, double[] mouse, double width, int text, double reachX, double reachZ) {
         if (!RouteEditor.editingRoute()) return;
-        List<RailLine> lines = RailMapOverlay.visibleLines();
+        List<RailLine> lines = RailLines.visible();
         double rails = MapCamera.reach(RouteEditPoints.PICK_PIXELS / 1.5, camera[2]), line = MapCamera.reach(RouteEditPoints.LINE_PIXELS, camera[2]);
         if (RouteEditPoints.handle != null) {
             Minecraft mc = Minecraft.getMinecraft();
