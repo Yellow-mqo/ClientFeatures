@@ -2,7 +2,7 @@
 
 Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです。起動画面やタイトル画面の見た目、情報表示、撮影、RTMの操作などを、共通の設定画面から調整できます。
 
-このガイドは0.32.0に対応しています。[README](README.md) / [更新履歴](CHANGELOG.md)
+このガイドは0.32.1に対応しています。[README](README.md) / [更新履歴](CHANGELOG.md)
 
 ## 目次
 
@@ -28,7 +28,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 
 1. ランチャーでMinecraft 1.7.10 / Forge 10.13.4.1614のプロファイルを用意します。
 2. そのプロファイルのゲームフォルダーを開きます。
-3. `mods`フォルダーに`ClientFeatures-1.7.10-0.32.0.jar`を入れます。このプロジェクトでビルドした場合は`build/libs/`にあります。
+3. `mods`フォルダーに`ClientFeatures-1.7.10-0.32.1.jar`を入れます。このプロジェクトでビルドした場合は`build/libs/`にあります。
 4. ゲームを起動します。
 
 更新時は古いClient FeaturesのJARを外してから新しいJARを入れます。単体版のFrameScope・ChatShift・XaeroCaveLayersを入れている場合は、それも外してください。

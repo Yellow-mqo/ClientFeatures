@@ -5,8 +5,8 @@ import net.minecraft.client.Minecraft;
 import cpw.mods.fml.client.config.GuiButtonExt;
 
 // カメラパネルの操作部品の共通の描き方です(配色はCameraStyle)。
-// 通常のボタンは枠だけ、タブは面と選択中の下線、主操作(撮影)はハイライトカラーの塗りで描きます。
-// 記録を呼び出す操作はハイライトカラーの枠と文字、削除は赤い文字で描き、2回押しの1回目の後は確認中の色に変えます。
+// 通常のボタンは枠だけ、タブは面と選択中の下線、主操作(撮影)は強調色の塗りで描きます。
+// 記録を呼び出す操作は強調色の枠と文字、削除は赤い文字で描き、2回押しの1回目の後は確認中の色に変えます。
 // vanillaStyleなら、詳細設定の画面に合わせて標準のボタンとして描きます。
 class CameraButton extends GuiButtonExt {
     private BooleanSupplier selected = () -> false;
@@ -21,11 +21,11 @@ class CameraButton extends GuiButtonExt {
     CameraButton selected(BooleanSupplier value) { selected = value; return this; }
     CameraButton tab() { tab = true; return this; }
     CameraButton primary() { primary = true; return this; }
-    /** 記録やプリセットを呼び出す操作です。ハイライトカラーの枠と文字で描きます。 */
+    /** 記録やプリセットを呼び出す操作です。強調色の枠と文字で描きます。 */
     CameraButton outline() { tone = OUTLINE; return this; }
     /** 削除の操作です。赤い文字で描き、確認中(armedがtrue)は赤く塗ります。 */
     CameraButton danger(BooleanSupplier armed) { tone = DANGER; this.armed = armed; return this; }
-    /** 上書きなど2回押しで実行する操作です。確認中(armedがtrue)はハイライトカラーの枠と文字にします。 */
+    /** 上書きなど2回押しで実行する操作です。確認中(armedがtrue)は強調色の枠と文字にします。 */
     CameraButton confirmed(BooleanSupplier armed) { tone = CONFIRM; this.armed = armed; return this; }
     boolean armed() { return armed.getAsBoolean(); }
     boolean isSelected() { return selected.getAsBoolean(); }

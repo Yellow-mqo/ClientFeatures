@@ -9,7 +9,7 @@ import org.junit.*;
 import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.*;
 
-/** カメラパネルのテーマとハイライトカラーの保存と、どの組み合わせでも文字を読めることを確かめます。 */
+/** カメラパネルのテーマと強調色の保存と、どの組み合わせでも文字を読めることを確かめます。 */
 public class CameraAppearanceTest {
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
     @Before public void initialize() throws Exception { Theme.initialize(new File(temporary.getRoot(), "features.properties")); }
@@ -44,8 +44,7 @@ public class CameraAppearanceTest {
     }
 
     @Test public void everyCombinationKeepsTextReadable() {
-        int[] colors = java.util.Arrays.copyOf(CameraAppearance.HIGHLIGHTS, CameraAppearance.HIGHLIGHTS.length + 4);
-        colors[colors.length - 4] = 0x000000; colors[colors.length - 3] = 0xFFFFFF; colors[colors.length - 2] = 0x0000FF; colors[colors.length - 1] = 0xFFFF00;
+        int[] colors = {CameraAppearance.DEFAULT_HIGHLIGHT, 0xF0645A, 0xF07AB0, 0xA98BF5, 0x5AA2F5, 0x45C4D6, 0x6CC66A, 0xC8CCD0, 0x000000, 0xFFFFFF, 0x0000FF, 0xFFFF00};
         for (int theme = BaseTheme.LIGHT; theme <= BaseTheme.MIDNIGHT; theme++) for (int color : colors) {
             CameraStyle.apply(theme, color);
             String name = BaseTheme.name(theme) + " " + Integer.toHexString(color);

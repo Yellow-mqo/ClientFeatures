@@ -3,7 +3,7 @@ package jp.yellowmqo.clientfeatures.camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 
-/** 設定画面で、選んでいるテーマとハイライトカラーのカメラパネルの見本を描きます。部品は実際のパネルと同じものです。 */
+/** 設定画面で、選んでいるテーマと強調色のカメラパネルの見本を描きます。部品は実際のパネルと同じものです。 */
 final class CameraPanelPreview {
     static final int HEIGHT = 48;
     private static final int AWAY = Integer.MIN_VALUE, PAD = 4;

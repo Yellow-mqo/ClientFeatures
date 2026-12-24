@@ -34,10 +34,8 @@ public final class CameraPresetScreen extends SettingsScreen {
     private static final int INFO_TAB = 0, POSITIONS_TAB = 1, PRESETS_TAB = 2, STORAGE_TAB = 3, OTHER_TAB = 4;
     private static final int PRESETS = 20, STORAGE = 21, INFO = 22, POSITIONS = 23, STARTUP = 24, PANEL = 25, POSITION_SCOPE = 26, GALLERY = 32, NOTIFICATION = 33;
     public static final int PANEL_THEME = 36, HIGHLIGHT = 37;
-    /** ハイライトカラーを自由に選ぶ画面の経路です。 */
-    public static final String HIGHLIGHT_ROUTE = "Camera/other/highlight", HIGHLIGHT_LABEL = "ハイライトカラー";
-    /** 並べた色のボタンの番号の先頭です。 */
-    static final int HIGHLIGHT_FIRST = 80;
+    /** 強調色を選ぶ画面の経路です。 */
+    public static final String HIGHLIGHT_ROUTE = "Camera/other/highlight", HIGHLIGHT_LABEL = "強調色";
     private static final int[] SECTION_CONTROLS = {INFO, POSITIONS, PRESETS, STORAGE, STARTUP};
     private static final int FIRST_TAB = 100, INFO_SCALE_STEP = 10, INFO_TOP = 37, INFO_ROW_PITCH = 21;
     // 各ページの最初の行は、タブ(下端28)の下に9 pxの余白を空けたTOP_ROWから置きます。
@@ -412,7 +410,7 @@ public final class CameraPresetScreen extends SettingsScreen {
             () -> draft.startup.resetFov, value -> draft.startup.resetFov = value);
         toggle.vanillaStyle = true;
         buttonList.add(toggle);
-        // 見出しを左に置く2つの段は、入力欄と選択欄の左端を揃えます。
+        // 見出しを左に置く段は、入力欄と選択欄の左端を揃えます。
         int labelWidth = Math.max(fontRendererObj.getStringWidth(startupLabel()), Math.max(fontRendererObj.getStringWidth(NOTIFICATION_LABEL), fontRendererObj.getStringWidth(HIGHLIGHT_LABEL))) + 8;
         resetFov = field(left + labelWidth, STARTUP_ROW + 1, span - labelWidth - 70, 32, draft.startup.value);
         startupUnit = new GuiButton(STARTUP_UNIT, left + span - 64, STARTUP_ROW, 64, 20, draft.startup.millimeters ? "mm" : "°");
@@ -421,16 +419,9 @@ public final class CameraPresetScreen extends SettingsScreen {
         // 未保存マークを左外側へ出す分は、共通処理が左端を詰めます。
         buttonList.add(ThemeSlider.create(PANEL_THEME, left - SettingStates.STATUS_INSET, THEME_ROW, span + SettingStates.STATUS_INSET,
             BaseTheme.AUTO, BaseTheme.MIDNIGHT, draft.appearance.theme, value -> draft.appearance.theme = value));
-        // よく使う色を並べ、右端のボタンから自由な色も選べるようにします。
-        int swatch = span < 300 ? 12 : 16, x = left + labelWidth;
-        for (int i = 0; i < CameraAppearance.HIGHLIGHTS.length; i++, x += swatch + 2) {
-            final int color = CameraAppearance.HIGHLIGHTS[i];
-            buttonList.add(new CameraHighlightButton(HIGHLIGHT_FIRST + i, x, HIGHLIGHT_ROW, swatch, color, () -> draft.appearance.highlight == color));
-        }
-        x += 4;
-        ColorButton free = new ColorButton(HIGHLIGHT, x - SettingStates.STATUS_INSET, HIGHLIGHT_ROW, left + span - x + SettingStates.STATUS_INSET, "", draft.appearance.highlight);
-        free.show(draft.appearance.highlight, null);
-        buttonList.add(free);
+        ColorButton highlight = new ColorButton(HIGHLIGHT, left + labelWidth - SettingStates.STATUS_INSET, HIGHLIGHT_ROW, span - labelWidth + SettingStates.STATUS_INSET, "", draft.appearance.highlight);
+        highlight.show(draft.appearance.highlight, null);
+        buttonList.add(highlight);
         preview = new CameraPanelPreview(span);
         // 値を戻す操作なので、上の段から少し離します。未保存マークを左外側へ出す分は、共通処理が左端を詰めます。
         GuiButton reset = new GuiButtonExt(PANEL, left - SettingStates.STATUS_INSET, PANEL_ROW,
@@ -460,7 +451,7 @@ public final class CameraPresetScreen extends SettingsScreen {
         buttonList.add(wide);
     }
 
-    /** ハイライトカラーを自由に選ぶ画面です。 */
+    /** 強調色を選ぶ画面です。 */
     public ColorPicker highlightSettings() {
         selectSection(OTHER_TAB);
         ColorPicker retained = SettingsSession.retainedColor(HIGHLIGHT_ROUTE, this);
@@ -498,13 +489,6 @@ public final class CameraPresetScreen extends SettingsScreen {
                 return;
             }
             if (button instanceof CameraDropdown) { ((CameraDropdown) button).toggle(); return; }
-            if (button instanceof CameraHighlightButton) {
-                // 自由に選ぶ画面に残る編集中の色が、ここで選んだ色を上書きしないようにします。
-                SettingsSession.discardDraft(HIGHLIGHT_ROUTE);
-                draft.appearance.highlight = CameraAppearance.HIGHLIGHTS[button.id - HIGHLIGHT_FIRST];
-                initGui();
-                return;
-            }
             switch (button.id) {
                 case HIGHLIGHT: mc.displayGuiScreen(highlightSettings()); break;
                 case SCOPE: editingScope = !editingScope; scroll = 0; confirmDelete = false; initGui(); break;

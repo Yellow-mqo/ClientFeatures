@@ -161,8 +161,6 @@ public final class SettingsSession {
     static void discardRetained(SettingsScreen page) {
         if (active != null) active.drafts.values().removeIf(value -> descendsFrom(value, page));
     }
-    /** 保持している画面の編集中の値を捨てます。同じ設定を親の画面で選び直したときに使います。 */
-    public static void discardDraft(String key) { if (active != null) active.drafts.remove(key); }
     static void discardWorldInfoColors(WorldInfoScreen parent) {
         if (active != null) active.drafts.values().removeIf(value -> value.settingsParent() == parent
             && SettingsNavigation.selection(value).startsWith(WorldInfoScreen.ROUTE + "/color/"));

@@ -32,7 +32,7 @@ final class CameraToggle extends CameraButton {
         displayString = prefix.isEmpty() ? status : prefix + ": " + status;
         super.drawButton(mc, x, y);
     }
-    // 「項目名: ON」の状態の文字だけを、ONはハイライトカラー、OFFは控えめな色で描きます。無効の間は全体を無効の色にします。
+    // 「項目名: ON」の状態の文字だけを、ONは強調色、OFFは控えめな色で描きます。無効の間は全体を無効の色にします。
     @Override protected void drawContent(Minecraft mc, int centerX, int y, int color) {
         boolean active = read.getAsBoolean();
         int state = !enabled ? CameraStyle.TEXT_DISABLED : active || choice ? CameraStyle.ACCENT_TEXT : CameraStyle.TEXT_DIM;

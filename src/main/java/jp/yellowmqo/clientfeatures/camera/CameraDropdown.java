@@ -27,7 +27,7 @@ final class CameraDropdown extends CameraButton {
         displayString = mc.fontRenderer.trimStringToWidth(label, width - 24) + (expanded ? " ^" : " v");
         super.drawButton(mc, x, y);
     }
-    // 「項目名: 値」を中央に描き、開閉の印は右端の小さな三角で示します(開いている間はハイライトカラーの上向き)。
+    // 「項目名: 値」を中央に描き、開閉の印は右端の小さな三角で示します(開いている間は強調色の上向き)。
     @Override protected void drawContent(Minecraft mc, int centerX, int y, int color) {
         String label = displayString.substring(0, displayString.length() - 2);
         int value = !enabled ? CameraStyle.TEXT_DISABLED : color == CameraStyle.TEXT_BRIGHT ? CameraStyle.TEXT_BRIGHT : CameraStyle.TEXT_TITLE;
@@ -53,7 +53,7 @@ final class CameraDropdown extends CameraButton {
                 Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(text, xPosition + 5, top + 5, hover ? 0xFFFFA0 : 0xFFFFFF);
                 continue;
             }
-            // 選択中の行は左端のハイライトカラーの印と文字色で示し、ホバーした行は面の色を変えます。
+            // 選択中の行は左端の強調色の印と文字色で示し、ホバーした行は面の色を変えます。
             boolean chosen = selected.getAsInt() == index;
             if (hover) drawRect(xPosition, top, xPosition + width, top + 18, CameraStyle.POPUP_HOVER);
             if (chosen) drawRect(xPosition, top + 3, xPosition + 2, top + 15, CameraStyle.ACCENT);

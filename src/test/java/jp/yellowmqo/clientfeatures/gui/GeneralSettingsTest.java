@@ -121,14 +121,8 @@ public class GeneralSettingsTest {
         field(ColorPicker.class, "color").setInt(picker, 0x123456); SettingsSession.retain(picker);
         assertEquals(0x123456, camera.draftValues().get(key)); assertEquals(1, SettingsSession.pendingCount(root));
         PendingChange change = SettingsSession.pendingChanges(root).get(0);
-        assertEquals("Camera > その他 > ハイライトカラー", change.label); assertSame(camera, change.destination(root));
+        assertEquals("Camera > その他 > 強調色", change.label); assertSame(camera, change.destination(root));
         SettingsSession.completePage(picker);
         assertEquals("123456", UnifiedConfig.snapshot().getProperty("camera.panel.highlight"));
-        // 並べた色を選び直すと、色を選ぶ画面に残る編集中の値より優先します。
-        picker = camera.highlightSettings(); field(ColorPicker.class, "color").setInt(picker, 0x654321); SettingsSession.retain(picker);
-        SettingsSession.discardDraft(CameraPresetScreen.HIGHLIGHT_ROUTE);
-        ((SettingsScreen) camera).writeDraftValues(Collections.<String, Object>singletonMap(key, 0x5AA2F5));
-        SettingsSession.applyChanges(root);
-        assertEquals("5AA2F5", UnifiedConfig.snapshot().getProperty("camera.panel.highlight"));
     }
 }

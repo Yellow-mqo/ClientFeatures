@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiTextField;
 
 // カメラパネルの配色と共通の描き方です。テーマごとの無彩色に近い基調に、
-// 選択中のタブ・スライダーの量・ON・主操作(撮影)だけをハイライトカラーで示します。文字は影を付けずに描きます。
+// 選択中のタブ・スライダーの量・ON・主操作(撮影)だけを強調色で示します。文字は影を付けずに描きます。
 final class CameraStyle {
     private CameraStyle() {}
     // 写真や景色の上に直接描くものの色です。テーマを変えても、暗い下地と明るい文字のままにします。
@@ -16,7 +16,7 @@ final class CameraStyle {
     /** 標準の入力欄は下地が黒いため、入力欄の文字もテーマにかかわらず明るい色にします。 */
     private static final int FIELD_DISABLED = 0xFF5E646B;
 
-    /** ハイライトカラーです。ACCENTは塗り、ACCENT_TEXTは文字・線・印に使い、面に沈まない濃さへ寄せます。 */
+    /** 強調色です。ACCENTは塗り、ACCENT_TEXTは文字・線・印に使い、面に沈まない濃さへ寄せます。 */
     static int ACCENT, ACCENT_HOVER, ON_ACCENT, ACCENT_TEXT, ACCENT_TEXT_HOVER, ACCENT_ON_PHOTO;
     static int PANEL, PANEL_EDGE, DIVIDER;
     static int BORDER, BORDER_HOVER, BORDER_DISABLED;

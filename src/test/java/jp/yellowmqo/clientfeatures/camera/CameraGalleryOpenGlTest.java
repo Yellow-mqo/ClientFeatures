@@ -121,7 +121,7 @@ public class CameraGalleryOpenGlTest {
         Files.setLastModifiedTime(path, FileTime.fromMillis(2_000_000_000L - index * 60_000L));
     }
 
-    /** 撮影中のカメラパネルを、テーマとハイライトカラーごとに書き出します。 */
+    /** 撮影中のカメラパネルを、テーマと強調色ごとに書き出します。 */
     @Test public void drawsTheCameraPanelInEveryTheme() throws Exception {
         Minecraft minecraft = Minecraft.getMinecraft();
         CameraScreen panel = new CameraScreen(new CameraClient());
@@ -130,7 +130,7 @@ public class CameraGalleryOpenGlTest {
         Method frame = CameraScreen.class.getDeclaredMethod("drawPanelFrame"); frame.setAccessible(true);
         CameraControls controls = (CameraControls) field(CameraScreen.class, "controls").get(panel);
         for (int i = 0; i < 6; i++) {
-            int theme = i % 4, highlight = CameraAppearance.HIGHLIGHTS[i < 4 ? 0 : 4];
+            int theme = i % 4, highlight = i < 4 ? CameraAppearance.DEFAULT_HIGHLIGHT : 0x5AA2F5;
             CameraStyle.apply(theme, highlight);
             GL11.glClearColor(0.45F, 0.6F, 0.75F, 1); GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
             panel.setWorldAndResolution(minecraft, GUI_WIDTH, GUI_HEIGHT);
