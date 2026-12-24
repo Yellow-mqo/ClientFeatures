@@ -670,7 +670,7 @@ public class RouteScreensOpenGlTest {
         for (int i = 0; i < 256; i++) reloaded |= GlyphPages.check(manager);
         return reloaded;
     }
-    /** 設定画面のRail Mapのタブです。 */
+    /** Rail Mapの設定画面です。 */
     @Test public void drawsTheRailMapSettings() throws Exception {
         jp.yellowmqo.clientfeatures.core.Theme.initialize(new File(temporary.getRoot(), "features.properties"));
         jp.yellowmqo.clientfeatures.gui.FeatureScreen root = new jp.yellowmqo.clientfeatures.gui.FeatureScreen(new GuiScreen());
@@ -680,18 +680,15 @@ public class RouteScreensOpenGlTest {
         String[] models = {"1067mm_PC", "baru_platform_c01_l", "hi03ExpressRailway_RailA_TunnelA_L_Station", "1067mm_Wood", "P_R_7", "600Vs_1067mm_tram_stone"};
         for (int i = 0; i < models.length; i++) lines.add(new RailLine(i, 64, 0, new String[] {models[i]}, new float[][] {{0, 0, 0, 900 - i * 120, 0, 0}}));
         try {
-            Constructor<?> constructor = Class.forName("jp.yellowmqo.clientfeatures.gui.XaeroToolsScreen").getDeclaredConstructors()[0];
+            Constructor<?> constructor = Class.forName("jp.yellowmqo.clientfeatures.gui.RailMapScreen").getDeclaredConstructors()[0];
             constructor.setAccessible(true);
             GuiScreen screen = (GuiScreen) constructor.newInstance(root);
-            java.lang.reflect.Method select = screen.getClass().getDeclaredMethod("selectSection", int.class), scroll = screen.getClass().getDeclaredMethod("scrollBy", int.class);
-            select.setAccessible(true); scroll.setAccessible(true);
+            java.lang.reflect.Method select = screen.getClass().getDeclaredMethod("selectSection", int.class);
+            select.setAccessible(true);
             field(GuiScreen.class, "mc").set(screen, minecraft); field(GuiScreen.class, "fontRendererObj").set(screen, minecraft.fontRenderer);
             screen.width = GUI_WIDTH; screen.height = GUI_HEIGHT;
-            select.invoke(screen, 2);
-            render(screen, "settings-empty");
+            for (int section = 0; section < 3; section++) { select.invoke(screen, section); render(screen, "settings-" + section); }
             RailModels.source = () -> lines;
-            render(screen, "settings-top");
-            scroll.invoke(screen, 1000); render(screen, "settings-bottom");
             Constructor<?> list = Class.forName("jp.yellowmqo.clientfeatures.gui.RailModelsScreen").getDeclaredConstructors()[0]; list.setAccessible(true);
             render((GuiScreen) list.newInstance(screen), "models");
         } finally {

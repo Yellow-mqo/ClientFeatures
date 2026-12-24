@@ -79,7 +79,7 @@ public final class IntegratedFeatures {
         MinecraftForge.EVENT_BUS.register(new jp.yellowmqo.clientfeatures.utilities.CreativeSearchFocus());
         XaeroCaveLayers.initialize();
         jp.yellowmqo.clientfeatures.xaerowaypoints.XaeroWaypoints.initialize();
-        jp.yellowmqo.clientfeatures.core.XaeroTools.importRailMap(new java.io.File(net.minecraft.client.Minecraft.getMinecraft().mcDataDir, "config/xaero-rail-map.properties"));
+        jp.yellowmqo.clientfeatures.core.RailMap.importOld(new java.io.File(net.minecraft.client.Minecraft.getMinecraft().mcDataDir, "config/xaero-rail-map.properties"));
         jp.yellowmqo.clientfeatures.xaerorails.XaeroRails.initialize();
     }
 }

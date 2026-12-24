@@ -9,16 +9,16 @@ import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-/** 地図に表示する線路のモデルを選ぶ画面です。値は親のXaero Toolsの画面の下書きに書き込み、保存は親と同じく行います。 */
+/** 地図に表示する線路のモデルを選ぶ画面です。値は親のRail Mapの画面の下書きに書き込み、保存は親と同じく行います。 */
 public final class RailModelsScreen extends GuiScreen {
     static final int DONE = 1, AUTOMATIC = 2, SHOW_ALL = 3, HIDE_ALL = 4, FIRST_MODEL = 1000;
     static final int LIST_TOP = 50, ROW = 23, MODEL_WIDTH = 60;
-    private final XaeroToolsScreen parent;
+    private final RailMapScreen parent;
     /** 記録した線路のモデルです。画面を開いたときに集計します。 */
     private List<RailModels.Entry> entries;
     private int scroll;
 
-    RailModelsScreen(XaeroToolsScreen parent) { this.parent = parent; }
+    RailModelsScreen(RailMapScreen parent) { this.parent = parent; }
 
     public GuiScreen settingsParent() { return parent; }
     private int panel() { return Math.min(380, width - 24); }

@@ -192,8 +192,10 @@ public class SettingTabOpenGlTest {
         for (int[] size : new int[][] {{854, 480}, {427, 240}, {320, 240}}) {
             render(root, size[0], size[1], size[0] / 2, 46, "overview-" + size[0]);
             render(new GeneralSettingsScreen(root), size[0], size[1], 0, size[1] - 1, "main-" + size[0]);
-            XaeroToolsScreen xaero = new XaeroToolsScreen(root); xaero.selectSection(XaeroToolsScreen.RAIL_MAP_SECTION);
-            render(xaero, size[0], size[1], 0, size[1] - 1, "rail-" + size[0]);
+            for (int section = 0; section < RailMapScreen.TAB_COUNT; section++) {
+                RailMapScreen rail = new RailMapScreen(root); rail.selectSection(section);
+                render(rail, size[0], size[1], 0, size[1] - 1, "rail-" + section + "-" + size[0]);
+            }
             for (int theme = jp.yellowmqo.clientfeatures.core.BaseTheme.AUTO; theme <= jp.yellowmqo.clientfeatures.core.BaseTheme.CUSTOM; theme++) {
                 String key = jp.yellowmqo.clientfeatures.core.BaseTheme.key(theme) + "-" + size[0];
                 StartupSettings startup = new StartupSettings(root, true);

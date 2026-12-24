@@ -2,17 +2,21 @@ package jp.yellowmqo.clientfeatures.xaerorails;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.*;
-import jp.yellowmqo.clientfeatures.core.XaeroTools;
+import jp.yellowmqo.clientfeatures.core.RailMap;
+import jp.yellowmqo.clientfeatures.core.RailMapOptions;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.EmptyChunk;
+import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,7 +26,10 @@ public final class XaeroRails {
     static final Logger LOG = LogManager.getLogger("ClientFeatures/XaeroRails");
     private static final int CHUNKS_PER_TICK = 16, SAVE_TICKS = 200;
     private static final long NANOS_PER_TICK = 1000000L;
-    private static volatile RailMapSettings settings;
+    /** 地図のMODごとの、地図の上で変える設定です。 */
+    private static volatile RailMapSettings settings, journeyMapSettings;
+    /** 最後に開いた全画面地図のMODです。地図から開いた画面でも、その地図の設定を使います。 */
+    private static RailMap.Target target = RailMap.Target.XAERO;
     static RailStore store;
     /** 今のワールド・次元の路線です。地図を選べていないときはnullです。 */
     static RouteBook routes;
@@ -42,21 +49,36 @@ public final class XaeroRails {
     private XaeroRails(RtmRails rtm, boolean xaero) { this.rtm = rtm; this.xaero = xaero; }
 
     public static void initialize() {
-        if (!XaeroTools.railMapAtStartup() || !Loader.isModLoaded("RTM")) return;
+        if (!RailMap.atStartup() || !Loader.isModLoaded("RTM")) return;
         boolean xaero = Loader.isModLoaded("XaeroWorldMap") && "1.14.1.33".equals(Loader.instance().getIndexedModList().get("XaeroWorldMap").getVersion());
         if (!xaero && !Loader.isModLoaded("journeymap")) return;
         try {
             XaeroRails rails = new XaeroRails(new RtmRails(XaeroRails.class.getClassLoader()), xaero);
-            settings = new RailMapSettings(new File(Minecraft.getMinecraft().mcDataDir, "config/xaero-rail-map.properties").toPath());
+            Path config = new File(Minecraft.getMinecraft().mcDataDir, "config").toPath(), saved = config.resolve("xaero-rail-map.properties");
+            if (Loader.isModLoaded("journeymap")) journeyMapSettings = RailMapSettings.journeyMap(config.resolve("journeymap-rail-map.properties"), saved);
+            settings = new RailMapSettings(saved);
             RailModels.source = () -> store == null ? null : store.lines();
             FMLCommonHandler.instance().bus().register(rails);
             FMLCommonHandler.instance().bus().register(new RailLines.Opener());
+            MinecraftForge.EVENT_BUS.register(new Chooser());
             if (xaero) MinecraftForge.EVENT_BUS.register(new RailMapOverlay());
         } catch (ReflectiveOperationException | LinkageError exception) {
             LOG.warn("Unsupported RTM version. The rail map is disabled.", exception);
         }
     }
-    static RailMapSettings settings() { return settings; }
+    /** 今の地図の、地図の上で変える設定です。Rail Mapが動いていなければnullです。 */
+    static RailMapSettings settings() { return target == RailMap.Target.JOURNEYMAP && journeyMapSettings != null ? journeyMapSettings : settings; }
+    /** 今の地図の、設定画面で変える設定です。 */
+    static RailMapOptions options() { return RailMap.options(target); }
+    /** 開く画面が全画面地図なら、その地図の設定へ切り替えます。ほかの画面では変えません。 */
+    static void choose(GuiScreen screen) {
+        MapView view = MapView.of(screen);
+        if (view != null) target = view.target();
+    }
+    /** 地図の画面が作られる前に、使う設定を決めます。 */
+    public static final class Chooser {
+        @SubscribeEvent(priority = EventPriority.LOWEST) public void open(GuiOpenEvent event) { choose(event.gui); }
+    }
     @SubscribeEvent public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || failed) return;
         Minecraft mc = Minecraft.getMinecraft();

@@ -3,6 +3,7 @@ package jp.yellowmqo.clientfeatures.xaerorails;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import jp.yellowmqo.clientfeatures.core.RailMap;
 import journeymap.api.v2.client.fullscreen.IFullscreen;
 import journeymap.api.v2.client.util.UIState;
 import journeymap.api.v2.common.waypoint.Waypoint;
@@ -64,6 +65,7 @@ final class JourneyView extends MapView {
     }
 
     @Override GuiScreen screen() { return map.getScreen(); }
+    @Override RailMap.Target target() { return RailMap.Target.JOURNEYMAP; }
     @Override double[] camera() {
         UIState state = map.getUiState();
         return new double[] {map.getCenterBlockX(true), map.getCenterBlockZ(true), state == null || state.blockSize <= 0 ? 1 : state.blockSize};

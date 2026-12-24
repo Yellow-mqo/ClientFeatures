@@ -3,7 +3,7 @@ package jp.yellowmqo.clientfeatures.core;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/** 設定画面で変える、Rail Mapの設定です。値は変わりません。Xaeroのクラスには依存しません。 */
+/** 設定画面で変える、1つの地図でのRail Mapの設定です。値は変わりません。モデルの選択は、どの地図でも同じです。地図のMODのクラスには依存しません。 */
 public final class RailMapOptions {
     /** テーマです。地図の背景・駅名・駅のメニューの色をまとめて決めます。計算機やキーボードのテーマと同じく、明るい順に並べます。 */
     public enum Tone {
@@ -73,26 +73,28 @@ public final class RailMapOptions {
         return chosen == null ? !looksLikeStructure(model) : chosen;
     }
 
-    static RailMapOptions read(Properties values, String prefix) {
+    /** モデルの選択は共通のcommonから、ほかは地図ごとのprefixから読みます。 */
+    static RailMapOptions read(Properties values, String common, String prefix) {
+        return new RailMapOptions(shade(values.getProperty(prefix + "theme"), BaseTheme.AUTO), width(values.getProperty(prefix + "railWidth")), models(values, common));
+    }
+    private static Map<String, Boolean> models(Properties values, String prefix) {
         Map<String, Boolean> models = new TreeMap<String, Boolean>();
         for (String key : values.stringPropertyNames()) if (key.startsWith(prefix + MODEL))
             models.put(key.substring(prefix.length() + MODEL.length()), Boolean.parseBoolean(values.getProperty(key)));
-        // 0.31.36以前は、地図の背景と駅名の背景を別々に保存していました。画面で広い、地図の背景のほうを引き継ぎます。
-        int old = shade(values.getProperty(prefix + "mapBackground"), BaseTheme.AUTO);
-        return new RailMapOptions(shade(values.getProperty(prefix + "theme"), old), width(values.getProperty(prefix + "railWidth")), models);
+        return models;
     }
     private static int shade(String key, int fallback) {
         int theme = BaseTheme.parse(key, fallback);
         return theme == BaseTheme.CUSTOM ? fallback : theme;
     }
+    /** 地図ごとの値だけを書きます。 */
     void write(Properties values, String prefix) {
         values.setProperty(prefix + "theme", BaseTheme.key(choice));
         values.setProperty(prefix + "railWidth", Integer.toString(width));
-        for (Map.Entry<String, Boolean> model : models.entrySet()) values.setProperty(prefix + MODEL + model.getKey(), model.getValue().toString());
     }
     /** 0.31.7以前の、地図の上で変えていた設定(config/xaero-rail-map.properties)を読みます。 */
     static RailMapOptions old(Properties values) {
-        return new RailMapOptions(Tone.of(values.getProperty("routeBackground"), Tone.LIGHT), width(values.getProperty("width")), read(values, "").models);
+        return new RailMapOptions(Tone.of(values.getProperty("routeBackground"), Tone.LIGHT), width(values.getProperty("width")), models(values, ""));
     }
     private static int width(String value) {
         try { return Integer.parseInt(value); } catch (NumberFormatException exception) { return DEFAULT_WIDTH; }

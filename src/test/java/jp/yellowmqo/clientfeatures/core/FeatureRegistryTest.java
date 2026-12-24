@@ -22,7 +22,7 @@ public class FeatureRegistryTest {
         java.util.Collections.sort(sorted, String.CASE_INSENSITIVE_ORDER);
         assertEquals(sorted, titles);
         assertEquals(java.util.Arrays.asList("Camera", "Chat Layout", "DawnCanvas", "Keyboard",
-            "Minecraft Fixes", "Mini F3", "RTM Tools", "TitleCanvas", "Utilities", "Xaero Tools"), titles);
+            "Minecraft Fixes", "Mini F3", "Rail Map", "RTM Tools", "TitleCanvas", "Utilities", "Xaero Tools"), titles);
         java.util.List<Feature> list = new java.util.ArrayList<Feature>(FeatureRegistry.all());
         Feature later = list.get(list.size() - 1);
         java.util.Collections.reverse(list);
@@ -35,7 +35,7 @@ public class FeatureRegistryTest {
         File file = new File(temporary.getRoot(), "config/clientfeatures/clientfeatures.properties");
         Theme.initialize(file); FrameScopeConfig.load(); jp.yellowmqo.clientfeatures.chat.ChatLayout.load(); RtmToolsSettings.load(); SkinSettings.load(); jp.yellowmqo.clientfeatures.title.TitleSettings.load();
         WorldInfoConfig.load();
-        assertEquals(10, FeatureRegistry.all().size());
+        assertEquals(11, FeatureRegistry.all().size());
         for (Feature feature : FeatureRegistry.all()) assertEquals(feature.title(),
             // 初期設定で有効なのはXaero Tools・Minecraft Fixes・Utilitiesだけです。
             feature.title().equals(XaeroTools.TITLE) || feature.title().equals(jp.yellowmqo.clientfeatures.fixes.MinecraftFixes.TITLE)

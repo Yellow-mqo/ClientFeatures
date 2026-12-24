@@ -13,11 +13,11 @@ import struct
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'build' / 'site'
 ASSETS = ROOT / 'tools' / 'site'
-# 目次の並び(ファイル名、目次に出す名前)です。Rail MapはXaero Toolsの下に字下げして出します。
+# 目次の並び(ファイル名、目次に出す名前)です。
 PAGES = [
     ('index', 'はじめに'), ('settings', '設定画面'), ('camera', 'Camera'), ('chat-layout', 'Chat Layout'), ('dawncanvas', 'DawnCanvas'),
-    ('keyboard', 'Keyboard'), ('mini-f3', 'Mini F3'), ('minecraft-fixes', 'Minecraft Fixes'), ('rtm-tools', 'RTM Tools'),
-    ('titlecanvas', 'TitleCanvas'), ('utilities', 'Utilities'), ('xaero-tools', 'Xaero Tools'), ('rail-map', 'Rail Map'),
+    ('keyboard', 'Keyboard'), ('mini-f3', 'Mini F3'), ('minecraft-fixes', 'Minecraft Fixes'), ('rail-map', 'Rail Map'), ('rtm-tools', 'RTM Tools'),
+    ('titlecanvas', 'TitleCanvas'), ('utilities', 'Utilities'), ('xaero-tools', 'Xaero Tools'),
     ('troubleshooting', '困ったとき・保存先'),
 ]
 NAMES = dict(PAGES)
@@ -165,7 +165,7 @@ def convert(source, folder, images):
 
 
 def page(name, title, body, heads, version):
-    nav = ''.join('<li%s><a href="%s.html"%s>%s</a></li>' % (' class="sub"' if n == 'rail-map' else '', n, ' aria-current="page"' if n == name else '', t) for n, t in PAGES)
+    nav = ''.join('<li><a href="%s.html"%s>%s</a></li>' % (n, ' aria-current="page"' if n == name else '', t) for n, t in PAGES)
     toc = ''.join('<li class="l%d"><a href="#%s">%s</a></li>' % (l, a, inline(t)) for l, a, t in heads)
     toc = '<nav class="toc" aria-label="このページの見出し"><p>このページ</p><ul>%s</ul></nav>' % toc if len(heads) > 1 else ''
     if toc:

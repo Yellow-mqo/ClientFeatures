@@ -16,7 +16,7 @@ public final class XaeroRailTransformer implements IClassTransformer, Opcodes {
     private static final String CHUNK = "net/minecraft/world/chunk/Chunk", NBT = "net/minecraft/nbt/NBTTagCompound";
 
     @Override public byte[] transform(String name, String transformedName, byte[] bytes) {
-        if (bytes == null || !XaeroTools.railMapAtStartup()) return bytes;
+        if (bytes == null || !RailMap.atStartup()) return bytes;
         boolean world = "xaero.map.MapWriter".equals(transformedName);
         boolean minimap = "xaero.common.minimap.write.MinimapWriter".equals(transformedName);
         boolean saved = "xaero.map.file.worldsave.WorldDataReader".equals(transformedName);

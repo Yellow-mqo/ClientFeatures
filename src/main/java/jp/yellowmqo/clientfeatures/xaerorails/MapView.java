@@ -2,6 +2,7 @@ package jp.yellowmqo.clientfeatures.xaerorails;
 
 import java.util.Collections;
 import java.util.List;
+import jp.yellowmqo.clientfeatures.core.RailMap;
 import net.minecraft.client.gui.GuiScreen;
 
 /**
@@ -18,6 +19,8 @@ abstract class MapView {
         return JourneyLink.ready() && JourneyLink.isMap(screen) ? JourneyLink.view(screen) : null;
     }
     abstract GuiScreen screen();
+    /** 表示の設定を分ける、地図のMODです。 */
+    abstract RailMap.Target target();
     /** 中央の位置のx・zと、1ブロックの大きさ(ピクセル)です。 */
     abstract double[] camera();
     /** 地図を、その位置を中央にした1倍の表示にします。 */

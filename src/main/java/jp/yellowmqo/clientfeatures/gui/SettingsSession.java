@@ -133,6 +133,7 @@ public final class SettingsSession {
     public static SettingsNavigation navigation(SettingsScreen page) { begin(page); return active.navigation; }
     private static String draftKey(SettingsScreen page) {
         if (page instanceof MinecraftFixesScreen) return jp.yellowmqo.clientfeatures.fixes.MinecraftFixes.TITLE;
+        if (page instanceof RailMapScreen) return jp.yellowmqo.clientfeatures.core.RailMap.TITLE;
         if (page instanceof XaeroToolsScreen) return jp.yellowmqo.clientfeatures.core.XaeroTools.TITLE;
         if (page instanceof UtilitiesScreen) return jp.yellowmqo.clientfeatures.utilities.Utilities.TITLE;
         if (page instanceof jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig) return "FrameScope";

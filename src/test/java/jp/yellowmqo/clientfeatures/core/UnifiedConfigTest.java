@@ -97,7 +97,7 @@ public class UnifiedConfigTest {
         XaeroTools.captureStartup();
         try {
             assertTrue(XaeroTools.caveLayersAtStartup());
-            XaeroTools.setFeatures(false, false, false);
+            XaeroTools.setFeatures(false, false);
             assertTrue(XaeroTools.caveLayersAtStartup());
             UnifiedConfig.initialize(file);
             XaeroTools.captureStartup();
@@ -105,10 +105,10 @@ public class UnifiedConfigTest {
             String map = "xaero.map.gui.GuiMap";
             byte[] original = {1, 2, 3};
             assertSame(original, new XaeroMapTransformer().transform(map, map, original));
-            XaeroTools.setFeatures(true, false, false);
+            XaeroTools.setFeatures(true, false);
             assertFalse(XaeroTools.caveLayersAtStartup());
         } finally {
-            XaeroTools.setFeatures(true, false, false);
+            XaeroTools.setFeatures(true, false);
             XaeroTools.captureStartup();
         }
     }

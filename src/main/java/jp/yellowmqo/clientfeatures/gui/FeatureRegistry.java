@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import jp.yellowmqo.clientfeatures.core.Theme;
+import jp.yellowmqo.clientfeatures.core.RailMap;
 import jp.yellowmqo.clientfeatures.core.XaeroTools;
 import net.minecraft.client.gui.GuiScreen;
 import jp.yellowmqo.clientfeatures.framescope.config.WorldInfoConfig;
@@ -90,9 +91,19 @@ public final class FeatureRegistry {
             @Override public GuiScreen settings(GuiScreen parent) { return new KeyboardSettingsScreen(parent); }
         });
         register(new Feature() {
+            @Override public String title() { return RailMap.TITLE; }
+            @Override public String description() {
+                return "RTMの線路と路線図を、JourneyMapとXaeroの全画面地図に表示します。\n路線の登録・編集と駅の検索ができます。変更は再起動後に反映します。";
+            }
+            @Override public boolean enabled() { return RailMap.enabled(); }
+            @Override public void setEnabled(boolean enabled) { RailMap.setEnabled(enabled); }
+            @Override public boolean hasSettings() { return true; }
+            @Override public GuiScreen settings(GuiScreen parent) { return new RailMapScreen(parent); }
+        });
+        register(new Feature() {
             @Override public String title() { return XaeroTools.TITLE; }
             @Override public String description() {
-                return "Xaeroの地図に機能を追加します。\n全画面地図で地下やRTMの線路を表示し、Xaeroの画面を日本語にできます。";
+                return "Xaeroの地図に機能を追加します。\n全画面地図で地下を表示し、Xaeroの画面を日本語にできます。";
             }
             @Override public boolean enabled() { return XaeroTools.enabled(); }
             @Override public void setEnabled(boolean enabled) { XaeroTools.setEnabled(enabled); }

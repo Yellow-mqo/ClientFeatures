@@ -16,7 +16,7 @@ public final class XaeroMapTransformer implements IClassTransformer, Opcodes {
 
     @Override public byte[] transform(String name, String transformedName, byte[] bytes) {
         if (bytes == null || !"xaero.map.gui.GuiMap".equals(transformedName) ) return bytes;
-        boolean caves = XaeroTools.caveLayersAtStartup(), rails = XaeroTools.railMapAtStartup();
+        boolean caves = XaeroTools.caveLayersAtStartup(), rails = RailMap.atStartup();
         if (!caves && !rails) return bytes;
 
         ClassNode map = new ClassNode();

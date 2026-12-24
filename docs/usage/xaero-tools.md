@@ -1,16 +1,15 @@
-# Xaero Tools: 地下マップ・日本語表示・線路の地図
+# Xaero Tools: 地下マップ・日本語表示
 
 [使い方の目次へ戻る](../../USAGE.md)
 
-Xaeroの地図に、次の3つの機能を加えます。
+Xaeroの地図に、次の2つの機能を加えます。
 
 | 機能 | できること | 初期値 |
 | --- | --- | --- |
 | [Cave Layers](#cave-layers-地下マップを表示する) | 地下マップを表示する | 有効 |
 | [Japanese Support](#japanese-support-xaeroの画面を日本語にしウェイポイントで日本語と自由な色を使う) | 画面を日本語にし、ウェイポイントで日本語と自由な色を使う | 無効 |
-| [Rail Map](rail-map.md) | RTMの線路と路線図を地図に表示する | 無効 |
 
-共通一覧でXaero Toolsを有効にし、詳細設定の「Cave Layers」「Japanese Support」「Rail Map」タブで個別に切り替えます。全体の初期値は有効です。
+共通一覧でXaero Toolsを有効にし、詳細設定の「Cave Layers」「Japanese Support」タブで個別に切り替えます。全体の初期値は有効です。
 
 ## Cave Layers: 地下マップを表示する
 

@@ -17,11 +17,11 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 | [Keyboard](docs/usage/keyboard.md) | キーの割り当ての図 |
 | [Mini F3](docs/usage/mini-f3.md) | FPSと座標・時刻などの表示 |
 | [Minecraft Fixes](docs/usage/minecraft-fixes.md) | スキン・接続・マント・音・クロスヘアの補正 |
+| [Rail Map](docs/usage/rail-map.md) | 線路と路線図の地図 |
 | [RTM Tools](docs/usage/rtm-tools.md) | 運転席の操作とオフセット画面 |
 | [TitleCanvas](docs/usage/titlecanvas.md) | タイトル画面のスキンと背景 |
 | [Utilities](docs/usage/utilities.md) | 明るさ補正・計算機・ホットバーの保存・検索欄 |
 | [Xaero Tools](docs/usage/xaero-tools.md) | 地下マップ・Xaeroの日本語表示 |
-| [Rail Map](docs/usage/rail-map.md) | 線路と路線図の地図（Xaero Toolsの機能） |
 | [困ったとき・保存先](docs/usage/troubleshooting.md) | うまく動かないときの確認と、設定や画像の保存先 |
 
 ## 導入する
@@ -68,14 +68,14 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 | Xaeroのミニマップと全画面地図を日本語で表示する | [Xaero Tools](docs/usage/xaero-tools.md) | 詳細設定の「Japanese Support」タブで有効にする |
 | Xaeroのウェイポイントに日本語の名前を付ける | [Xaero Tools](docs/usage/xaero-tools.md) | 詳細設定の「Japanese Support」タブで有効にする |
 | Xaeroのウェイポイントの色を自由に選ぶ | [Xaero Tools](docs/usage/xaero-tools.md) | 「Japanese Support」を有効にして再起動し、編集画面の色の右の色のボタンを押す |
-| 路線図を作る | [Xaero Tools](docs/usage/rail-map.md) | 「Rail Map」を有効にして再起動し、全画面地図の左下の路線のボタンで路線を登録する |
-| RTMの線路を地図で見る | [Xaero Tools](docs/usage/rail-map.md) | 詳細設定の「Rail Map」タブで有効にして再起動し、全画面地図の左下の線路と目のボタンを押す |
+| 路線図を作る | [Rail Map](docs/usage/rail-map.md) | 共通一覧で有効にして再起動し、全画面地図の左下の路線のボタンで路線を登録する |
+| RTMの線路を地図で見る | [Rail Map](docs/usage/rail-map.md) | 共通一覧で有効にして再起動し、全画面地図の左下の線路と目のボタンを押す |
 | スキン取得や接続時の認証を補助し、マントを揺らす・効果音の同時再生数を増やす・クロスヘアを画面の中央に合わせる | [Minecraft Fixes](docs/usage/minecraft-fixes.md) | 全体と個別機能を有効にする（以後は自動）。Sound Channelsは個別に有効にする |
 | チャット中に計算する | [Utilities](docs/usage/utilities.md) | 全体が有効なことを確認し、詳細設定の「Calculator」タブで計算機を有効にして、チャットを開く |
 | クリエイティブ画面でアイテムを保存し、ワールドやサーバーを越えて取り出す | [Utilities](docs/usage/utilities.md) | 全体とSaved Hotbarsが有効なことを確認し、クリエイティブ画面の「保存したホットバー」タブを開く |
 | クリエイティブ画面の検索タブで、検索欄をクリックしたときだけ文字を入力する | [Utilities](docs/usage/utilities.md) | 全体とSearch Focusが有効なことを確認し、検索タブで検索欄をクリックしてから入力する |
 
-RTMの運転席向け機能にはRTMが必要です。Xaero ToolsのCave LayersにはXaero’s World Map 1.14.1.33、Japanese SupportにはXaero’s Minimap 21.10.44(全画面地図の日本語表示にはWorld Map 1.14.1.33)、Rail MapにはXaero’s World Map 1.14.1.33とRTMが必要です。
+RTMの運転席向け機能にはRTMが必要です。Xaero ToolsのCave LayersにはXaero’s World Map 1.14.1.33、Japanese SupportにはXaero’s Minimap 21.10.44(全画面地図の日本語表示にはWorld Map 1.14.1.33)、Rail MapにはRTMと、Xaero’s World Map 1.14.1.33かJourneyMap 6.0.10が必要です。
 
 ## よく使うキー
 

@@ -20,17 +20,17 @@ public class XaeroWaypointTransformerTest {
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
 
     @Before public void initialize() throws Exception { UnifiedConfig.initialize(new File(temporary.getRoot(), "features.properties")); }
-    @After public void cleanup() { XaeroTools.setFeatures(true, false, false); XaeroTools.captureStartup(); }
+    @After public void cleanup() { XaeroTools.setFeatures(true, false); XaeroTools.captureStartup(); }
 
     @Test public void disabledFeatureLeavesEveryClassUntouched() {
-        XaeroTools.setFeatures(true, false, false); XaeroTools.captureStartup();
+        XaeroTools.setFeatures(true, false); XaeroTools.captureStartup();
         byte[] original = {1, 2, 3};
         for (Object[] each : CLASSES) assertSame(original, new XaeroWaypointTransformer().transform((String) each[0], (String) each[0], original));
     }
     @Test public void realClassesAcceptTheHooks() throws Exception {
         String folder = System.getenv("CLIENTFEATURES_XAERO_MODS");
         Assume.assumeTrue(folder != null);
-        XaeroTools.setFeatures(true, true, false); XaeroTools.captureStartup();
+        XaeroTools.setFeatures(true, true); XaeroTools.captureStartup();
         URL[] jars = {new File(folder, "XaerosWorldMap_1.14.1.33_Forge_1.7.10.jar").toURI().toURL(), new File(folder, "Xaeros_Minimap_21.10.44_Forge_1.7.10.jar").toURI().toURL()};
         for (Object[] each : CLASSES) try (Loader loader = new Loader(jars)) {
             String name = (String) each[0];

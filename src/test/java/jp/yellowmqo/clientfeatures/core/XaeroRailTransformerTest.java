@@ -18,10 +18,10 @@ public class XaeroRailTransformerTest {
     @Rule public TemporaryFolder temporary = new TemporaryFolder();
 
     @Before public void initialize() throws Exception { UnifiedConfig.initialize(new File(temporary.getRoot(), "features.properties")); }
-    @After public void cleanup() { XaeroTools.setFeatures(true, false, false); XaeroTools.captureStartup(); }
+    @After public void cleanup() { XaeroTools.setFeatures(true, false); XaeroTools.captureStartup(); RailMap.setEnabled(false); RailMap.captureStartup(); }
 
     @Test public void disabledFeatureLeavesEveryClassUntouched() {
-        XaeroTools.captureStartup();
+        XaeroTools.captureStartup(); RailMap.captureStartup();
         byte[] original = {1, 2, 3};
         for (String name : new String[] {"xaero.map.MapWriter", "xaero.common.minimap.write.MinimapWriter", "xaero.map.file.worldsave.WorldDataReader"})
             assertSame(original, new XaeroRailTransformer().transform(name, name, original));
@@ -30,7 +30,7 @@ public class XaeroRailTransformerTest {
         String folder = System.getenv("CLIENTFEATURES_XAERO_MODS");
         Assume.assumeTrue(folder != null);
         for (boolean caves : new boolean[] {false, true}) {
-            XaeroTools.setFeatures(caves, false, true); XaeroTools.captureStartup();
+            XaeroTools.setFeatures(caves, false); XaeroTools.captureStartup(); RailMap.setEnabled(true); RailMap.captureStartup();
             check(folder, "xaero.map.MapWriter", "worldStart", 1);
             check(folder, "xaero.common.minimap.write.MinimapWriter", "minimapStart", 1);
             check(folder, "xaero.map.file.worldsave.WorldDataReader", "savedHeights", 1);
@@ -48,7 +48,7 @@ public class XaeroRailTransformerTest {
         String folder = System.getenv("CLIENTFEATURES_XAERO_MODS");
         Assume.assumeTrue(folder != null);
         for (boolean rails : new boolean[] {false, true}) {
-            XaeroTools.setFeatures(true, false, rails); XaeroTools.captureStartup();
+            XaeroTools.setFeatures(true, false); XaeroTools.captureStartup(); RailMap.setEnabled(rails); RailMap.captureStartup();
             try (Loader loader = new Loader(new URL[] {new File(folder, "XaerosWorldMap_1.14.1.33_Forge_1.7.10.jar").toURI().toURL()})) {
                 ClassNode node = new ClassNode(); new ClassReader(loader.transformed("xaero.map.gui.GuiMap")).accept(node, 0);
                 int standard = 0, extended = 0;

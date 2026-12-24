@@ -8,6 +8,8 @@
 
 - Rail Mapのソースの分割(0.31.61): `RouteMap`を役割ごとに分けた。0.31.60までの節のクラス名は当時のもの。路線図の計算と描画は`RouteMap`に残し、地図の位置と拡大率は`MapCamera`、編集の状態は`RouteEditor`、点の検索と移動は`RouteEditPoints`、編集の描画は`RouteEditPainter`、駅名と路線名は`StationNames`へ移した。
 - 地図ごとの窓口(0.32.2.1): JourneyMapでも使うため、Xaeroの地図の読み書きを`MapCamera`と`RailMapOverlay`から`XaeroView`(窓口は`MapView`)へ、ワールドの選択を`XaeroRails`から`XaeroWorld`へ、線路の一覧と画面を開く処理を`RailLines`へ移した。Xaeroの地図での動作は変えていない。
+- 設定の独立(0.32.2.3): Rail MapをXaero Toolsから取り出し、`features.properties`のキーを`xaerotools.railMap*`から`railmap.*`へ移した(`core/RailMap`)。それより前の節にあるXaero Toolsの「Rail Map」タブは、今はRail Mapの詳細設定。
+- 0.31.7以前の設定の取り込みは、`railmap`の項目が有効・無効しかなく、`xaero-rail-map.properties`があるだけで働く作りだと、今の版が書いたファイルを以前の設定と読み違えてテーマをライトに変える。以前の項目があるときだけ読む(`RailStoreTest.theMapSettingsFileIsNotImportedAsOldOptions`)。
 
 ## 線路の描画が重い: Rail Map (0.31.60)
 

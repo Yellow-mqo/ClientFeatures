@@ -11,7 +11,8 @@
 | [keyboard.md](keyboard.md) | Keyboard |
 | [mini-f3.md](mini-f3.md) | Mini F3(FrameScope・World Info) |
 | [minecraft-fixes.md](minecraft-fixes.md) | Minecraft Fixes |
+| [rail-map.md](rail-map.md) | Rail Map |
 | [rtm-tools.md](rtm-tools.md) | RTM Tools |
 | [titlecanvas.md](titlecanvas.md) | TitleCanvas |
 | [utilities.md](utilities.md) | Utilities(Brightness Boost・Calculator・Saved Hotbars・Search Focus) |
-| [xaero-tools.md](xaero-tools.md) | Xaero Tools(Cave Layers・Japanese Support・Rail Map) |
+| [xaero-tools.md](xaero-tools.md) | Xaero Tools(Cave Layers・Japanese Support) |

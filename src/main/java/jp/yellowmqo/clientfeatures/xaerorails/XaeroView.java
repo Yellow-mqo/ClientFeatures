@@ -4,6 +4,7 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import jp.yellowmqo.clientfeatures.core.RailMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -22,6 +23,7 @@ final class XaeroView extends MapView {
     XaeroView(GuiScreen map) { this.map = (GuiMap) map; }
 
     @Override GuiScreen screen() { return map; }
+    @Override RailMap.Target target() { return RailMap.Target.XAERO; }
     @Override double[] camera() {
         try {
             if (scale == null) {

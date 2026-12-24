@@ -67,10 +67,10 @@ public class GeneralSettingsTest {
         assertEquals(1, changes.size()); assertEquals("本体設定 > テーマ", changes.get(0).label);
         assertEquals(FeatureScreen.GENERAL, changes.get(0).overviewControl()); assertSame(general, changes.get(0).destination(root));
         UtilitiesScreen utilities = new UtilitiesScreen(root); utilities.width = 427; utilities.height = 216; utilities.selectSection(UtilitiesScreen.CALCULATOR_SECTION); utilities.initGui();
-        XaeroToolsScreen xaero = new XaeroToolsScreen(root); xaero.width = 427; xaero.height = 296; xaero.selectSection(XaeroToolsScreen.RAIL_MAP_SECTION); xaero.initGui();
+        RailMapScreen rail = new RailMapScreen(root); rail.width = 427; rail.height = 216; rail.selectSection(1); rail.initGui();
         StartupSettings startup = new StartupSettings(root); startup.width = 427; startup.height = 216; startup.initGui();
         assertEquals("テーマ: 自動 (ライト)", button(utilities, UtilitiesScreen.THEME).displayString);
-        assertEquals("テーマ: 自動 (ライト)", button(xaero, XaeroToolsScreen.THEME).displayString);
+        assertEquals("テーマ: 自動 (ライト)", button(rail, RailMapScreen.THEME).displayString);
         assertEquals("テーマ: 自動 (ライト)", button(startup, StartupSettings.THEME).displayString);
         assertEquals(CalculatorSettings.LIGHT, utilities.theme());
         KeyboardSettingsScreen keyboard = new KeyboardSettingsScreen(root); keyboard.width = 427; keyboard.height = 216; keyboard.initGui();

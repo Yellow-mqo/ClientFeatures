@@ -32,6 +32,8 @@ public final class UnifiedConfig {
     static Properties normalize(Properties old) {
         Properties result = new Properties();
         for (String key : old.stringPropertyNames()) {
+            // Rail MapはXaero Toolsから独立した機能にしました。
+            if (RailMap.old(key)) continue;
             String renamed = key;
             if (key.startsWith("startup.")) renamed = "dawncanvas." + key.substring(8);
             else if (key.startsWith("skinpreview.")) renamed = "titlecanvas.skin." + key.substring(12);
@@ -60,6 +62,7 @@ public final class UnifiedConfig {
                 value = Boolean.toString(Boolean.parseBoolean(value) && Boolean.parseBoolean(old.getProperty("chatlayout.enabled")));
             result.setProperty(renamed, value);
         }
+        RailMap.migrate(old, result);
         return result;
     }
     /** Chat Layoutにあった計算機のキーの残りの部分から、Utilitiesのキーを返します。テーマ名のない色はダークの色です。 */
@@ -108,8 +111,8 @@ public final class UnifiedConfig {
         File temporary = new File(file.getParentFile(), file.getName() + ".tmp");
         try (Writer writer = Files.newBufferedWriter(temporary.toPath(), StandardCharsets.UTF_8)) {
             writer.write("# Client Features 機能別設定\n# ゲーム終了中に編集してください。\n# MOD全体の設定ではなく、各機能の有効状態と詳細設定を保存します。\n");
-            String[] prefixes = {"general", "dawncanvas", "framescope", "rtmtools", "titlecanvas", "titlecanvas.skin", "titlecanvas.background", "camera", "minif3", "xaerotools", "minecraftfixes", "chatlayout", "utilities"};
-            String[] titles = {"本体設定: 共通のテーマ", "DawnCanvas: 起動画面", "FrameScope: FPSの計測と表示", "RTM Tools: 運転席の操作と画面の補正", "TitleCanvas: 全体の有効状態", "TitleCanvas: スキン表示", "TitleCanvas: パノラマ", "Camera: 撮影設定とプリセット", "Mini F3: ワールド情報", "Xaero Tools: 地下地図・日本語対応・線路の地図", "Minecraft Fixes: Minecraft本体の不具合修正", "Chat Layout: チャットの顔表示・表示位置", "Utilities: 明るさ補正・計算機・保存したホットバー・検索欄の操作"};
+            String[] prefixes = {"general", "dawncanvas", "framescope", "rtmtools", "titlecanvas", "titlecanvas.skin", "titlecanvas.background", "camera", "minif3", "railmap", "xaerotools", "minecraftfixes", "chatlayout", "utilities"};
+            String[] titles = {"本体設定: 共通のテーマ", "DawnCanvas: 起動画面", "FrameScope: FPSの計測と表示", "RTM Tools: 運転席の操作と画面の補正", "TitleCanvas: 全体の有効状態", "TitleCanvas: スキン表示", "TitleCanvas: パノラマ", "Camera: 撮影設定とプリセット", "Mini F3: ワールド情報", "Rail Map: 線路と路線図の地図", "Xaero Tools: 地下地図・日本語対応", "Minecraft Fixes: Minecraft本体の不具合修正", "Chat Layout: チャットの顔表示・表示位置", "Utilities: 明るさ補正・計算機・保存したホットバー・検索欄の操作"};
             TreeSet<String> remaining = new TreeSet<String>(merged.stringPropertyNames());
             for (int i = 0; i < prefixes.length; i++) {
                 writer.write("\n# --- " + titles[i] + " ---\n");

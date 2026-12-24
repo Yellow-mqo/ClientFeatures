@@ -101,6 +101,9 @@ public final class SettingsNavigation extends Gui {
                     result.add(new Entry(UtilitiesScreen.ROUTES[i], UtilitiesScreen.TABS[i], name, feature, i, 2));
                 for (int i = 0; i < UtilitiesScreen.COLOR_LABELS.length; i++)
                     result.add(new Entry(UtilitiesScreen.COLOR_ROUTE + i, UtilitiesScreen.COLOR_LABELS[i], UtilitiesScreen.CALCULATOR_ROUTE, feature, i, 3));
+            } else if (name.equals(jp.yellowmqo.clientfeatures.core.RailMap.TITLE)) {
+                for (int i = 0; i < RailMapScreen.TAB_COUNT; i++)
+                    result.add(new Entry(RailMapScreen.ROUTES[i], RailMapScreen.TABS[i], name, feature, i, 2));
             } else if (name.equals(jp.yellowmqo.clientfeatures.core.XaeroTools.TITLE)) {
                 for (int i = 0; i < XaeroToolsScreen.TAB_COUNT; i++)
                     result.add(new Entry(XaeroToolsScreen.ROUTES[i], XaeroToolsScreen.TABS[i], name, feature, i, 2));
@@ -161,6 +164,7 @@ public final class SettingsNavigation extends Gui {
         }
         if (screen instanceof GeneralSettingsScreen) return GeneralSettingsScreen.ROUTE;
         if (screen instanceof KeyboardSettingsScreen) return KeyboardSettings.TITLE;
+        if (screen instanceof RailMapScreen) return RailMapScreen.ROUTES[((RailMapScreen) screen).section()];
         if (screen instanceof XaeroToolsScreen) return XaeroToolsScreen.ROUTES[((XaeroToolsScreen) screen).section()];
         if (screen instanceof GuiFrameScopeConfig) return "FrameScope/" + ((GuiFrameScopeConfig) screen).navigationSection();
         if (screen instanceof MiniF3Screen) return MiniF3Screen.TITLE;
@@ -351,6 +355,10 @@ public final class SettingsNavigation extends Gui {
             ((MinecraftFixesScreen) current).selectSection(Math.max(0, entry.page));
             return current;
         }
+        if (entry.feature != null && current instanceof RailMapScreen && entry.feature.title().equals(jp.yellowmqo.clientfeatures.core.RailMap.TITLE)) {
+            ((RailMapScreen) current).selectSection(Math.max(0, entry.page));
+            return current;
+        }
         if (entry.feature != null && current instanceof XaeroToolsScreen && entry.feature.title().equals(jp.yellowmqo.clientfeatures.core.XaeroTools.TITLE)) {
             ((XaeroToolsScreen) current).selectSection(Math.max(0, entry.page));
             return current;
@@ -438,6 +446,7 @@ public final class SettingsNavigation extends Gui {
         if (feature instanceof ChatLayoutScreen && entry.page >= 0) ((ChatLayoutScreen) feature).selectSection(entry.page);
         if (feature instanceof TitleSettingsScreen && entry.page >= 0) ((TitleSettingsScreen) feature).selectSection(entry.page);
         if (feature instanceof MinecraftFixesScreen) ((MinecraftFixesScreen) feature).selectSection(Math.max(0, entry.page));
+        if (feature instanceof RailMapScreen) ((RailMapScreen) feature).selectSection(Math.max(0, entry.page));
         if (feature instanceof XaeroToolsScreen) ((XaeroToolsScreen) feature).selectSection(Math.max(0, entry.page));
         if (feature instanceof UtilitiesScreen && entry.key.startsWith(UtilitiesScreen.COLOR_ROUTE))
             return ((UtilitiesScreen) feature).colorSettings(entry.page);

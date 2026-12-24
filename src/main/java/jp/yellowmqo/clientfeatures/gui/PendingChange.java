@@ -59,6 +59,7 @@ final class PendingChange {
         if (type.equals(jp.yellowmqo.clientfeatures.framescope.gui.GuiFrameScopeConfig.class.getName())) return frameScope(key, id);
         if (type.equals(MinecraftFixesScreen.class.getName())) return minecraftFixes(key, id);
         if (type.equals(XaeroToolsScreen.class.getName())) return xaeroTools(key, id);
+        if (type.equals(RailMapScreen.class.getName())) return railMap(key, id);
         if (type.equals(UtilitiesScreen.class.getName())) return utilities(key, id);
         if (type.equals(WorldInfoScreen.class.getName())) return worldInfo(key, id);
         if (type.equals(ChatLayoutScreen.class.getName())) return chatLayout(key, id);
@@ -100,10 +101,12 @@ final class PendingChange {
         return new PendingChange(key, route, "Minecraft Fixes > " + title + " > " + item, id);
     }
     private static PendingChange xaeroTools(String key, int id) {
-        String rail = id == XaeroToolsScreen.THEME ? "テーマ" : id == XaeroToolsScreen.RAIL_WIDTH ? "線の太さ" : id == XaeroToolsScreen.RAIL_MODELS ? "線路のモデル" : null;
-        if (rail != null) return new PendingChange(key, XaeroToolsScreen.RAIL_MAP_ROUTE, "Xaero Tools > Rail Map > " + rail, id);
         int section = id - XaeroToolsScreen.CAVE_LAYERS;
         return new PendingChange(key, XaeroToolsScreen.ROUTES[section], "Xaero Tools > " + XaeroToolsScreen.TABS[section] + " > 有効・無効", id);
+    }
+    private static PendingChange railMap(String key, int id) {
+        int section = RailMapScreen.sectionOf(id);
+        return new PendingChange(key, RailMapScreen.ROUTES[section], "Rail Map > " + RailMapScreen.TABS[section] + " > " + RailMapScreen.title(id), id);
     }
     private static PendingChange utilities(String key, int id) {
         if (id == UtilitiesScreen.BRIGHTNESS || id == UtilitiesScreen.BRIGHTNESS_MODE)

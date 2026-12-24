@@ -6,9 +6,9 @@ import java.io.OutputStream;
 import java.nio.file.*;
 import java.util.*;
 import jp.yellowmqo.clientfeatures.core.RailMapOptions;
-import jp.yellowmqo.clientfeatures.core.XaeroTools;
+import jp.yellowmqo.clientfeatures.core.RailMap;
 
-/** 全画面地図の上で変える、線路と路線図の表示の設定です。テーマ・線の太さ・モデルの選択は設定画面(RailMapOptions)で変えます。 */
+/** 全画面地図の上で変える、線路と路線図の表示の設定です。地図のMODごとに別のファイルへ保存します。テーマ・線の太さ・モデルの選択は設定画面(RailMapOptions)で変えます。 */
 final class RailMapSettings {
     /** 地図に重ねる項目です。それぞれ別に表示・非表示を選べます。 */
     enum Layer {
@@ -34,17 +34,26 @@ final class RailMapSettings {
     static final int MIN_SIZE = 50, MAX_SIZE = 300, SIZE_STEP = 25;
 
     private final Path file;
+    private final RailMap.Target target;
     private final EnumSet<Layer> layers = EnumSet.noneOf(Layer.class);
     private final EnumSet<Text> texts = EnumSet.allOf(Text.class);
     private final int[] sizes = {100, 100};
     private Unbuilt unbuilt = Unbuilt.HIDDEN;
 
-    RailMapSettings(Path file) {
-        this.file = file;
+    RailMapSettings(Path file) { this(file, file, RailMap.Target.XAERO); }
+    /** JourneyMapの設定です。まだ保存していなければ、Xaeroの地図の今の設定から始め、その後は別々に変わります。 */
+    static RailMapSettings journeyMap(Path file, Path xaero) {
+        boolean first = !Files.isRegularFile(file);
+        RailMapSettings result = new RailMapSettings(file, first ? xaero : file, RailMap.Target.JOURNEYMAP);
+        if (first) result.save();
+        return result;
+    }
+    private RailMapSettings(Path file, Path source, RailMap.Target target) {
+        this.file = file; this.target = target;
         for (Layer layer : Layer.values()) show(layer, layer.initial);
-        if (!Files.isRegularFile(file)) return;
+        if (!Files.isRegularFile(source)) return;
         Properties values = new Properties();
-        try (InputStream input = Files.newInputStream(file)) { values.load(input); }
+        try (InputStream input = Files.newInputStream(source)) { values.load(input); }
         catch (IOException | IllegalArgumentException exception) { XaeroRails.LOG.warn("Could not read the rail map settings", exception); }
         // 0.26.0以前は、1つの表示の種類として保存していました。
         String mode = values.getProperty("mode", "");
@@ -70,12 +79,12 @@ final class RailMapSettings {
     void changeSize(Text text, int delta) { sizes[text.ordinal()] = Math.max(MIN_SIZE, Math.min(MAX_SIZE, size(text) + delta)); }
     Unbuilt unbuilt() { return unbuilt; }
     void setUnbuilt(Unbuilt value) { unbuilt = value; }
-    private static RailMapOptions options() { return XaeroTools.railMapOptions(); }
+    private RailMapOptions options() { return RailMap.options(target); }
     /** 地図の背景・駅名・駅のメニューの色です。 */
     RailMapOptions.Tone theme() { return options().theme; }
     int width() { return options().width; }
     /** モデルの選択が変わるたびに増えます。 */
-    int version() { return XaeroTools.railMapVersion(); }
+    int version() { return RailMap.version(); }
     /** 重ねて設置したモデルのうち1つでも表示するものがあれば、線路として扱います。 */
     boolean visible(String[] names) {
         Map<String, Boolean> models = options().models;
@@ -91,7 +100,7 @@ final class RailMapSettings {
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         try {
             Files.createDirectories(file.getParent());
-            try (OutputStream output = Files.newOutputStream(temporary)) { values.store(output, "Xaero Rail Map"); }
+            try (OutputStream output = Files.newOutputStream(temporary)) { values.store(output, "Rail Map"); }
             Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException exception) { XaeroRails.LOG.warn("Could not save the rail map settings", exception); }
     }

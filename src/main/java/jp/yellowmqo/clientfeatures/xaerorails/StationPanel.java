@@ -2,7 +2,6 @@ package jp.yellowmqo.clientfeatures.xaerorails;
 
 import java.util.*;
 import jp.yellowmqo.clientfeatures.core.RailMapOptions;
-import jp.yellowmqo.clientfeatures.core.XaeroTools;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import org.lwjgl.opengl.GL11;
@@ -30,7 +29,7 @@ final class StationPanel {
     final List<Row> rows;
     int x, y, width, height, visible, scroll;
     /** 駅名標と、路線を並べる部分の配色です。 */
-    RailMapOptions.Tone tone = XaeroTools.railMapOptions().theme;
+    RailMapOptions.Tone tone = XaeroRails.options().theme;
 
     StationPanel(String name, String kana, String roman, boolean teleport, List<Row> rows) {
         this.name = name; this.kana = kana; this.roman = roman; this.teleport = teleport; this.rows = rows;

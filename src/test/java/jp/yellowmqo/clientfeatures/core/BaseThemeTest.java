@@ -23,20 +23,20 @@ public class BaseThemeTest {
         load("dawncanvas.enabled=true\n");
         CalculatorSettings.load();
         assertEquals(BaseTheme.DARK, BaseTheme.current());
-        assertEquals(RailMapOptions.Tone.DARK, XaeroTools.railMapOptions().theme);
+        assertEquals(RailMapOptions.Tone.DARK, RailMap.options(RailMap.Target.XAERO).theme);
         for (int theme = BaseTheme.LIGHT; theme <= BaseTheme.MIDNIGHT; theme++) {
             BaseTheme.save(theme);
             assertEquals(theme, BaseTheme.current());
             assertEquals(CalculatorSettings.THEME_ORDER[theme], CalculatorSettings.shown());
-            assertEquals(RailMapOptions.Tone.values()[theme], XaeroTools.railMapOptions().theme);
-            assertEquals(BaseTheme.AUTO, XaeroTools.railMapOptions().choice);
+            assertEquals(RailMapOptions.Tone.values()[theme], RailMap.options(RailMap.Target.XAERO).theme);
+            assertEquals(BaseTheme.AUTO, RailMap.options(RailMap.Target.XAERO).choice);
             assertArrayEquals(Theme.shade(theme), Theme.active().colors());
             assertEquals(Theme.shadeMemory(theme)[1], memory(0xE6E84A));
         }
-        XaeroTools.setFeatures(true, true, true, new RailMapOptions(RailMapOptions.Tone.GRAY, 2, RailMapOptions.DEFAULT.models));
-        assertEquals(RailMapOptions.Tone.GRAY, XaeroTools.railMapOptions().theme);
+        RailMap.setOptions(RailMapOptions.DEFAULT, new RailMapOptions(RailMapOptions.Tone.GRAY, 2, RailMapOptions.DEFAULT.models));
+        assertEquals(RailMapOptions.Tone.GRAY, RailMap.options(RailMap.Target.XAERO).theme);
         BaseTheme.save(BaseTheme.LIGHT);
-        assertEquals(RailMapOptions.Tone.GRAY, XaeroTools.railMapOptions().theme);
+        assertEquals(RailMapOptions.Tone.GRAY, RailMap.options(RailMap.Target.XAERO).theme);
     }
     private static int memory(int original) {
         Theme.fontColor("Memory Used / Total", 0);
@@ -46,7 +46,7 @@ public class BaseThemeTest {
     @Test public void unknownNamesFallBackAndLabelsShowTheActualTheme() throws Exception {
         load("general.theme=custom\nxaerotools.railMap.theme=custom\n");
         assertEquals(BaseTheme.DARK, BaseTheme.current());
-        assertEquals(BaseTheme.AUTO, XaeroTools.railMapOptions().choice);
+        assertEquals(BaseTheme.AUTO, RailMap.options(RailMap.Target.XAERO).choice);
         assertEquals("自動 (グレー)", BaseTheme.label(BaseTheme.AUTO, BaseTheme.GRAY));
         assertEquals("ライト", BaseTheme.label(BaseTheme.LIGHT, BaseTheme.GRAY));
         for (int theme = BaseTheme.AUTO; theme <= BaseTheme.CUSTOM; theme++) assertEquals(theme, BaseTheme.parse(BaseTheme.key(theme), 99));
@@ -56,7 +56,7 @@ public class BaseThemeTest {
         load("utilities.calculator.theme=gray\nxaerotools.railMap.theme=light\n");
         CalculatorSettings.load();
         assertEquals(CalculatorSettings.GRAY, CalculatorSettings.shown());
-        assertEquals(RailMapOptions.Tone.LIGHT, XaeroTools.railMapOptions().theme);
+        assertEquals(RailMapOptions.Tone.LIGHT, RailMap.options(RailMap.Target.XAERO).theme);
     }
 
     @Test public void oldStartupColorsBecomeLightOrCustom() throws Exception {

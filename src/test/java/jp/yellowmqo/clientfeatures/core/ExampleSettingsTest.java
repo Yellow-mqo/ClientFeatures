@@ -62,9 +62,11 @@ public class ExampleSettingsTest {
             check(example, XaeroTools.ENABLED_KEY, XaeroTools.enabled());
             check(example, XaeroTools.CAVE_LAYERS_KEY, XaeroTools.caveLayersEnabled());
             check(example, XaeroTools.WAYPOINTS_KEY, XaeroTools.waypointsEnabled());
-            check(example, XaeroTools.RAIL_MAP_KEY, XaeroTools.railMapEnabled());
-            check(example, XaeroTools.RAIL_MAP_PREFIX + "railWidth", RailMapOptions.DEFAULT_WIDTH);
-            check(example, XaeroTools.RAIL_MAP_PREFIX + "theme", BaseTheme.key(RailMapOptions.DEFAULT.choice));
+            check(example, RailMap.ENABLED_KEY, RailMap.enabled());
+            for (RailMap.Target target : RailMap.Target.values()) {
+                check(example, target.prefix() + "railWidth", RailMapOptions.DEFAULT_WIDTH);
+                check(example, target.prefix() + "theme", BaseTheme.key(RailMapOptions.DEFAULT.choice));
+            }
             check(example, Utilities.ENABLED_KEY, Utilities.enabled());
             check(example, Utilities.SAVED_HOTBARS_KEY, Utilities.savedHotbarsEnabled());
             check(example, Utilities.SEARCH_FOCUS_KEY, Utilities.searchFocusEnabled());

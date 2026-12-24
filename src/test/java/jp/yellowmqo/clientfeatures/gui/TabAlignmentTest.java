@@ -251,6 +251,8 @@ public class TabAlignmentTest {
         check("Minecraft Fixes", fixes, 30, MinecraftFixesScreen.TAB_COUNT, tab -> { fixes.selectSection(tab); fixes.initGui(); }, failures);
         UtilitiesScreen utilities = new UtilitiesScreen(root);
         check("Utilities", utilities, 30, UtilitiesScreen.TAB_COUNT, tab -> { utilities.selectSection(tab); utilities.initGui(); }, failures);
+        RailMapScreen rail = new RailMapScreen(root);
+        check("Rail Map", rail, 30, RailMapScreen.TAB_COUNT, tab -> { rail.selectSection(tab); rail.initGui(); }, failures);
         XaeroToolsScreen xaero = new XaeroToolsScreen(root);
         check("Xaero Tools", xaero, 30, XaeroToolsScreen.TAB_COUNT, tab -> { xaero.selectSection(tab); xaero.initGui(); }, failures);
         StartupSettings startup = new StartupSettings(root, true);

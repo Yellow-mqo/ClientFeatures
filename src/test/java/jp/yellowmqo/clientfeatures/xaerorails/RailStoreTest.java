@@ -113,14 +113,39 @@ public class RailStoreTest {
         values.setProperty("routeBackground", "DARK"); values.setProperty("show.rails", "true");
         try (java.io.OutputStream output = java.nio.file.Files.newOutputStream(old.toPath())) { values.store(output, null); }
         int version = settings.version();
-        XaeroTools.importRailMap(old); UnifiedConfig.initialize(file);
+        RailMap.importOld(old); UnifiedConfig.initialize(file);
+        assertEquals("どちらの地図にも引き継ぎます", RailMap.options(RailMap.Target.XAERO), RailMap.options(RailMap.Target.JOURNEYMAP));
         assertTrue(settings.version() > version);
         assertTrue(settings.visible(new String[] {"P_R_7"})); assertFalse(settings.visible(new String[] {"1067mm PC=日本:語"}));
         assertEquals(RailMapOptions.MAX_WIDTH, settings.width());
         assertEquals(RailMapOptions.Tone.DARK, settings.theme());
         assertTrue(new RailMapSettings(old.toPath()).shown(RailMapSettings.Layer.RAILS));
-        XaeroTools.setFeatures(true, false, true, RailMapOptions.DEFAULT); XaeroTools.importRailMap(old); XaeroTools.setEnabled(false);
-        assertEquals(RailMapOptions.DEFAULT, XaeroTools.railMapOptions());
+        RailMap.setOptions(RailMapOptions.DEFAULT, RailMapOptions.DEFAULT); RailMap.importOld(old); RailMap.setEnabled(false);
+        assertEquals(RailMapOptions.DEFAULT, RailMap.options(RailMap.Target.XAERO));
+    }
+    /** 今の版が書いたファイルを、以前の設定と間違えて読みません。 */
+    @Test public void theMapSettingsFileIsNotImportedAsOldOptions() throws Exception {
+        UnifiedConfig.initialize(new java.io.File(temporary.getRoot(), "features.properties"));
+        Path file = temporary.getRoot().toPath().resolve("xaero-rail-map.properties");
+        new RailMapSettings(file).save(); RailMap.setEnabled(true); RailMap.importOld(file.toFile());
+        assertEquals(RailMapOptions.DEFAULT, RailMap.options(RailMap.Target.XAERO));
+    }
+    /** JourneyMapの表示の設定は、Xaeroの今の設定から始まり、その後は互いに影響しません。モデルの選択は共通です。 */
+    @Test public void eachMapKeepsItsOwnDisplaySettings() throws Exception {
+        UnifiedConfig.initialize(new java.io.File(temporary.getRoot(), "features.properties"));
+        Path shared = temporary.getRoot().toPath().resolve("xaero-rail-map.properties"), own = temporary.getRoot().toPath().resolve("journeymap-rail-map.properties");
+        RailMapSettings xaero = new RailMapSettings(shared);
+        xaero.show(RailMapSettings.Layer.ROUTES, true); xaero.changeSize(RailMapSettings.Text.STATIONS, 50); xaero.save();
+        RailMapSettings journey = RailMapSettings.journeyMap(own, shared);
+        assertEquals("1010", layers(journey)); assertEquals(150, journey.size(RailMapSettings.Text.STATIONS));
+        xaero.show(RailMapSettings.Layer.ROUTES, false); xaero.save();
+        journey.show(RailMapSettings.Layer.TERRAIN, false); journey.save();
+        assertEquals("0010", layers(RailMapSettings.journeyMap(own, shared))); assertEquals("1000", layers(new RailMapSettings(shared)));
+        Map<String, Boolean> models = Collections.singletonMap("1067mm_PC", false);
+        RailMap.setOptions(new RailMapOptions(RailMapOptions.Tone.LIGHT, 5, models), new RailMapOptions(RailMapOptions.Tone.GRAY, 3, models));
+        assertEquals(RailMapOptions.Tone.LIGHT, journey.theme()); assertEquals(5, journey.width());
+        assertEquals(RailMapOptions.Tone.GRAY, xaero.theme()); assertEquals(3, xaero.width());
+        for (RailMapSettings each : new RailMapSettings[] {xaero, journey}) assertFalse(each.visible(new String[] {"1067mm_PC"}));
     }
     /** どの背景でも、路線の色の文字が縁取りに埋もれません。 */
     @Test public void routeNamesStayReadableOnEveryBackground() {

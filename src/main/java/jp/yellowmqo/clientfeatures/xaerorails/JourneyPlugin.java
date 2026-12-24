@@ -1,7 +1,7 @@
 package jp.yellowmqo.clientfeatures.xaerorails;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import jp.yellowmqo.clientfeatures.core.XaeroTools;
+import jp.yellowmqo.clientfeatures.core.RailMap;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.client.event.FullscreenDisplayEvent;
@@ -25,7 +25,7 @@ public final class JourneyPlugin implements IClientPlugin {
 
     @Override public String getModId() { return ID; }
     @Override public void initialize(IClientAPI value) {
-        if (!XaeroTools.railMapAtStartup()) return;
+        if (!RailMap.atStartup()) return;
         api = value;
         JourneyLink.connect();
         FullscreenEventRegistry.FULLSCREEN_RENDER_EVENT.subscribe(ID, event -> new JourneyView(event.getFullscreen()).draw());

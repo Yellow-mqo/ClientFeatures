@@ -75,6 +75,7 @@ public class JourneyViewTest {
         assertEquals("自", RouteMap.independent(new Mine()).get(0).source);
     }
     static class JourneyMapStub extends MapView {
+        @Override jp.yellowmqo.clientfeatures.core.RailMap.Target target() { return jp.yellowmqo.clientfeatures.core.RailMap.Target.XAERO; }
         @Override GuiScreen screen() { return null; }
         @Override double[] camera() { return new double[] {0, 0, 1}; }
         @Override void move(double x, double z) { }
@@ -88,6 +89,18 @@ public class JourneyViewTest {
         @Override boolean icons() { return false; }
         @Override boolean reachable() { return false; }
         @Override boolean marksWaypoints() { return true; }
+    }
+    /** 最後に開いた地図の設定を使い、地図から開いた画面では変えません。 */
+    @Test public void theOpenedMapChoosesItsSettings() throws Exception {
+        java.io.File folder = java.nio.file.Files.createTempDirectory("rail").toFile();
+        java.lang.reflect.Field xaero = XaeroRails.class.getDeclaredField("settings"), journey = XaeroRails.class.getDeclaredField("journeyMapSettings");
+        xaero.setAccessible(true); journey.setAccessible(true);
+        RailMapSettings first = new RailMapSettings(new File(folder, "x").toPath()), second = RailMapSettings.journeyMap(new File(folder, "j").toPath(), new File(folder, "x").toPath());
+        xaero.set(null, first); journey.set(null, second);
+        JourneyLink.connect();
+        assertSame(first, XaeroRails.settings());
+        XaeroRails.choose(new FakeMap()); assertSame(second, XaeroRails.settings());
+        XaeroRails.choose(new GuiScreen() { }); XaeroRails.choose(null); assertSame(second, XaeroRails.settings());
     }
     @Test public void theFinishButtonMatchesWhereItIsDrawn() {
         assertTrue(JourneyPlugin.overFinish(400, 200, 28)); assertTrue(JourneyPlugin.overFinish(400, 151, 47));

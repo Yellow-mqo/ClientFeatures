@@ -31,6 +31,7 @@ public final class LoadingPlugin implements IFMLLoadingPlugin {
         } catch (java.io.IOException exception) { throw new IllegalStateException("設定を移行できません", exception); }
         Theme.initialize(unified);
         XaeroTools.captureStartup();
+        RailMap.captureStartup();
     }
 }
 
