@@ -40,7 +40,7 @@ final class RouteMap {
             return new Arranged(RouteLayout.arrange(drawn, RouteLayout.width(level), alone, style == RailMapSettings.Unbuilt.SOLID), level, alone, style);
         }
     }
-    private static final int RAIL_COLOR = 0xA9ADB0;
+    static final int RAIL_COLOR = 0xA9ADB0;
     private static RouteLayout.Station hovered;
     static Future<Built> job;
     private static Future<Arranged> arrangeJob;
@@ -157,15 +157,15 @@ final class RouteMap {
     static void draw(MapView map) {
         RailMapSettings settings = XaeroRails.settings();
         Minecraft mc = Minecraft.getMinecraft();
-        double[] real = map.camera(), camera = MapCamera.steady(real, steadyScale);
-        steadyScale = real[2];
-        int text = MapCamera.textScale(mc);
+        double[] real = map.camera(), camera = map.mini() ? real : MapCamera.steady(real, steadyScale);
+        if (!map.mini()) steadyScale = real[2];
+        int text = map.text();
         double width = lineWidth(settings, text, camera[2]);
         level = RouteLayout.level(width / camera[2]);
         update();
         hovered = null; hoveredWaypoint = null; waypointMarks = Collections.emptyList();
         RouteLayout current = layout;
-        double reachX = mc.displayWidth / 2.0, reachZ = mc.displayHeight / 2.0;
+        double reachX = map.width() / 2.0, reachZ = map.height() / 2.0;
         boolean editing = RouteEditor.active(), unbuilt = unbuilt(), dashed = settings.unbuilt() != RailMapSettings.Unbuilt.SOLID;
         boolean terrain = settings.shown(RailMapSettings.Layer.TERRAIN), rails = settings.shown(RailMapSettings.Layer.RAILS);
         GL11.glPushAttrib(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_LIGHTING_BIT);
@@ -173,11 +173,12 @@ final class RouteMap {
         try {
             GL11.glScaled(1 / camera[2], 1 / camera[2], 1);
             GlyphPages.check(mc.getTextureManager());
+            RoutePainter.layered = map.mini(); RoutePainter.turn = map.turn(); StationNames.scale = map.names();
             RoutePainter.begin();
-            if (!terrain) RoutePainter.box(-reachX - 1, -reachZ - 1, reachX * 2 + 2, reachZ * 2 + 2, settings.theme().map, 1);
+            if (!terrain && !map.mini()) RoutePainter.box(-reachX - 1, -reachZ - 1, reachX * 2 + 2, reachZ * 2 + 2, settings.theme().map, 1);
             // 登録の目印になるよう、登録中と、まだ路線がないときは、隠している線路も細く描きます。
             // 地形と線路の両方を表示しているときは、地形と一緒に描き終えています。
-            if (terrain ? !rails && editing : rails || editing || current == null || current.lines.isEmpty()) {
+            if (!map.mini() && (terrain ? !rails && editing : rails || editing || current == null || current.lines.isEmpty())) {
                 int originX = (int) Math.floor(real[0]), originZ = (int) Math.floor(real[1]);
                 GL11.glPushMatrix();
                 GL11.glScaled(camera[2], camera[2], 1); GL11.glTranslated(originX - real[0], originZ - real[1], 0);
@@ -207,8 +208,10 @@ final class RouteMap {
             drawWaypoints(mc.fontRenderer, map, text, camera, nameSize, settings.theme());
             if (editing) RouteEditPainter.drawEditing(camera, RouteEditPoints.pointer(map, camera), width, text, reachX, reachZ);
             else if (hovered != null) highlight(mc.fontRenderer, hovered, settings.shown(RailMapSettings.Text.STATIONS) ? StationNames.names : null, camera, width, text, StationNames.textSize(text, settings.size(RailMapSettings.Text.STATIONS)), settings.theme());
-        } finally { RoutePainter.opacity = 1; RoutePainter.end(); GL11.glPopMatrix(); GL11.glPopAttrib(); }
+        } finally { RoutePainter.opacity = 1; RoutePainter.layered = false; RoutePainter.turn = 0; StationNames.scale = 1; RoutePainter.end(); GL11.glPopMatrix(); GL11.glPopAttrib(); }
     }
+    /** 描く内容が変わると変わる値です。計算は別のスレッドで進むため、画像に写したものを作り直すかどうかの判断に使います。 */
+    static String stamp() { return layoutNumber + "/" + shownKey + "/" + System.identityHashCode(StationNames.names) + "/" + System.identityHashCode(StationNames.labels); }
     /** 編集中の路線以外の濃さと、編集中の路線のうち選んでいない線路の濃さです。 */
     static final float DIM = 0.28F, UNCHOSEN = 0.5F;
     /** 路線の線を描きます。編集中は、ほかの路線を薄い半透明にし、選んだ線路だけをはっきり描きます。 */

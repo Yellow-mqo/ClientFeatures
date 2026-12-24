@@ -34,7 +34,7 @@ Minecraft 1.7.10 / Forge 10.13.4.1614向けのクライアント専用MODです�
 | Keyboard | 操作設定にキーボード図を出し、割り当て済み・未使用・重複を色で示す | 無効 | | [使い方](docs/usage/keyboard.md)・[仕様](docs/spec/keyboard.md) |
 | Mini F3 | FPS(FrameScope)と座標・時刻など(World Info)を表示する | 無効 | | [使い方](docs/usage/mini-f3.md)・[仕様](docs/spec/mini-f3.md) |
 | Minecraft Fixes | スキン取得・セッションの復旧・認証の再試行・マントの揺れ・効果音の同時再生数・クロスヘアの位置を補正する | 有効(Sound Channelsは無効) | | [使い方](docs/usage/minecraft-fixes.md)・[仕様](docs/spec/minecraft-fixes.md) |
-| Rail Map | RTMの線路と路線図を全画面地図に表示する・路線を登録して編集する・駅を検索する。表示の設定は地図のMODごとに分かれる | 無効 | RTMと、Xaero’s World Map 1.14.1.33かJourneyMap 6.0.10 | [使い方](docs/usage/rail-map.md)・[仕様](docs/spec/rail-map.md) |
+| Rail Map | RTMの線路と路線図を全画面地図とミニマップに表示する・路線を登録して編集する・駅を検索する。表示の設定は地図のMODごとに分かれる | 無効 | RTMと、Xaero’s World Map 1.14.1.33かJourneyMap 6.0.10 | [使い方](docs/usage/rail-map.md)・[仕様](docs/spec/rail-map.md) |
 | RTM Tools | RTMの運転席でのクリエイティブインベントリ・ホイールでのマスコン操作・画面の補正 | 無効 | RTM | [使い方](docs/usage/rtm-tools.md)・[仕様](docs/spec/rtm-tools.md) |
 | TitleCanvas | タイトル画面に自分のスキンや公式パノラマ・好きな背景を表示する | 無効 | | [使い方](docs/usage/titlecanvas.md)・[仕様](docs/spec/titlecanvas.md) |
 | Utilities | キーを押すたびに明るさ補正(ガンマ補正・暗視)を切り替える(Brightness Boost)・チャット中に計算機を出す(Calculator)・クリエイティブ画面でアイテムを保存する(Saved Hotbars)・検索欄をクリックしたときだけ入力する(Search Focus) | 有効(Brightness BoostとCalculatorは無効) | | [使い方](docs/usage/utilities.md)・[仕様](docs/spec/utilities.md) |

@@ -44,6 +44,7 @@ public final class RailMapOptions {
         }
     }
     public static final int MIN_WIDTH = 1, MAX_WIDTH = 8, DEFAULT_WIDTH = 2;
+    public static final boolean DEFAULT_MINIMAP = false;
     public static final RailMapOptions DEFAULT = new RailMapOptions(BaseTheme.AUTO, DEFAULT_WIDTH, Collections.<String, Boolean>emptyMap());
     /**
      * 線路の設置の仕組みで作られた、ホーム・屋根・道路などのモデル名です。選んでいないモデルの初期の表示だけに使います。
@@ -58,11 +59,15 @@ public final class RailMapOptions {
     /** 実際に使うテーマです。自動なら、この設定を読んだ時点の本体設定のテーマです。 */
     public final Tone theme;
     public final int width;
+    /** 全画面地図で選んでいる内容を、ミニマップにも表示するかどうかです。 */
+    public final boolean minimap;
     /** 表示・非表示を自分で選んだモデルです。 */
     public final Map<String, Boolean> models;
 
     public RailMapOptions(Tone theme, int width, Map<String, Boolean> models) { this(theme.ordinal(), width, models); }
-    public RailMapOptions(int choice, int width, Map<String, Boolean> models) {
+    public RailMapOptions(int choice, int width, Map<String, Boolean> models) { this(choice, width, DEFAULT_MINIMAP, models); }
+    public RailMapOptions(int choice, int width, boolean minimap, Map<String, Boolean> models) {
+        this.minimap = minimap;
         this.choice = choice; this.theme = Tone.shade(BaseTheme.resolve(choice)); this.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
         this.models = Collections.unmodifiableMap(new TreeMap<String, Boolean>(models));
     }
@@ -75,7 +80,8 @@ public final class RailMapOptions {
 
     /** モデルの選択は共通のcommonから、ほかは地図ごとのprefixから読みます。 */
     static RailMapOptions read(Properties values, String common, String prefix) {
-        return new RailMapOptions(shade(values.getProperty(prefix + "theme"), BaseTheme.AUTO), width(values.getProperty(prefix + "railWidth")), models(values, common));
+        return new RailMapOptions(shade(values.getProperty(prefix + "theme"), BaseTheme.AUTO), width(values.getProperty(prefix + "railWidth")),
+            Boolean.parseBoolean(values.getProperty(prefix + "minimap", Boolean.toString(DEFAULT_MINIMAP))), models(values, common));
     }
     private static Map<String, Boolean> models(Properties values, String prefix) {
         Map<String, Boolean> models = new TreeMap<String, Boolean>();
@@ -91,6 +97,7 @@ public final class RailMapOptions {
     void write(Properties values, String prefix) {
         values.setProperty(prefix + "theme", BaseTheme.key(choice));
         values.setProperty(prefix + "railWidth", Integer.toString(width));
+        values.setProperty(prefix + "minimap", Boolean.toString(minimap));
     }
     /** 0.31.7以前の、地図の上で変えていた設定(config/xaero-rail-map.properties)を読みます。 */
     static RailMapOptions old(Properties values) {
@@ -102,7 +109,7 @@ public final class RailMapOptions {
     @Override public boolean equals(Object value) {
         if (!(value instanceof RailMapOptions)) return false;
         RailMapOptions other = (RailMapOptions) value;
-        return choice == other.choice && theme == other.theme && width == other.width && models.equals(other.models);
+        return choice == other.choice && theme == other.theme && width == other.width && minimap == other.minimap && models.equals(other.models);
     }
-    @Override public int hashCode() { return Objects.hash(choice, theme, width, models); }
+    @Override public int hashCode() { return Objects.hash(choice, theme, width, minimap, models); }
 }

@@ -83,6 +83,10 @@ final class RailMapSettings {
     /** 地図の背景・駅名・駅のメニューの色です。 */
     RailMapOptions.Tone theme() { return options().theme; }
     int width() { return options().width; }
+    /** ミニマップにも同じ内容を表示するかどうかです。 */
+    boolean minimap() { return options().minimap; }
+    /** 見た目を決める値をまとめたものです。変わったかどうかの判断に使います。 */
+    String stamp() { return layers + "/" + texts + "/" + Arrays.toString(sizes) + "/" + unbuilt + "/" + theme() + "/" + width(); }
     /** モデルの選択が変わるたびに増えます。 */
     int version() { return RailMap.version(); }
     /** 重ねて設置したモデルのうち1つでも表示するものがあれば、線路として扱います。 */

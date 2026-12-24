@@ -35,6 +35,7 @@ public final class JourneyPlugin implements IClientPlugin {
         FullscreenEventRegistry.FULLSCREEN_POPUP_MENU_EVENT.subscribe(ID, JourneyPlugin::menu);
         FullscreenEventRegistry.WAYPOINT_POPUP_MENU_EVENT.subscribe(ID, JourneyPlugin::waypointMenu);
         MinecraftForge.EVENT_BUS.register(this);
+        cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(new JourneyMinimap(value));
     }
     private static void buttons(FullscreenDisplayEvent.AddonButtonDisplayEvent event) {
         if (XaeroRails.settings() == null) return;

@@ -76,12 +76,13 @@ public class RailMapScreenTest {
             RailMapScreen page = page(route);
             assertEquals(route, SettingsNavigation.selection(page));
             most(page, RailMapScreen.THEME + index); most(page, RailMapScreen.WIDTH + index);
-            RailMapOptions wanted = new RailMapOptions(RailMapOptions.Tone.MIDNIGHT, RailMapOptions.MAX_WIDTH, RailMapOptions.DEFAULT.models);
+            page.actionPerformed(new GuiButton(RailMapScreen.MINIMAP + index, 0, 0, ""));
+            RailMapOptions wanted = new RailMapOptions(RailMapOptions.Tone.MIDNIGHT.ordinal(), RailMapOptions.MAX_WIDTH, true, RailMapOptions.DEFAULT.models);
             assertEquals(wanted, page.optionsDraft(target)); assertEquals(RailMapOptions.DEFAULT, page.optionsDraft(other));
             SettingsScreen away = SettingsNavigation.navigate(page, "TitleCanvas/0");
             Set<String> labels = new TreeSet<String>();
             for (PendingChange change : SettingsSession.pendingChanges(away)) { labels.add(change.label); assertEquals(route, change.route); assertSame(page, change.destination(root)); }
-            assertEquals(new TreeSet<String>(Arrays.asList(tab + "テーマ", tab + "線の太さ")), labels);
+            assertEquals(new TreeSet<String>(Arrays.asList(tab + "テーマ", tab + "線の太さ", tab + "ミニマップに表示")), labels);
             assertArrayEquals(original, Files.readAllBytes(file.toPath()));
             SettingsSession.completePage(page); SettingsSession.applyChanges(root); UnifiedConfig.initialize(file);
             assertEquals(wanted, RailMap.options(target)); assertEquals(RailMapOptions.DEFAULT, RailMap.options(other));

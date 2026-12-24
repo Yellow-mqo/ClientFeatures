@@ -219,7 +219,7 @@ final class RouteBadge {
             TEXTURES.put(key, texture);
         }
         boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
-        GL11.glEnable(GL11.GL_TEXTURE_2D); GL11.glEnable(GL11.GL_BLEND); GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glEnable(GL11.GL_TEXTURE_2D); GL11.glEnable(GL11.GL_BLEND); RoutePainter.blend();
         GL11.glColor4f(1, 1, 1, RoutePainter.opacity);
         manager.bindTexture(texture.location);
         GL11.glBegin(GL11.GL_QUADS);

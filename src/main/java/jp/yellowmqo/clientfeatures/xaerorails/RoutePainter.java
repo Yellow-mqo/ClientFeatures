@@ -1,6 +1,7 @@
 package jp.yellowmqo.clientfeatures.xaerorails;
 
 import java.util.*;
+import net.minecraft.client.renderer.OpenGlHelper;
 import org.lwjgl.opengl.GL11;
 
 /** 路線図の線と駅の印を、画面のピクセル単位で描きます。端の1ピクセルを透明へぼかし、斜めの線の段差を目立たなくします。 */
@@ -11,9 +12,23 @@ final class RoutePainter {
     static void begin() {
         GL11.glDisable(GL11.GL_TEXTURE_2D); GL11.glDisable(GL11.GL_ALPHA_TEST);
         GL11.glDisable(GL11.GL_CULL_FACE); GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glEnable(GL11.GL_BLEND); GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glEnable(GL11.GL_BLEND); blend();
         GL11.glShadeModel(GL11.GL_SMOOTH);
     }
+    /** 透明な部分のある画像へ描いているかどうかです。半透明の縁で画像が透けないよう、濃さを重ねて残します。 */
+    static boolean layered;
+    /** 地図を回して描いている角度です。 */
+    static double turn;
+    static void blend() {
+        if (layered) OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        else GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+    }
+    /** 地図を回していても、名前をその点の周りで水平に描きます。levelで戻します。 */
+    static void upright(double x, double y) {
+        if (turn == 0) return;
+        GL11.glPushMatrix(); GL11.glTranslated(x, y, 0); GL11.glRotated(-turn, 0, 0, 1); GL11.glTranslated(-x, -y, 0);
+    }
+    static void level() { if (turn != 0) GL11.glPopMatrix(); }
     static void end() { GL11.glShadeModel(GL11.GL_FLAT); }
 
     /** 画面の中心を原点に、1路線を描きます。showUnbuiltがfalseなら線路のない区間を省き、trueならdashedに応じて破線か実線で描きます。 */

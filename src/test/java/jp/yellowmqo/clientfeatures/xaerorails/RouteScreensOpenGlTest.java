@@ -631,6 +631,55 @@ public class RouteScreensOpenGlTest {
             for (int rgb : new int[] {paper, reading, tone.ink}) assertTrue(tone + Integer.toHexString(rgb), (rgb >> 16 & 255) == (rgb & 255) && (rgb >> 8 & 255) == (rgb & 255));
         }
     }
+    /** 実在の路線の路線図を、回したミニマップとJourneyMapへ渡す画像に描き、名前を水平に保ちます。 */
+    @Test public void drawsTheRouteMapOnTheMinimaps() throws Exception {
+        jp.yellowmqo.clientfeatures.core.UnifiedConfig.initialize(new File(temporary.getRoot(), "features.properties"));
+        RouteBook book = new RouteBook(temporary.getRoot().toPath().resolve("mini"));
+        for (RouteCatalog.Entry entry : RouteCatalog.get().entries) if (entry.name.startsWith("JR") || entry.name.startsWith("小田急")) book.add(entry, RouteAlignment.PRESET);
+        RailMapSettings settings = new RailMapSettings(temporary.getRoot().toPath().resolve("mini.properties"));
+        settings.show(RailMapSettings.Layer.ROUTES, true); settings.setUnbuilt(RailMapSettings.Unbuilt.SOLID);
+        RailStore store = new RailStore(temporary.getRoot().toPath().resolve("mini.rails"));
+        for (int i = 0; i < 200 && !store.ready(); i++) Thread.sleep(10);
+        field(XaeroRails.class, "settings").set(null, settings); XaeroRails.routes = book; XaeroRails.store = store;
+        double x = 0, z = 0;
+        for (Route route : book.routes()) for (Route.Stop stop : route.stops) if (stop.name.equals("新宿")) { x = stop.x; z = stop.z; }
+        double atX = x, atZ = z;
+        try {
+            for (double turn : new double[] {0, 35}) for (double zoom : new double[] {0.25, 1}) {
+                // 計算は別のスレッドで進むため、名前の配置が終わるまで描き続けます。
+                String last = "";
+                for (int still = 0, i = 0; still < 15 && i < 600; i++) {
+                    mini(atX, atZ, zoom, turn);
+                    String now = RouteMap.stamp(); still = now.equals(last) && StationNames.names != null && !StationNames.labels.isEmpty() ? still + 1 : 0; last = now; Thread.sleep(20);
+                }
+                BufferedImage image = capture(() -> mini(atX, atZ, zoom, turn), "minimap-" + (int) turn + "-" + zoom);
+                int coloured = 0;
+                for (int py = HEIGHT / 2 - 120; py < HEIGHT / 2 + 120; py++) for (int px = WIDTH / 2 - 120; px < WIDTH / 2 + 120; px++) if ((image.getRGB(px, py) & 0xFFFFFF) != (image.getRGB(0, 0) & 0xFFFFFF)) coloured++;
+                assertTrue("線と名前 " + coloured, coloured > 1000);
+                assertEquals(0, RoutePainter.turn, 0); assertFalse(RoutePainter.layered); assertEquals(1, StationNames.scale, 0);
+                long started = System.nanoTime();
+                for (int i = 0; i < 50; i++) mini(atX, atZ, zoom, turn);
+                GL11.glFinish();
+                System.out.println("minimap " + turn + " " + zoom + ": " + (System.nanoTime() - started) / 50 / 1000 + "us");
+            }
+            for (boolean terrain : new boolean[] {true, false}) {
+                settings.show(RailMapSettings.Layer.TERRAIN, terrain);
+                JourneyMinimap.Area area = JourneyMinimap.Area.around(atX, atZ, 0, 0, 1, 280);
+                for (int i = 0; i < 30; i++) { JourneyMinimap.render(area, 1, 2, () -> false); Thread.sleep(20); }
+                long started = System.nanoTime();
+                BufferedImage image = JourneyMinimap.render(area, 1, 2, () -> true);
+                System.out.println("minimap picture " + area.size + ": " + (System.nanoTime() - started) / 1000 + "us");
+                ImageIO.write(image, "png", new File("build/test-output/screen-minimap-picture-" + terrain + ".png"));
+                assertEquals(GL11.GL_NO_ERROR, GL11.glGetError());
+                if (!terrain) for (int i = 0; i < area.size; i += 7) for (int j = 0; j < area.size; j += 7) assertEquals("縁や文字の周りも透けません", 255, image.getRGB(i, j) >>> 24);
+            }
+        } finally { field(XaeroRails.class, "settings").set(null, null); XaeroRails.routes = null; XaeroRails.store = null; field(JourneyMinimap.class, "target").set(null, null); }
+    }
+    private static void mini(double x, double z, double zoom, double turn) {
+        GL11.glPushMatrix(); GL11.glScaled(1.0 / SCALE, 1.0 / SCALE, 1); GL11.glTranslated(WIDTH / 2, HEIGHT / 2, 0);
+        RailMinimap.draw(x, z, zoom, 256, turn, 1);
+        GL11.glPopMatrix();
+    }
     /** 読み込んだ後に壊れた文字の画像を、どの壊れ方でも読み直します。正常な画像には触りません。 */
     @Test public void reloadsBrokenFontTextures() throws Exception {
         TextureManager manager = minecraft.getTextureManager();

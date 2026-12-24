@@ -89,6 +89,7 @@ final class StationNames {
                 double x = name.left(mark), y = name.top(mark);
                 if (x > reachX || y > reachZ || x + name.label.width < -reachX || y + name.label.height < -reachZ) continue;
                 if (stale && overlaps(drawn, x, y, name.label.width, name.label.height)) continue;
+                RoutePainter.upright(mark.x(), mark.z());
                 if (name.label.leader) {
                     double edgeX = Math.max(x, Math.min(x + name.label.width, mark.x())), edgeY = Math.max(y, Math.min(y + name.label.height, mark.z()));
                     RoutePainter.color(tone == RailMapOptions.Tone.LIGHT ? 0x808080 : 0xA0A8B0, 0.7F);
@@ -96,6 +97,7 @@ final class StationNames {
                 }
                 RoutePainter.opacity = RouteMap.mine(name.station) ? 1 : RouteMap.DIM;
                 text(font, name.text, x + name.size, y + name.size, name.size, tone.text, tone.edge);
+                RoutePainter.level();
             }
             RoutePainter.opacity = 1;
         }
@@ -130,8 +132,10 @@ final class StationNames {
             if (x > reachX || y > reachZ || x + label.width < -reachX || y + height < -reachZ) continue;
             RoutePainter.opacity = RouteEditor.editingRoute() && line.route.source != RouteEditor.editing ? RouteMap.DIM : 1;
             String symbol = RouteBadge.symbol(line.route);
+            RoutePainter.upright(x - label.dx, y - label.dy);
             if (!symbol.isEmpty()) { RouteBadge.draw(symbol, RouteBadge.style(line.route), x, y, height, (int) height); RoutePainter.begin(); }
             if (!label.name.caption.name.isEmpty()) text(font, label.name.caption.name, x + (symbol.isEmpty() ? 0 : height) + size * 1.5, y + size * 2, size, tone.readable(line.route.rgb()), tone.edge);
+            RoutePainter.level();
         }
         RoutePainter.opacity = 1;
     }
@@ -192,7 +196,9 @@ final class StationNames {
         RoutePainter.begin();
     }
     /** 文字の点が崩れにくいよう、0.5ピクセル刻みにします。 */
-    static double textSize(int text, int percent) { return Math.max(0.5, Math.round(text * percent / 50.0) / 2.0); }
+    static double textSize(int text, int percent) { return Math.max(0.5, Math.round(text * scale * percent / 50.0) / 2.0); }
+    /** 線や印に対する文字の倍率です。ミニマップでは線を細くしても字形がつぶれないよう、文字だけを大きくします。 */
+    static double scale = 1;
     /** 文字の幅はクライアントスレッドで測ります。 */
     static Names collect(ToIntFunction<String> font, int height, Collection<RouteLayout.Station> stations, double scale, double width, int text, double size) {
         Names result = new Names();

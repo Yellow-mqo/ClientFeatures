@@ -23,7 +23,7 @@ public class XaeroRailTransformerTest {
     @Test public void disabledFeatureLeavesEveryClassUntouched() {
         XaeroTools.captureStartup(); RailMap.captureStartup();
         byte[] original = {1, 2, 3};
-        for (String name : new String[] {"xaero.map.MapWriter", "xaero.common.minimap.write.MinimapWriter", "xaero.map.file.worldsave.WorldDataReader"})
+        for (String name : new String[] {"xaero.map.MapWriter", "xaero.common.minimap.write.MinimapWriter", "xaero.map.file.worldsave.WorldDataReader", "xaero.common.minimap.render.MinimapFBORenderer"})
             assertSame(original, new XaeroRailTransformer().transform(name, name, original));
     }
     @Test public void realClassesAcceptTheHooks() throws Exception {
@@ -34,6 +34,7 @@ public class XaeroRailTransformerTest {
             check(folder, "xaero.map.MapWriter", "worldStart", 1);
             check(folder, "xaero.common.minimap.write.MinimapWriter", "minimapStart", 1);
             check(folder, "xaero.map.file.worldsave.WorldDataReader", "savedHeights", 1);
+            check(folder, "xaero.common.minimap.render.MinimapFBORenderer", "xaero", 1);
             check(folder, "xaero.map.gui.GuiMap", "terrain", 1);
             check(folder, "xaero.map.gui.GuiMap", "init", 1);
             check(folder, "xaero.map.gui.GuiMap", "routes", 1);

@@ -9,18 +9,22 @@ import org.objectweb.asm.tree.*;
 /**
  * Xaeroの地図が1列を上から探し始める高さを、RTMの線路に合わせます。
  * 線路は光を通すため標準の高さの記録に含まれず、地表から離れた高架では探す範囲に入りません。
- * 引数と読み取った値だけを補正し、Xaeroの呼び出しは残します。
+ * 引数と読み取った値だけを補正し、Xaeroの呼び出しは残します。ミニマップへ線路と路線図を描く呼び出しも差し込みます。
  */
 public final class XaeroRailTransformer implements IClassTransformer, Opcodes {
     private static final String HOOKS = "jp/yellowmqo/clientfeatures/xaerorails/RailSurface";
     private static final String CHUNK = "net/minecraft/world/chunk/Chunk", NBT = "net/minecraft/nbt/NBTTagCompound";
+
+    /** ミニマップの地形を描いてから、エンティティを重ねるメソッドです。 */
+    private static final String DRAW = "(Lxaero/common/XaeroMinimapSession;Lxaero/common/minimap/MinimapProcessor;Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;IIFFIZZZIDDZZ)V";
 
     @Override public byte[] transform(String name, String transformedName, byte[] bytes) {
         if (bytes == null || !RailMap.atStartup()) return bytes;
         boolean world = "xaero.map.MapWriter".equals(transformedName);
         boolean minimap = "xaero.common.minimap.write.MinimapWriter".equals(transformedName);
         boolean saved = "xaero.map.file.worldsave.WorldDataReader".equals(transformedName);
-        if (!world && !minimap && !saved) return bytes;
+        boolean drawn = "xaero.common.minimap.render.MinimapFBORenderer".equals(transformedName);
+        if (!world && !minimap && !saved && !drawn) return bytes;
 
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
@@ -35,10 +39,12 @@ public final class XaeroRailTransformer implements IClassTransformer, Opcodes {
                 installed = true;
             } else if (saved && method.name.equals("buildTile") && method.desc.startsWith("(L" + NBT + ";")) {
                 installed = correctSavedHeights(method);
+            } else if (drawn && method.name.equals("renderChunksToFBO") && method.desc.equals(DRAW)) {
+                installed = drawRails(node.name, method);
             }
         }
         if (!installed) {
-            System.err.println("[XaeroRails] Unsupported layout: " + transformedName + ". Rail height correction was skipped.");
+            System.err.println("[XaeroRails] Unsupported layout: " + transformedName + (drawn ? ". The rail map on the minimap was skipped." : ". Rail height correction was skipped."));
             return bytes;
         }
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
@@ -57,6 +63,26 @@ public final class XaeroRailTransformer implements IClassTransformer, Opcodes {
         return list;
     }
 
+    /**
+     * ミニマップの地形を回して描き終え、エンティティを重ね始める所へ、線路と路線図の描画を差し込みます。
+     * 呼び出しに積まれた値には触れないため、直前の命令の並びには頼りません。
+     */
+    private static boolean drawRails(String owner, MethodNode method) {
+        for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (!(insn instanceof MethodInsnNode) || !((MethodInsnNode) insn).name.equals("allowPrerender")) continue;
+            InsnList list = new InsnList();
+            list.add(new VarInsnNode(ALOAD, 4)); list.add(new VarInsnNode(FLOAD, 8)); list.add(new VarInsnNode(ILOAD, 6));
+            list.add(new VarInsnNode(ALOAD, 0)); list.add(new FieldInsnNode(GETFIELD, owner, "zoom", "D"));
+            list.add(new VarInsnNode(DLOAD, 14)); list.add(new VarInsnNode(DLOAD, 16));
+            list.add(new VarInsnNode(ALOAD, 0)); list.add(new FieldInsnNode(GETFIELD, owner, "modMain", "Lxaero/common/IXaeroMinimap;"));
+            list.add(new MethodInsnNode(INVOKEINTERFACE, "xaero/common/IXaeroMinimap", "getSettings", "()Lxaero/common/settings/ModSettings;", true));
+            list.add(new FieldInsnNode(GETFIELD, "xaero/common/settings/ModSettings", "minimapOpacity", "D"));
+            list.add(new MethodInsnNode(INVOKESTATIC, "jp/yellowmqo/clientfeatures/xaerorails/RailMinimap", "xaero", "(Lnet/minecraft/entity/Entity;FIDDDD)V", false));
+            method.instructions.insertBefore(insn, list);
+            return true;
+        }
+        return false;
+    }
     /** セーブデータから地図を作る処理で、読み取った高さの記録を補正します。 */
     private static boolean correctSavedHeights(MethodNode method) {
         boolean key = false;

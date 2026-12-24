@@ -235,6 +235,23 @@
 - 高架の線路を地形の画像へ写す補正(「標準の地図の補正」)は、JourneyMapでは行わない。
 - 試験中の版は、カーソルの下のブロックの計算をJourneyMapの値と比べ、拡大率を変えるたびにログへ`JourneyMap check`を書く(`JourneyCheck`、20回まで)。配布する版では外す。
 
+## ミニマップ
+
+- 地図ごとの「ミニマップに表示」(既定値は無効)で切り替える。保存後すぐに反映する。全画面地図で選んでいる背景・線路・路線図・名前を、同じ順に描く(`RailMinimap.layers`)。
+- 今いる次元の記録があるときだけ描く。全画面地図と路線の画面を開いている間は、路線図の計算を共有しているため更新しない。
+- 線と印は細くし、名前は日本語の字形がつぶれない2倍以上の大きさにする。
+- ウェイポイントは描かず、地図のMODの印に任せる。記録のない部分をライトの色にする処理も行わない。
+
+| | Xaero | JourneyMap |
+| --- | --- | --- |
+| 描き方 | 地形を描いた後、エンティティの前に直接描く | 画像を公式APIの`ImageOverlay`で重ねる(`JourneyMinimap`) |
+| 更新 | 毎フレーム | 端に近づいたときと、1秒ごとに調べて内容が変わっていたとき |
+| 地図を回しているときの名前 | 水平に保つ | 地図と一緒に回る |
+
+- Xaeroでは、`MinimapFBORenderer.renderChunksToFBO`の`allowPrerender`の直前に呼び出しを差し込む(`XaeroRailTransformer`)。Xaero’s Minimap 21.10.44が対象で、描画先(FBO)を使わないセーフモードには描かない。路線名を動くたびに置き直さないよう、64ピクセルごとの位置を基準に描いてずらす。
+- JourneyMapの公式APIには、ミニマップへ直接描く入口も、回している角度を知る方法もない。ミニマップの対角より広い画像(1辺は最大1024ピクセル)を作り、進む向きへ寄せて作り直す回数を減らす。
+- 実ゲームでは未確認。JourneyMapでの画像と印の重なり順、差し替えた古い画像の扱いは、公式APIの説明からは分からない。
+
 ## 設定画面
 
 - 詳細設定は3つのタブです。有効・無効は共通一覧で切り替えます。
@@ -242,8 +259,8 @@
 | タブ | 設定 | 反映する地図 |
 | --- | --- | --- |
 | General | 「表示する線路のモデル...」 | 両方 |
-| JourneyMap | 「テーマ」「線の太さ」 | JourneyMap |
-| Xaero | 「テーマ」「線の太さ」 | Xaero |
+| JourneyMap | 「テーマ」「線の太さ」「ミニマップに表示」 | JourneyMap |
+| Xaero | 「テーマ」「線の太さ」「ミニマップに表示」 | Xaero |
 
 - 地図の上のボタンで切り替える表示(地形・線路・路線図・ウェイポイント・「路線の線」・名前の表示と大きさ)も、地図のMODごとに分けます。登録した路線・位置合わせ・線路の記録・モデルの選択は共通です。
 - 使う設定は、最後に開いた全画面地図のMODで決めます(`XaeroRails.choose`、`GuiOpenEvent`)。地図から開いた一覧や編集画面も、その地図の設定で描きます。
@@ -267,8 +284,8 @@
 | --- | --- |
 | `railmap.enabled` | 有効・無効 |
 | `railmap.model.<モデル名>` | モデルの選択 |
-| `railmap.journeymap.theme`・`.railWidth` | JourneyMapのテーマと線の太さ |
-| `railmap.xaero.theme`・`.railWidth` | Xaeroのテーマと線の太さ |
+| `railmap.journeymap.theme`・`.railWidth`・`.minimap` | JourneyMapのテーマ・線の太さ・ミニマップへの表示 |
+| `railmap.xaero.theme`・`.railWidth`・`.minimap` | Xaeroのテーマ・線の太さ・ミニマップへの表示 |
 
 - 地図の上で切り替える表示は、Xaeroでは`config/xaero-rail-map.properties`、JourneyMapでは`config/journeymap-rail-map.properties`に保存します。JourneyMapのファイルがまだないときは、Xaeroの内容を写して作ります。
 - 0.32.2以前の`xaerotools.railMap`は、`xaerotools.enabled`も有効だったときだけ有効として引き継ぎます。`xaerotools.railMap.theme`・`.railWidth`は両方の地図へ、`.model.<モデル名>`は共通の設定へ引き継ぎます。0.31.36以前の`.mapBackground`は`.theme`として引き継ぎ、`.nameBackground`と`.coveredRails`は次の保存で消えます(`RailMap.migrate`)。

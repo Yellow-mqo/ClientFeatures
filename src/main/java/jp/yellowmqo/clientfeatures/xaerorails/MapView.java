@@ -3,6 +3,7 @@ package jp.yellowmqo.clientfeatures.xaerorails;
 import java.util.Collections;
 import java.util.List;
 import jp.yellowmqo.clientfeatures.core.RailMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 
 /**
@@ -50,6 +51,17 @@ abstract class MapView {
     abstract boolean reachable();
     /** 路線図に合う印で、ウェイポイントを描くかどうかです。 */
     abstract boolean marksWaypoints();
+    /** 描く範囲の大きさ(ピクセル)です。中央が地図の中央の位置になります。 */
+    int width() { return Minecraft.getMinecraft().displayWidth; }
+    int height() { return Minecraft.getMinecraft().displayHeight; }
+    /** 線・印・文字の大きさの倍率です。 */
+    int text() { return MapCamera.textScale(Minecraft.getMinecraft()); }
+    /** 線や印の倍率に対する、名前の文字の倍率です。 */
+    double names() { return 1; }
+    /** ミニマップかどうかです。操作を受け付けず、背景と線路は先に描き終えています。 */
+    boolean mini() { return false; }
+    /** 地図を回して描いている角度です。名前は、その分だけ戻して水平に描きます。 */
+    double turn() { return 0; }
     /** 今のワールドと次元の、表示しているウェイポイントです。 */
     List<RouteWaypoints.Point> waypoints() { return Collections.emptyList(); }
 }
