@@ -33,6 +33,7 @@ public final class JourneyPlugin implements IClientPlugin {
         FullscreenEventRegistry.FULLSCREEN_MAP_CLICK_EVENT.subscribe(ID, JourneyPlugin::clicked);
         FullscreenEventRegistry.FULLSCREEN_MAP_MOVE_EVENT.subscribe(ID, JourneyCheck::moved);
         FullscreenEventRegistry.FULLSCREEN_POPUP_MENU_EVENT.subscribe(ID, JourneyPlugin::menu);
+        FullscreenEventRegistry.WAYPOINT_POPUP_MENU_EVENT.subscribe(ID, JourneyPlugin::waypointMenu);
         MinecraftForge.EVENT_BUS.register(this);
     }
     private static void buttons(FullscreenDisplayEvent.AddonButtonDisplayEvent event) {
@@ -59,17 +60,21 @@ public final class JourneyPlugin implements IClientPlugin {
     }
     static boolean overFinish(int width, int x, int y) { return Math.abs(x - width / 2) <= FINISH_WIDTH / 2 && y >= FINISH_TOP && y < FINISH_TOP + 20; }
 
-    /** 駅の上で右クリックしたとき、JourneyMapのメニューに駅の編集を加えます。テレポートなどはJourneyMapの項目を使います。 */
+    /** 駅の上で右クリックしたときは、JourneyMapのメニューの代わりに駅のメニューを開きます。 */
     private static void menu(PopupMenuEvent.FullscreenPopupMenuEvent event) {
-        RailMapSettings settings = XaeroRails.settings();
-        MapView view = MapView.of(event.getFullscreen().getScreen());
-        if (view == null || settings == null || XaeroRails.routes == null || RouteEditor.active() || !settings.shown(RailMapSettings.Layer.ROUTES)) return;
-        Minecraft mc = Minecraft.getMinecraft();
-        RouteLayout.Station station = RouteMap.station(view, Mouse.getX(), mc.displayHeight - Mouse.getY() - 1);
-        if (station == null) return;
-        StationPlaces places = StationPlaces.of(station, XaeroRails.routes, RailLines.visible());
-        if (!places.places.isEmpty()) event.getPopupMenu().addMenuItem(places.name + "の座標を編集", position -> RailLines.Opener.station(places));
+        if (StationMenuScreen.request(MapView.of(event.getFullscreen().getScreen()), Mouse.getX(), mouseY())) event.cancel();
     }
+    /** ウェイポイントの印の上では、印が駅と重なっているときだけ駅のメニューを優先します。離れた印では、JourneyMapのメニューを残します。 */
+    private static void waypointMenu(PopupMenuEvent.WaypointPopupMenuEvent event) {
+        MapView view = MapView.of(event.getFullscreen().getScreen());
+        if (view == null || event.getWaypoint() == null) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        double[] camera = view.camera();
+        int x = (int) Math.floor(mc.displayWidth / 2 + (event.getWaypoint().getX() + 0.5 - camera[0]) * camera[2]), y = (int) Math.floor(mc.displayHeight / 2 + (event.getWaypoint().getZ() + 0.5 - camera[1]) * camera[2]);
+        RouteLayout.Station station = RouteMap.station(view, Mouse.getX(), mouseY());
+        if (station != null && RouteMap.station(view, x, y) == station && StationMenuScreen.request(view, Mouse.getX(), mouseY())) event.cancel();
+    }
+    private static int mouseY() { return Minecraft.getMinecraft().displayHeight - Mouse.getY() - 1; }
     /** 操作の説明と、カーソルの下の線路の説明を、JourneyMapのボタンより手前に描きます。 */
     @SubscribeEvent public void drawn(GuiScreenEvent.DrawScreenEvent.Post event) {
         RailMapSettings settings = XaeroRails.settings();

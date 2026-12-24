@@ -729,6 +729,27 @@ public class RouteScreensOpenGlTest {
             panel.layout(minecraft.fontRenderer, 60, 70, GUI_WIDTH, GUI_HEIGHT); capture(() -> panel.draw(minecraft.fontRenderer, 0, 0, SCALE), "station-bound");
         }
     }
+    /** JourneyMapの地図で開く駅のメニューを、地図を後ろに残して描きます。 */
+    @Test public void drawsTheStationMenuScreenOverTheMap() throws Exception {
+        gameDepth();
+        RouteBook book = new RouteBook(temporary.getRoot().toPath().resolve("j"));
+        book.alignment = RouteAlignment.PRESET;
+        for (RouteCatalog.Entry entry : RouteCatalog.get().entries) book.add(entry, RouteAlignment.PRESET);
+        RouteLayout layout = RouteLayout.create(book.visibleCopies(), new RouteFinder(Collections.<RailLine>emptyList()), new RouteCoverage(RouteCatalog.get(), RouteAlignment.PRESET, Collections.<RailLine>emptyList()));
+        StationPlaces places = null;
+        for (RouteLayout.Station station : layout.stations) if (station.stop.name.equals("新宿")) places = StationPlaces.of(station, book, Collections.<RailLine>emptyList());
+        // 地図は、手前の奥行きまで塗ります。
+        GuiScreen map = new GuiScreen() { @Override public void drawScreen(int x, int y, float ticks) { GL11.glPushMatrix(); GL11.glTranslatef(0, 0, 900); Gui.drawRect(0, 0, width, height, 0xFF336633); GL11.glPopMatrix(); } };
+        for (String blocked : new String[] {null, "チートが無効"}) {
+            StationMenuScreen screen = new StationMenuScreen(map, book, places, blocked, 60 * SCALE, 70 * SCALE);
+            screen.setWorldAndResolution(minecraft, GUI_WIDTH, GUI_HEIGHT);
+            StationPanel panel = (StationPanel) field(StationMenuScreen.class, "panel").get(screen);
+            BufferedImage image = capture(() -> screen.drawScreen(panel.x + 40, panel.y + StationPanel.HEADER + StationPanel.BAND + StationPanel.CAPTION + 5, 0), "station-journeymap-" + (blocked == null));
+            assertEquals("地図は暗くしません", 0x336633, image.getRGB(4, 4) & 0xFFFFFF);
+            for (int[] corner : new int[][] {{panel.x, panel.y}, {panel.x + panel.width - 1, panel.y}, {panel.x, panel.y + StationPanel.HEADER - 1}})
+                assertEquals(panel.tone.paper, image.getRGB(corner[0] * SCALE, corner[1] * SCALE) & 0xFFFFFF);
+        }
+    }
     /** 駅のメニューを、ゲームの画面と同じ奥行きの範囲で、Xaeroの地図がメニューを描く奥行き(501)から描きます。 */
     @Test public void drawsTheStationMenuAtTheDepthOfTheMap() throws Exception {
         try (java.net.URLClassLoader loader = StationMenuTest.loader()) {

@@ -23,7 +23,9 @@ final class StationPanel {
     /** 押した所の種類です。0以上は路線の番号です。 */
     static final int NONE = -2, EDIT = -1;
 
-    final String name, kana, roman, caption;
+    final String name, kana, roman;
+    /** 路線の上に出す操作の説明です。 */
+    String caption;
     final boolean teleport;
     final List<Row> rows;
     int x, y, width, height, visible, scroll;

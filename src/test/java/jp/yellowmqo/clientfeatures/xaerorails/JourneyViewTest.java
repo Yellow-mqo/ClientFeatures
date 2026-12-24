@@ -108,7 +108,7 @@ public class JourneyViewTest {
             Method of = Class.forName(root + "MapView", true, loader).getDeclaredMethod("of", GuiScreen.class); of.setAccessible(true);
             assertNull(of.invoke(null, new GuiScreen() { })); assertNull(of.invoke(null, (Object) null));
             // Forgeのイベントの登録は、公開メソッドの型をすべて読みます。
-            for (String name : new String[] {"XaeroRails", "RailLines", "RailLines$Opener", "RailWorld", "RouteMap", "RouteEditPoints", "MapBackdrop", "MapEditScreen", "RailLayerScreen", "JourneyLink", "StationScreen", "RouteListScreen"})
+            for (String name : new String[] {"XaeroRails", "RailLines", "RailLines$Opener", "RailWorld", "RouteMap", "RouteEditPoints", "MapBackdrop", "MapEditScreen", "RailLayerScreen", "StationMenuScreen", "JourneyLink", "StationScreen", "RouteListScreen"})
                 Class.forName(root + name, true, loader).getMethods();
         }
     }

@@ -375,7 +375,7 @@ public class RouteScreensTest {
         assertEquals("行の間は選べません", -1, screen.at(x, y + StationSearchScreen.ROW - 1));
         assertEquals(-1, screen.at(x, y + StationSearchScreen.ROW * 2)); assertEquals(-1, screen.at(x - 1, y)); assertEquals(-1, screen.at(x, y - 1));
     }
-    private static final class Font extends net.minecraft.client.gui.FontRenderer {
+    static final class Font extends net.minecraft.client.gui.FontRenderer {
         Font() { super(new net.minecraft.client.settings.GameSettings(), new net.minecraft.util.ResourceLocation("textures/font/ascii.png"), null, false); }
         @Override protected java.io.InputStream getResourceInputStream(net.minecraft.util.ResourceLocation location) { return new java.io.ByteArrayInputStream(new byte[0]); }
         @Override protected void bindTexture(net.minecraft.util.ResourceLocation location) { }
