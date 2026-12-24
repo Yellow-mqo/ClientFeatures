@@ -82,16 +82,45 @@ final class RouteMap {
         RailMapSettings.Unbuilt value = XaeroRails.settings().unbuilt();
         return RouteEditor.active() || value == RailMapSettings.Unbuilt.DASHED ? RailMapSettings.Unbuilt.SOLID : value;
     }
-    private static void show(RouteLayout next) { if (layout != next) { layout = next; layoutNumber++; } }
+    /** 並べ方の番号は、どの描く先でも重ならないように付けます。 */
+    private static int layouts;
+    private static void show(RouteLayout next) { if (layout != next) { layout = next; layoutNumber = ++layouts; } }
+    /**
+     * 全画面地図・Xaeroのミニマップ・JourneyMapの画像の、描く先ごとの並べ方と名前の配置です。
+     * 計算の結果は共有しますが、範囲や拡大率で変わる配置まで共有すると、交互に描くたびに互いの名前を置き換えてちらつきます。
+     */
+    static final class Scene {
+        private RouteBook book;
+        private RailStore store;
+        private int level, number;
+        private RouteLayout layout;
+        private Set<RouteLayout.Station> shown;
+        private String shownKey;
+        private StationNames.State names;
+        private void save() { book = RouteMap.book; store = RouteMap.store; level = RouteMap.level; number = layoutNumber; layout = RouteMap.layout; shown = RouteMap.shown; shownKey = RouteMap.shownKey; names = StationNames.save(); }
+        /** ワールドを移った後は、前の配置を使いません。 */
+        private void load() {
+            boolean same = names != null && book == RouteMap.book && store == RouteMap.store;
+            RouteMap.level = same ? level : RouteLayout.level(12); layoutNumber = same ? number : ++layouts; RouteMap.layout = same ? layout : null;
+            RouteMap.shown = same ? shown : Collections.<RouteLayout.Station>emptySet(); RouteMap.shownKey = same ? shownKey : "";
+            StationNames.load(same ? names : new StationNames.State());
+        }
+        /** この描く先の配置に切り替えて描き、終わったら元の配置に戻します。 */
+        void draw(MapView view) {
+            Scene outer = new Scene();
+            outer.save(); load();
+            try { RouteMap.draw(view); } finally { save(); outer.load(); }
+        }
+    }
     /** 編集している路線です。線路と見比べ、線の上に点を置けるよう、ほかの路線と並べずに実際の位置へ描きます。 */
     private static Route alone() { return RouteEditor.editingRoute() ? RouteEditor.editing : null; }
     /** 拡大率や編集の状態に合う並べ方へ切り替えます。計算が終わるまでは前の並べ方で描きます。 */
     private static void arrangeForZoom() {
-        if (arrangeJob != null && arrangeJob.isDone()) { Arranged next = result(arrangeJob); arrangeJob = null; if (next != null) { arranged.removeIf(value -> value.alone != next.alone || value.style != next.style); while (arranged.size() >= 6) arranged.remove(0); arranged.add(next); } }
+        if (arrangeJob != null && arrangeJob.isDone()) { Arranged next = result(arrangeJob); arrangeJob = null; if (next != null) { arranged.removeIf(value -> value.alone != next.alone); while (arranged.size() >= 6) arranged.remove(0); arranged.add(next); } }
         if (prepared == null) return;
         Route alone = alone();
         RailMapSettings.Unbuilt style = style();
-        for (Arranged each : arranged) if (each.level == level && each.alone == alone && each.style == style) { show(each.layout); return; }
+        for (Arranged each : arranged) if (each.level == level && each.alone == alone && each.style == style) { arranged.remove(each); arranged.add(each); show(each.layout); return; }
         if (arrangeJob != null) return;
         List<RouteLayout.Line> lines = prepared;
         int wanted = level;
@@ -173,7 +202,7 @@ final class RouteMap {
         try {
             GL11.glScaled(1 / camera[2], 1 / camera[2], 1);
             GlyphPages.check(mc.getTextureManager());
-            RoutePainter.layered = map.mini(); RoutePainter.turn = map.turn(); StationNames.scale = map.names();
+            RoutePainter.layered = map.mini(); StationNames.solid = map.solid(); RoutePainter.turn = map.turn(); StationNames.scale = map.names();
             RoutePainter.begin();
             if (!terrain && !map.mini()) RoutePainter.box(-reachX - 1, -reachZ - 1, reachX * 2 + 2, reachZ * 2 + 2, settings.theme().map, 1);
             // 登録の目印になるよう、登録中と、まだ路線がないときは、隠している線路も細く描きます。
@@ -208,10 +237,12 @@ final class RouteMap {
             drawWaypoints(mc.fontRenderer, map, text, camera, nameSize, settings.theme());
             if (editing) RouteEditPainter.drawEditing(camera, RouteEditPoints.pointer(map, camera), width, text, reachX, reachZ);
             else if (hovered != null) highlight(mc.fontRenderer, hovered, settings.shown(RailMapSettings.Text.STATIONS) ? StationNames.names : null, camera, width, text, StationNames.textSize(text, settings.size(RailMapSettings.Text.STATIONS)), settings.theme());
-        } finally { RoutePainter.opacity = 1; RoutePainter.layered = false; RoutePainter.turn = 0; StationNames.scale = 1; RoutePainter.end(); GL11.glPopMatrix(); GL11.glPopAttrib(); }
+        } finally { RoutePainter.opacity = 1; RoutePainter.layered = false; StationNames.solid = false; RoutePainter.turn = 0; StationNames.scale = 1; RoutePainter.end(); GL11.glPopMatrix(); GL11.glPopAttrib(); }
     }
     /** 描く内容が変わると変わる値です。計算は別のスレッドで進むため、画像に写したものを作り直すかどうかの判断に使います。 */
-    static String stamp() { return layoutNumber + "/" + shownKey + "/" + System.identityHashCode(StationNames.names) + "/" + System.identityHashCode(StationNames.labels); }
+    static String stamp(Scene scene) { return scene.names == null ? "" : scene.number + "/" + scene.shownKey + "/" + System.identityHashCode(scene.names.names) + "/" + System.identityHashCode(scene.names.labels); }
+    /** その描く先の並べ方と名前の配置が、最後に描いた範囲に合うものに揃ったかどうかです。 */
+    static boolean settled(Scene scene) { return job == null && arrangeJob == null && scene.layout != null && scene.names.settled(); }
     /** 編集中の路線以外の濃さと、編集中の路線のうち選んでいない線路の濃さです。 */
     static final float DIM = 0.28F, UNCHOSEN = 0.5F;
     /** 路線の線を描きます。編集中は、ほかの路線を薄い半透明にし、選んだ線路だけをはっきり描きます。 */

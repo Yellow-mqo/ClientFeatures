@@ -60,6 +60,8 @@ abstract class MapView {
     double names() { return 1; }
     /** ミニマップかどうかです。操作を受け付けず、背景と線路は先に描き終えています。 */
     boolean mini() { return false; }
+    /** 描く先が地図の地で埋まっていて、文字を重ねても濃さを変えなくてよいかどうかです。 */
+    boolean solid() { return false; }
     /** 地図を回して描いている角度です。名前は、その分だけ戻して水平に描きます。 */
     double turn() { return 0; }
     /** 今のワールドと次元の、表示しているウェイポイントです。 */

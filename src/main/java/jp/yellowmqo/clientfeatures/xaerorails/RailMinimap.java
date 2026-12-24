@@ -14,6 +14,7 @@ public final class RailMinimap {
     static final int CELL = 64;
     /** 日本語の字形(16ピクセル)をつぶさずに描ける、一番小さい文字の倍率です。 */
     static final int NAMES = 2;
+    private static final RouteMap.Scene XAERO = new RouteMap.Scene();
     private static boolean failed;
     private RailMinimap() { }
 
@@ -34,6 +35,8 @@ public final class RailMinimap {
         @Override int text() { return text; }
         @Override double names() { return names; }
         @Override boolean mini() { return true; }
+        /** Xaeroは地形を描いた後に重ね、JourneyMapの画像は地形を隠したときだけ背景を塗ります。 */
+        @Override boolean solid() { return target == RailMap.Target.XAERO || !XaeroRails.settings().shown(RailMapSettings.Layer.TERRAIN); }
         @Override double turn() { return turn; }
         @Override double nextScale() { return camera[2]; }
         @Override GuiScreen screen() { return null; }
@@ -93,12 +96,12 @@ public final class RailMinimap {
         try {
             GL11.glRotated(turn, 0, 0, 1);
             GL11.glTranslated((baseX - x) * scale, (baseZ - z) * scale, 0);
-            layers(new View(RailMap.Target.XAERO, baseX, baseZ, scale, reach, reach, 1, NAMES, turn), opacity);
+            layers(new View(RailMap.Target.XAERO, baseX, baseZ, scale, reach, reach, 1, NAMES, turn), opacity, XAERO);
         } finally { GL11.glPopMatrix(); }
     }
 
     /** 全画面地図と同じ順に、背景・線路・路線図を描きます。原点は範囲の中央です。色は濃さを掛けた値で、濃さは重ねて残します。 */
-    static void layers(View view, float opacity) {
+    static void layers(View view, float opacity, RouteMap.Scene scene) {
         RailMapSettings settings = XaeroRails.settings();
         boolean terrain = settings.shown(RailMapSettings.Layer.TERRAIN), rails = settings.shown(RailMapSettings.Layer.RAILS), routes = settings.shown(RailMapSettings.Layer.ROUTES);
         double[] camera = view.camera();
@@ -123,7 +126,7 @@ public final class RailMinimap {
                 RailPainter.ribbons(lines, originX, originZ, camera[2], view.width(), view.height(), settings.width(), terrain ? RailPainter.COLOR : routes ? RouteMap.RAIL_COLOR : settings.theme().rail);
                 GL11.glPopMatrix();
             }
-            if (routes) RouteMap.draw(view);
+            if (routes) scene.draw(view);
         } finally { GL11.glPopMatrix(); GL11.glPopAttrib(); GL11.glColor4f(1, 1, 1, 1); }
     }
 }

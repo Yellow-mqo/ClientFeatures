@@ -50,11 +50,34 @@ final class StationNames {
     static List<RouteLabels.Label> labels = Collections.emptyList();
     private static RouteLayout labelLayout;
     static String labelKey = "";
+    /** 今の拡大率で計算した駅名の配置を使っているかどうかです。 */
+    private static boolean exactNames;
+    /** 描く先ごとに分けて持つ、名前の配置です。 */
+    static final class State {
+        Names names;
+        List<RouteLabels.Label> labels = Collections.emptyList();
+        private Future<List<RouteLabels.Label>> labelJob;
+        private RouteLayout labelLayout;
+        private String labelKey = "";
+        private Map<String, Integer> widths = Collections.emptyMap();
+        private int widthsLayout = -1;
+        private boolean exactNames;
+        boolean settled() { return exactNames && labelJob == null; }
+    }
+    static State save() {
+        State state = new State();
+        state.names = names; state.labels = labels; state.labelJob = labelJob; state.labelLayout = labelLayout; state.labelKey = labelKey; state.widths = widths; state.widthsLayout = widthsLayout; state.exactNames = exactNames;
+        return state;
+    }
+    static void load(State state) {
+        names = state.names; labels = state.labels; labelJob = state.labelJob; labelLayout = state.labelLayout; labelKey = state.labelKey; widths = state.widths; widthsLayout = state.widthsLayout; exactNames = state.exactNames;
+    }
     /** 広い範囲を見ていて駅の印が線を埋めてしまうときは、乗り換えと終点の駅だけを描きます。 */
     static boolean crowded(RouteLayout.Station station, double scale, double width) { return station.routes < 2 && !station.terminal && 1200 * scale < width * 2.5; }
     static void drawNames(FontRenderer font, RouteLayout current, double[] camera, double width, int text, double reachX, double reachZ, boolean unbuilt, RailMapOptions.Tone tone) {
         double bucket = MapCamera.bucket(camera[2]);
         RailMapSettings settings = XaeroRails.settings();
+        exactNames = !settings.shown(RailMapSettings.Text.STATIONS);
         if (settings.shown(RailMapSettings.Text.STATIONS)) {
             double size = textSize(text, settings.size(RailMapSettings.Text.STATIONS));
             String key = RouteMap.shownKey + "/" + size;
@@ -67,6 +90,7 @@ final class StationNames {
             if (nameJob != null && nameJob.isDone()) { Names next = RouteMap.result(nameJob); nameJob = null; if (next != null) nameCache.put(next.key, next); }
             Names exact = nameCache.get(key);
             if (exact != null) names = exact;
+            exactNames = exact != null;
             if (nameJob == null) {
                 if (exact == null) nameJob = names(key, current, RouteMap.shown, bucket, width, text, size, font.FONT_HEIGHT, unbuilt);
                 else for (int step : new int[] {-1, 1}) {
@@ -185,6 +209,7 @@ final class StationNames {
         GL11.glEnable(GL11.GL_ALPHA_TEST);
         GL11.glPushMatrix();
         GL11.glTranslated(Math.round(x), Math.round(y), 0); GL11.glScaled(size, size, 1);
+        if (solid) GL11.glColorMask(true, true, true, false);
         // 半透明の文字は、縁取りを重ねると濃くなるため、文字だけを描きます。
         if (RoutePainter.opacity < 1) color = Math.round(RoutePainter.opacity * 255) << 24 | color & 0xFFFFFF;
         else for (int side = 0; side < 8; side++) {
@@ -192,6 +217,7 @@ final class StationNames {
             GL11.glPushMatrix(); GL11.glTranslatef(dx * 0.75F, dy * 0.75F, 0); font.drawString(value, 0, 0, edge); GL11.glPopMatrix();
         }
         font.drawString(value, 0, 0, color);
+        if (solid) GL11.glColorMask(true, true, true, true);
         GL11.glPopMatrix();
         RoutePainter.begin();
     }
@@ -199,6 +225,11 @@ final class StationNames {
     static double textSize(int text, int percent) { return Math.max(0.5, Math.round(text * scale * percent / 50.0) / 2.0); }
     /** 線や印に対する文字の倍率です。ミニマップでは線を細くしても字形がつぶれないよう、文字だけを大きくします。 */
     static double scale = 1;
+    /**
+     * 描く先の濃さを残して、文字の色だけを重ねるかどうかです。
+     * Angelicaは文字を描くとき重ね方を自分の設定に変え、滑らかな縁の半透明で描く先の濃さを上書きするため、後で重ねるゲームの画面が縁から透けます。
+     */
+    static boolean solid;
     /** 文字の幅はクライアントスレッドで測ります。 */
     static Names collect(ToIntFunction<String> font, int height, Collection<RouteLayout.Station> stations, double scale, double width, int text, double size) {
         Names result = new Names();

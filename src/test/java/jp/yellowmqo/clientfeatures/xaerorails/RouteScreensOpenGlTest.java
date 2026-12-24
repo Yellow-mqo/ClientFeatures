@@ -66,6 +66,7 @@ public class RouteScreensOpenGlTest {
                     Integer id = textures.get(resource.getResourcePath());
                     if (id == null) textures.put(resource.getResourcePath(), id = TextureUtil.uploadTextureImage(TextureUtil.glGenTextures(), ImageIO.read(stream(resource))));
                     GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+                    if (smoothText) smooth();
                 } catch (IOException exception) { throw new IllegalStateException(exception); }
             }
         };
@@ -74,6 +75,20 @@ public class RouteScreensOpenGlTest {
         ((Map<?, ?>) field(RouteBadge.class, "TEXTURES").get(null)).clear();
         java.util.Arrays.fill((int[]) field(MapBlur.class, "textures").get(null), 0);
         for (String name : new String[] {"texture", "program"}) field(MapGround.class, name).set(null, 0);
+    }
+    /** Angelicaの文字描画と同じく、縁を滑らかにし、重ね方を自分の設定に変えるかどうかです。 */
+    private boolean smoothText;
+    private static void smooth() {
+        for (int name : new int[] {GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_TEXTURE_MAG_FILTER}) GL11.glTexParameteri(GL11.GL_TEXTURE_2D, name, GL11.GL_LINEAR);
+        GL11.glAlphaFunc(GL11.GL_GREATER, 0);
+        net.minecraft.client.renderer.OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+    }
+    private static int translucent() {
+        ByteBuffer pixels = BufferUtils.createByteBuffer(WIDTH * HEIGHT * 4);
+        GL11.glReadPixels(0, 0, WIDTH, HEIGHT, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
+        int count = 0;
+        for (int i = 3; i < pixels.capacity(); i += 4) if ((pixels.get(i) & 255) != 255) count++;
+        return count;
     }
     private InputStream stream(ResourceLocation location) throws IOException { return assets.getInputStream(assets.getJarEntry("assets/minecraft/" + location.getResourcePath())); }
     @After public void cleanup() throws Exception {
@@ -647,15 +662,28 @@ public class RouteScreensOpenGlTest {
         try {
             for (double turn : new double[] {0, 35}) for (double zoom : new double[] {0.25, 1}) {
                 // 計算は別のスレッドで進むため、名前の配置が終わるまで描き続けます。
-                String last = "";
-                for (int still = 0, i = 0; still < 15 && i < 600; i++) {
-                    mini(atX, atZ, zoom, turn);
-                    String now = RouteMap.stamp(); still = now.equals(last) && StationNames.names != null && !StationNames.labels.isEmpty() ? still + 1 : 0; last = now; Thread.sleep(20);
+                RouteMap.Scene scene = (RouteMap.Scene) field(RailMinimap.class, "XAERO").get(null);
+                long limit = System.nanoTime() + 90000000000L;
+                for (int still = 0; still < 5; Thread.sleep(20)) {
+                    assertTrue("計算が終わりません", System.nanoTime() < limit);
+                    mini(atX, atZ, zoom, turn); still = RouteMap.settled(scene) ? still + 1 : 0;
                 }
+                // JourneyMapの画像や全画面地図の配置と、互いに置き換えません。
+                String before = RouteMap.stamp(scene);
+                JourneyMinimap.Area other = JourneyMinimap.Area.around(atX + 300, atZ, 0, 0, 0.5, 280);
+                for (int i = 0; i < 20; i++) {
+                    JourneyMinimap.render(other, 1, 2, () -> false); Thread.sleep(20);
+                    mini(atX, atZ, zoom, turn); assertEquals("交互に描いても名前が変わりません", before, RouteMap.stamp(scene));
+                }
+                assertNull("全画面地図の配置には触れません", RouteMap.layout);
                 BufferedImage image = capture(() -> mini(atX, atZ, zoom, turn), "minimap-" + (int) turn + "-" + zoom);
                 int coloured = 0;
                 for (int py = HEIGHT / 2 - 120; py < HEIGHT / 2 + 120; py++) for (int px = WIDTH / 2 - 120; px < WIDTH / 2 + 120; px++) if ((image.getRGB(px, py) & 0xFFFFFF) != (image.getRGB(0, 0) & 0xFFFFFF)) coloured++;
                 assertTrue("線と名前 " + coloured, coloured > 1000);
+                smoothText = true;
+                capture(() -> mini(atX, atZ, zoom, turn), "minimap-smooth-" + (int) turn + "-" + zoom);
+                assertEquals("文字の縁から、ゲームの画面が透けません", 0, translucent());
+                smoothText = false; GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
                 assertEquals(0, RoutePainter.turn, 0); assertFalse(RoutePainter.layered); assertEquals(1, StationNames.scale, 0);
                 long started = System.nanoTime();
                 for (int i = 0; i < 50; i++) mini(atX, atZ, zoom, turn);
@@ -666,12 +694,13 @@ public class RouteScreensOpenGlTest {
                 settings.show(RailMapSettings.Layer.TERRAIN, terrain);
                 JourneyMinimap.Area area = JourneyMinimap.Area.around(atX, atZ, 0, 0, 1, 280);
                 for (int i = 0; i < 30; i++) { JourneyMinimap.render(area, 1, 2, () -> false); Thread.sleep(20); }
+                smoothText = !terrain;
                 long started = System.nanoTime();
                 BufferedImage image = JourneyMinimap.render(area, 1, 2, () -> true);
                 System.out.println("minimap picture " + area.size + ": " + (System.nanoTime() - started) / 1000 + "us");
                 ImageIO.write(image, "png", new File("build/test-output/screen-minimap-picture-" + terrain + ".png"));
                 assertEquals(GL11.GL_NO_ERROR, GL11.glGetError());
-                if (!terrain) for (int i = 0; i < area.size; i += 7) for (int j = 0; j < area.size; j += 7) assertEquals("縁や文字の周りも透けません", 255, image.getRGB(i, j) >>> 24);
+                if (!terrain) for (int i = 0; i < area.size; i++) for (int j = 0; j < area.size; j++) assertEquals("縁や文字の周りも透けません", 255, image.getRGB(i, j) >>> 24);
             }
         } finally { field(XaeroRails.class, "settings").set(null, null); XaeroRails.routes = null; XaeroRails.store = null; field(JourneyMinimap.class, "target").set(null, null); }
     }
