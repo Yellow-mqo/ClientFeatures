@@ -6,8 +6,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #151b17; --panel: #1c241f; --ink: #e2e9e4; --muted: #9aaba0; --line: #303c34;
-    --link: #8ccf9f; --accent: #d9a066; --code: #26302a; --mark: #5c4320;
+    --ground: #181818; --panel: #212121; --ink: #e2e9e4; --muted: #9aaba0; --line: #383838;
+    --link: #8ccf9f; --accent: #d9a066; --code: #2b2b2b; --mark: #5c4320;
   }
 }
 * { box-sizing: border-box; }
