@@ -56,3 +56,13 @@ config/
       skins/
     saved_hotbars.nbt
 ```
+
+## ライセンス
+
+[MITライセンス](LICENSE)です。著作権とライセンスの表示を残せば、改造や再配布も自由にできます。
+
+同梱している次のものには、それぞれのライセンスが適用されます。
+
+- Spout: BSD 2-Clause License
+- JNA: Apache License 2.0またはLGPL 2.1以降
+- 関東の路線のデータ: © OpenStreetMap contributors、[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)

@@ -37,4 +37,4 @@
 
 ## ライセンス
 
-FrameScope・SkinPreview・Spoutのライセンスは`src/main/resources/META-INF/licenses`に収録しています。実在の路線のデータ(`kanto_routes.bin`)は© OpenStreetMap contributorsで、ODbL 1.0に従います。出典の表記を画面と文書から外さないでください。
+このMODはMITライセンスです(`LICENSE`)。ビルドすると、JARの`META-INF/licenses/ClientFeatures-MIT.txt`にも入ります。SpoutとOpenStreetMapの表示は`src/main/resources/META-INF/licenses`に、JNAのライセンスは同梱する`launcher-auth.jar`の中に収録しています。これらは他の人のものなので、表示を外さないでください。実在の路線のデータ(`kanto_routes.bin`)は© OpenStreetMap contributorsで、ODbL 1.0に従います。出典の表記を画面と文書から外さないでください。

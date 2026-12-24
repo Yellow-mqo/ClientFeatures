@@ -81,6 +81,11 @@ tasks.named('reobfJar') { destinationDirectory = layout.buildDirectory.dir('libs
 processResources {
     from(launcherAuthJar) { into 'clientfeatures' }
     from(spoutJar) { into 'clientfeatures' }
+    // JARだけを受け取った人にも伝わるよう、このMODのライセンスも入れます。
+    from('LICENSE') {
+        into 'META-INF/licenses'
+        rename { 'ClientFeatures-MIT.txt' }
+    }
     inputs.property 'version', project.version
     filesMatching('mcmod.info') { expand version: project.version }
 }
